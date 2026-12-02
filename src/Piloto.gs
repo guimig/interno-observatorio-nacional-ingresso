@@ -156,3 +156,21 @@ function pilotMetricsRead_(){
   const r={app:APP.version,mode:'EDITOR_READ_ONLY_METRICS',checkedAt:new Date().toISOString(),checks,allChecksPassed:checks.length===4&&checks.every(x=>x.status==='PASS'),warning:'Leitura amostral, sem validação de conteúdo, cálculo ou escrita científica.'};
   console.info(JSON.stringify(r));return r;
 }
+
+// H00 extension: sample literal details through the same private read adapters.
+function pilotQuantitativeRead_(){
+  const checks=[];let token=null;
+  pilotCheck_(checks,'QUANT_VERSION',()=>{token=versionKey_(currentVersion_(batchRead_(['Versoes']).Versoes));return {referenceLocated:true}});
+  if(token)for(const kind of ['offer','history']){
+    pilotCheck_(checks,'QUANT_'+kind.toUpperCase(),()=>{
+      const table=kind==='offer'?'Ofertas':'Demanda_historica',key=kind==='offer'?'id_oferta':'id_demanda_historica';
+      const s=snapshot_([table],token),id=s.tables[table][0]?.[key];
+      if(!id)throw Error('Sem registro amostral.');
+      const started=Date.now(),r=quantitativeDetail_({kind,id,token,quotaPage:1,demandPage:1});
+      return {elapsedMs:Date.now()-started,quotaRows:r.quotas?.total??null,demandRows:r.demand.total,otherTargetType:r.demand.otherTargetType,evidenceLinks:r.evidenceTotal,responseChars:JSON.stringify(r).length};
+    });
+  }
+  if(token)pilotCheck_(checks,'VERSION_UNCHANGED',()=>{if(versionKey_(currentVersion_(batchRead_(['Versoes']).Versoes))!==token)throw Error('Versão alterada.');return {unchanged:true}});
+  const r={app:APP.version,mode:'EDITOR_READ_ONLY_QUANTITATIVE',checkedAt:new Date().toISOString(),checks,allChecksPassed:checks.length===4&&checks.every(c=>c.status==='PASS'),warning:'Leituras amostrais. Não avalia validade científica, desempenho no navegador, permissões ou escrita.'};
+  console.info(JSON.stringify(r));return r;
+}

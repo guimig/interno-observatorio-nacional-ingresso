@@ -120,3 +120,7 @@ Atribuição institucional coerente entre consulta e acompanhamento, filtros de 
 ### I1 — Indicadores internos (v0.11.0-dev)
 
 Catálogo e observações de Indicadores/Trajetoria, consulta autenticada por métrica e fonte, valores literais e proveniência. Ver docs/INDICADORES_INTERNOS.md. Executar node tests/metrics.test.cjs e pilotMetricsRead_ no editor após H00. Desenvolvimento da face pública suspenso nesta fase.
+
+### I2–I3 — Quantitativos internos (v0.11.1-dev)
+
+Detalhe de oferta, cotas, demanda por modalidade e consulta histórica. Leituras recortadas, proveniência e limites. Ver docs/QUANTITATIVOS_INTERNOS.md; executar pilotQuantitativeRead_ após H00. Sem cálculo, escrita ou implantação.
