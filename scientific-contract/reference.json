@@ -1,0 +1,106 @@
+{
+  "mode": "METADADOS_CANDIDATOS_USO_INTERNO",
+  "contentVersion": "0.84",
+  "schemaVersion": "1.0-rc9",
+  "versionId": "VS004",
+  "checkpoint": "VS048",
+  "approval": "NAO_SUBMETIDA",
+  "observedOn": "2026-12-02",
+  "publicReleaseAuthorized": false,
+  "metricCount": 73,
+  "policies": {
+    "absence": [
+      "PRESERVAR_NULL; ZERO_SOMENTE_EXPLICITO; SEM_IMPUTACAO; EXIBIR_COBERTURA"
+    ],
+    "quality": [
+      "QD10 excluir; QD09 não agregar; QD06/QD07/QD08/QD11 separar e sinalizar, sem agregação confirmada; QD02–05/QD12 não imputar; QD01 não prova comparabilidade. Sem QD por registro, validar fonte e limites."
+    ],
+    "compatibility": [
+      "MESMA_METRICA; MESMA_UNIDADE; MESMA_ETAPA; MESMA_COORTE_OU_JANELA; MESMA_DEFINICAO; MESMA_DATA_CORTE_COMPATIVEL; UNIVERSOS_DISJUNTOS; VERSAO_APLICAVEL",
+      "MESMA_METRICA; MESMA_UNIDADE; MESMA_DEFINICAO; MESMA_ETAPA; MESMA_COORTE_OU_JANELA; VERSAO_APLICAVEL",
+      "MESMA_METRICA; MESMA_UNIDADE; MESMA_ETAPA; MESMA_COORTE_OU_JANELA; MESMA_DEFINICAO; MESMA_DATA_CORTE_COMPATIVEL; UNIVERSOS_DISJUNTOS; VERSAO_APLICAVEL; ESTOQUE_NA_DATA; VAGAS_VIGENTES",
+      "MESMA_METRICA; MESMA_UNIDADE; MESMA_ETAPA; MESMA_COORTE_OU_JANELA; MESMA_DEFINICAO; MESMA_DATA_CORTE_COMPATIVEL; UNIVERSOS_DISJUNTOS; VERSAO_APLICAVEL; MODALIDADE_E_VIGENCIA; PARTICAO_EXCLUSIVA",
+      "MESMA_METRICA; MESMA_UNIDADE; MESMA_DEFINICAO; MESMA_ETAPA; MESMA_COORTE_OU_JANELA; VERSAO_APLICAVEL; EDICAO_PNP; ANO_BASE; FICHA_METODOLOGICA",
+      "MESMA_METRICA; MESMA_UNIDADE; MESMA_ETAPA; MESMA_COORTE_OU_JANELA; MESMA_DEFINICAO; MESMA_DATA_CORTE_COMPATIVEL; UNIVERSOS_DISJUNTOS; VERSAO_APLICAVEL; HORIZONTE; DEFINICAO_DESFECHO",
+      "MESMA_METRICA; MESMA_UNIDADE; MESMA_DEFINICAO; MESMA_ETAPA; MESMA_COORTE_OU_JANELA; VERSAO_APLICAVEL; ALVO; MODALIDADE; VIGENCIA; UNIVERSO_CANDIDATOS; DOCUMENTO",
+      "MESMA_METRICA; MESMA_UNIDADE; MESMA_ETAPA; MESMA_COORTE_OU_JANELA; MESMA_DEFINICAO; MESMA_DATA_CORTE_COMPATIVEL; UNIVERSOS_DISJUNTOS; VERSAO_APLICAVEL; ETAPA_PROVA",
+      "MESMA_METRICA; MESMA_UNIDADE; MESMA_ETAPA; MESMA_COORTE_OU_JANELA; MESMA_DEFINICAO; MESMA_DATA_CORTE_COMPATIVEL; UNIVERSOS_DISJUNTOS; VERSAO_APLICAVEL; GRUPO; DEFINICAO_ELEGIBILIDADE",
+      "MESMA_METRICA; MESMA_UNIDADE; MESMA_ETAPA; MESMA_COORTE_OU_JANELA; MESMA_DEFINICAO; MESMA_DATA_CORTE_COMPATIVEL; UNIVERSOS_DISJUNTOS; VERSAO_APLICAVEL; GRUPO; JANELA_TRANSICAO",
+      "MESMA_METRICA; MESMA_UNIDADE; MESMA_ETAPA; MESMA_COORTE_OU_JANELA; MESMA_DEFINICAO; MESMA_DATA_CORTE_COMPATIVEL; UNIVERSOS_DISJUNTOS; VERSAO_APLICAVEL; TERRITORIO; ELEGIBILIDADE; REFERENCIA_POPULACAO"
+    ]
+  },
+  "quality": [
+    {
+      "id": "QD01",
+      "label": "Confirmado",
+      "definition": "Valor/afirmação validado na fonte de escopo definido; não implica conformidade jurídica",
+      "numericTreatment": "Valor pode estar presente"
+    },
+    {
+      "id": "QD02",
+      "label": "Não informado pela fonte",
+      "definition": "Fonte lida, mas campo não divulgado",
+      "numericTreatment": "Numérico vazio"
+    },
+    {
+      "id": "QD03",
+      "label": "Não localizado",
+      "definition": "Busca realizada sem recuperação da informação",
+      "numericTreatment": "Numérico vazio"
+    },
+    {
+      "id": "QD04",
+      "label": "Não aplicável",
+      "definition": "Campo comprovadamente inaplicável",
+      "numericTreatment": "Numérico vazio"
+    },
+    {
+      "id": "QD05",
+      "label": "Ainda não disponível",
+      "definition": "Etapa ou publicação ainda não ocorreu",
+      "numericTreatment": "Numérico vazio"
+    },
+    {
+      "id": "QD06",
+      "label": "Pendente de validação",
+      "definition": "Registro existente ou ausência não interpretada",
+      "numericTreatment": "Valor somente se registrado, com ressalva"
+    },
+    {
+      "id": "QD07",
+      "label": "Indício secundário",
+      "definition": "Informação proveniente de fonte secundária",
+      "numericTreatment": "Valor pode estar presente com ressalva"
+    },
+    {
+      "id": "QD08",
+      "label": "Divergência documental",
+      "definition": "Valores ou definições conflitantes; preservar versões",
+      "numericTreatment": "Valor pode estar presente com ressalva"
+    },
+    {
+      "id": "QD09",
+      "label": "Informação não comparável",
+      "definition": "Universos ou medidas incompatíveis",
+      "numericTreatment": "Preservar valor; não agregar"
+    },
+    {
+      "id": "QD10",
+      "label": "Informação excluída mediante justificativa",
+      "definition": "Exclusão analítica documentada; preservar evidência",
+      "numericTreatment": "Não incluir em análises"
+    },
+    {
+      "id": "QD11",
+      "label": "Registrado na base legada",
+      "definition": "Transcrição preservada; confirmação específica depende da fonte e nível D",
+      "numericTreatment": "Valor original preservado"
+    },
+    {
+      "id": "QD12",
+      "label": "Sem valor na base legada",
+      "definition": "Célula original vazia; motivo desconhecido",
+      "numericTreatment": "Numérico vazio; não converter em zero"
+    }
+  ]
+}

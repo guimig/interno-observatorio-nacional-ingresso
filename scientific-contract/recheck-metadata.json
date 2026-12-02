@@ -1,0 +1,23 @@
+{
+  "reference": {
+    "contentVersion": "0.85",
+    "schemaVersion": "1.0-rc9",
+    "checkpoint": "VS049",
+    "approval": "NAO_SUBMETIDA"
+  },
+  "comparedTo": {
+    "contentVersion": "0.84",
+    "schemaVersion": "1.0-rc9",
+    "checkpoint": "VS048"
+  },
+  "checks": {
+    "metrics": 73,
+    "metricPoliciesIdentical": true,
+    "fieldMetadata": 186,
+    "primaryKeys": 18,
+    "qualityCodes": 12,
+    "match": true
+  },
+  "scope": "Metadados selecionados, não auditoria empírica; cabeçalhos físicos em verificações separadas.",
+  "publicReleaseAuthorized": false
+}
