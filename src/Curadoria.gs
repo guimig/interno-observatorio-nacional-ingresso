@@ -471,7 +471,7 @@ function boundedOptionsCur_(result){
   result.scopes=first(result.scopes,'scope',result.scope);
   if(!result.needsScope){
     for(const kind of Object.keys(result.options))if(kind!=='targets')result.options[kind]=first(result.options[kind],kind);
-    result.options.targets[result.entity]=first(result.options.targets[result.entity],'target');
+    result.options.targets[result.entity]=first(result.options.targets[result.entity],'target',result.selectedTarget);
   }
   result.choiceTotals=totals;result.choicePageSize=CUR_CHOICE_SIZE;
   return result;
@@ -498,18 +498,28 @@ function choiceLookupCur_(q){
   return {...choicePageCur_(list,q.term,q.page,q.selected),token:s.token};
 }
 function apiCurateChoices(session,q){roleCur_(session,false);return choiceLookupCur_(q);}
-function apiCurateInit(session,entity,scope) {
+function apiCurateInit(session,entity,scope,context) {
   const p=authProps_();roleCur_(session,false,p);
-  readQueueCur_(p);
   entity=entity===undefined?'Documentos':entity;entityCur_(entity);
   const field=scopeFieldCur_(entity),selected=scopeCur_(entity,scope,true);
+  let expected=null,target=null;
+  if(context!=null){
+    if(!plainCur_(context)||Object.keys(context).sort().join('|')!=='target|token'||typeof context.token!=='string'||!context.token||context.token.length>300||(context.target!==null&&(typeof context.target!=='string'||!context.target||context.target.length>160)))throw Error('Referência contextual inválida.');
+    expected=context.token;target=context.target;
+    if((field&&!selected)||(!field&&target===null))throw Error('Referência contextual exige registro ou recorte de origem.');
+  }
+  readQueueCur_(p);
   if(field&&!selected){
     const names=entity==='Cotas_modalidade'?['Ofertas']:['Ofertas','Demanda_historica'];
     const s=snapshot_(names);
     return boundedOptionsCur_({schema:CURATION.entities,entity,scoped:true,needsScope:true,scope:null,scopes:scopeOptionsCur_(s,entity),options:{targets:{}},defaults:{},immutable:CURATION.immutable[entity]||[],token:s.token,version:s.version.content});
   }
-  const s=sourceCur_(null,entity,selected);
-  return boundedOptionsCur_({schema:CURATION.entities,entity,scoped:!!field,needsScope:false,scope:selected,scopes:field?scopeOptionsCur_(s,entity):[],defaults:scopeDefaultsCur_(s,entity,selected),immutable:CURATION.immutable[entity]||[],options:optionsCur_(s,entity),token:s.token,version:s.version.content});
+  const s=sourceCur_(expected,entity,selected),defaults=scopeDefaultsCur_(s,entity,selected);
+  if(target!==null){
+    const row=recordCur_(s,entity,target);
+    if(entity==='Demanda_modalidade'&&Object.entries(defaults).some(([k,v])=>row[k]!==v))throw Error('Registro de demanda possui vínculo divergente; regularize a referência antes da proposta.');
+  }
+  return boundedOptionsCur_({schema:CURATION.entities,entity,scoped:!!field,needsScope:false,scope:selected,scopes:field?scopeOptionsCur_(s,entity):[],defaults,immutable:CURATION.immutable[entity]||[],options:optionsCur_(s,entity),token:s.token,version:s.version.content,...(context!=null?{selectedTarget:target}:{})});
 }
 function apiCurateLoad(session,entity,id,token,scope) {
   roleCur_(session,false);
