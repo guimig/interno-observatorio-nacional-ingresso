@@ -8,3 +8,6 @@ node_modules/
 *.key
 
 dist/
+
+# Evidencias de piloto sao privadas; preferir pasta fora do repositorio.
+piloto-evidencias*/

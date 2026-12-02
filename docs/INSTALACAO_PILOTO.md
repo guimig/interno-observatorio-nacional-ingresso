@@ -69,3 +69,7 @@ Complemento v0.11.1-dev: pacote inclui Quantitativos.gs e Quantitativos.html. H0
 ## Complemento de consolidação I7 — 0.11.4-dev (candidata)
 
 Antes de usar o pacote, conferir CI integral aprovada para o commit de origem. Ver docs/CONSOLIDACAO_CANDIDATA.md. O pacote de 21 arquivos inclui EnsaioCientifico.gs, somente leitura. Executar o verificador em checkout privado: node scripts/verify-pilot.cjs DIRETORIO_EXTRAIDO 0.11.4-dev e conferir o SHA-256 do relatório com a origem confiável. A verificação local não habilita implantação nem substitui H00–H12. Os números históricos deste documento não equivalem a teste real da candidata.
+
+## Complemento I8 — evidências da homologação
+
+Para a versão 0.11.5-dev, seguir também [EVIDENCIAS_HOMOLOGACAO.md](EVIDENCIAS_HOMOLOGACAO.md) e gerar uma rodada privada antes de executar os cinco resumos no editor. O manifesto e os 21 arquivos de src continuam restritos. Não copiar scripts Node ou evidências para o projeto Apps Script. A análise dos JSONs é formal, não prova execução real nem autoriza implantação ou escrita.
