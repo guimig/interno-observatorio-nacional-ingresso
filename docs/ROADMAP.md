@@ -132,3 +132,7 @@ PR #25 integrado (0.11.5-dev, aa5ec65e55e52eca5812b6c4c43d41cf68bbb8a9). Candida
 ## Checkpoint I10.A — 02/12/2026
 
 Candidata 0.11.7-dev dependente de I9 (#26): auditoria somente leitura em seis grupos, painel autenticado, filtros, paginação, sinais com tabela/ID/linha/campo e escopo explícito. Dicionário e QD conferidos na base 0.92/VS056; MC001 permanece sem correção. CI integral pendente. Próximo I10.B: leitura de Validacao/Auditoria_integridade como registros históricos e ampliar regras conforme contrato, depois H00–H12. Sem escrita, deploy ou publicação.
+
+## Checkpoint I10.B — 02/12/2026
+
+Candidata 0.11.8-dev no PR #27 (dependência #26): duas vistas Qualidade — seis grupos de sinais atuais e leitura de controles registrados de Auditoria_integridade/Validacao. Base 0.92/VS056: 169 e 569 registros com chave distinta; Auditoria_integridade remete a conteúdo 0.40, Validacao não possui snapshot por linha. Testes adicionais e documentação em AUDITORIA_QUALIDADE_INTERNA.md. I9: 15 testes locais de evidências e 7 integrações simuladas aprovadas, arquivos do núcleo idênticos aos blobs GitHub. CI completa ainda necessária. Próximas prioridades: integrar #26/#27 após CI, verificar auditor no piloto, I10.C ampliar regras em escopo confirmado; I11 medir desempenho real e avaliar necessidade de índices/cache. H00–H12 dependem de projeto Apps Script autorizado. Sem escrita, implantação ou avanço público.

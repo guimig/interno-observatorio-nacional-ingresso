@@ -24,3 +24,12 @@ A referência 0.92 / VS056 foi consultada em 02/12/2026: Dicionario confirma Ofe
 ## Aceite e retomada
 
 Testes de fixtures e RPC simulada adicionados à CI, inclusive leitor sem sessão, versão alterada, paginação, zero, duplicidades, campo ausente e vínculo ambíguo; CI integral ainda necessária. Pacote passa a 23 arquivos, projeção APP de 23 abas/298 campos permanece, metadados semânticos adicionais são verificados na auditoria própria. H00–H12 e avaliação real de desempenho continuam pendentes. Reversão por revert do PR, sem mudança científica. Próximo I10.B: controles registrados, ampliação criteriosa e validação real por leitura restrita. Nenhuma implantação, escrita ou avanço público.
+
+
+## Complemento I10.B (0.11.8-dev) — controles registrados
+
+A mesma área Qualidade oferece duas vistas separadas. Verificações atuais executa os grupos I10.A. Controles registrados lê exclusivamente Auditoria_integridade ou Validacao, com filtro de situação e busca por metadados, paginação e detalhe. A leitura confere chave id_controle, campos declarados no dicionário e a referência com checkpoint antes/depois. Não altera, recalcula, consolida contagens empíricas nem atribui atualidade a controles históricos. Auditoria_integridade conserva referencia_snapshot literal, omite o campo exemplos; Validacao não possui referência por linha, e seu resultado é mostrado apenas como registro. Dados não são retornados a sessão inválida. Os resumos contam controles por situação, não casos analisados.
+
+Conferência de leitura em 02/12/2026 (0.92/VS056): Auditoria_integridade tem 169 chaves preenchidas e distintas (113 OK, 45 OK COM AUSÊNCIAS, 10 MONITORAR, 1 REVISAR), com referências registradas de conteúdo 0.40; Validacao tem 569 chaves distintas (496 OK, 65 MONITORAR, 8 PENDENTE), sem referência_snapshot por linha. Catálogo e dicionário confirmaram as duas chaves e os 30 cabeçalhos físicos. Trata-se de contagem dos controles registrados, não de reexecução. Nenhuma planilha modificada.
+
+Testes de fixtures acrescentados para referências antigas, zero versus vazio, filtros, projeção sem exemplos, chaves duplicadas, dicionário inconsistente e token obsoleto; regressão visual com dados sintéticos. Candidata consolidada no PR #27 sobre I9. H00–H12 continuam pendentes; medir latência de todos os grupos no piloto. Próximo I10.C: cobertura adicional somente após examinar resultados do auditor e regras de Regras/cadeia documental, sem duplicar auditorias existentes. Prioridade para integração e homologação real; não habilitar escrita científica.
