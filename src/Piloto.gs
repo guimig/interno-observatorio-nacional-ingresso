@@ -133,3 +133,26 @@ function pilotPerformance_(){
   const result={app:APP.version,mode:'EDITOR_READ_ONLY_PERFORMANCE',checkedAt:new Date().toISOString(),checks,allChecksPassed:checks.length===7&&checks.every(c=>c.status==='PASS'),warning:'Amostra sequencial: tempos do servidor e tamanho em caracteres JSON, não tempos de navegador, bytes transmitidos, concorrência, SLA ou autorização de deploy.'};
   console.info(JSON.stringify(result));return result;
 }
+
+// Editor-only smoke test of the new methodological module, without logging rows.
+function pilotMetricsRead_(){
+  const checks=[];let token=null,catalog=null;
+  pilotCheck_(checks,'METRIC_CATALOG',()=>{
+    token=versionKey_(currentVersion_(batchRead_(['Versoes']).Versoes));
+    catalog=metricCatalog_(token);
+    return {metrics:catalog.metrics.length,unmapped:catalog.unmapped};
+  });
+  if(catalog){
+    for(const source of Object.keys(METRIC_SOURCES)){
+      pilotCheck_(checks,'METRIC_OBSERVATIONS_'+source,()=>{
+        const m=catalog.metrics.find(r=>r.counts[source]>0)||catalog.metrics[0];
+        if(!m)throw Error('Sem catálogo de referência.');
+        const r=metricObservations_({source,metricId:m.id,token,search:'',page:1,limit:10});
+        return {registered:r.registered,returned:r.rows.length,withDocument:r.rows.filter(x=>!!x.provenance.document).length};
+      });
+    }
+    pilotCheck_(checks,'VERSION_UNCHANGED',()=>{if(versionKey_(currentVersion_(batchRead_(['Versoes']).Versoes))!==token)throw Error('Versão alterada.');return {unchanged:true}});
+  }
+  const r={app:APP.version,mode:'EDITOR_READ_ONLY_METRICS',checkedAt:new Date().toISOString(),checks,allChecksPassed:checks.length===4&&checks.every(x=>x.status==='PASS'),warning:'Leitura amostral, sem validação de conteúdo, cálculo ou escrita científica.'};
+  console.info(JSON.stringify(r));return r;
+}

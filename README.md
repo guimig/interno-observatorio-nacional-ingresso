@@ -116,3 +116,7 @@ Estados de consulta e foco, navegação e diálogos acessíveis, limpeza de sess
 ### Revisão pré-implantação (v0.10.4-dev)
 
 Atribuição institucional coerente entre consulta e acompanhamento, filtros de vínculo e encerramento visual por expiração. Ver docs/PRE_IMPLANTACAO.md. O servidor mantém a validação de sessão; não há escrita científica, implantação ou publicação.
+
+### I1 — Indicadores internos (v0.11.0-dev)
+
+Catálogo e observações de Indicadores/Trajetoria, consulta autenticada por métrica e fonte, valores literais e proveniência. Ver docs/INDICADORES_INTERNOS.md. Executar node tests/metrics.test.cjs e pilotMetricsRead_ no editor após H00. Desenvolvimento da face pública suspenso nesta fase.

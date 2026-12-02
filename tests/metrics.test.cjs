@@ -8,7 +8,7 @@ const c=vm.createContext({Sheets:{Spreadsheets:{Values:{batchGet(id,q){
 }}}}});
 vm.runInContext(source,c);
 const config=JSON.parse(vm.runInContext('JSON.stringify(APP)',c)),keys={Metricas:'id_metrica',Indicadores:'id_indicador',Trajetoria:'id_trajetoria',Documentos:'id_documento'};
-const table=(n,rs)=>[config.tables[n],...rs.map(r=>config.tables[n].map(k=>r[k]??''))];
+const table=(n,rs)=>[config.tables[n].slice(),...rs.map(r=>config.tables[n].map(k=>r[k]??''))];
 const token='VS004|0.85|1.0-rc9|HOMOLOGACAO|EM_HOMOLOGACAO|NAO_SUBMETIDA';
 function reset(){reads=0;mutate=false;
  fixture={
