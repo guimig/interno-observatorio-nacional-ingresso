@@ -22,7 +22,7 @@ function installMock(role){
   const otask={id:'OF001',process:'PS001',campus:'Unidade simulada',course:'Informática',vacancies:'0',quotaValues:1,quotaRows:2,demandValues:0,demandRows:0,signals:['NO_DEMAND_ROW']};
   const responses={
     apiAuthRequest:()=>({message:'Código solicitado (simulação).'}),
-    apiAuthVerify:()=>({session:'synthetic-session',email:'pesquisador@example.test',role,serverNow:Date.now(),expires:Date.now()+8*3600000}),
+    apiAuthVerify:()=>{const now=Date.now();return {session:'synthetic-session',email:'pesquisador@example.test',role,serverNow:now,expires:now+8*3600000}},
     apiAuthLogout:()=>({ok:true}),
     apiBootstrap:()=>({token:'synthetic',version:{content:'demo',schema:'rc9',app:'0.10.4-dev'},counts:{instituicoes:2,processos:3,ofertas:4},filters:{institutions:[{id:'IF001',label:'IF SIM'}],years:['2027'],types:['Regular'],mechanisms:[{id:'ME001',label:'Prova objetiva'}]},overview:{institutionCoverage:[{key:'Fonte de teste',label:'Fonte de teste',count:1},{key:null,label:'Não informado',count:1}],processTypes:[{key:'Regular',label:'Regular',count:3}],offerYears:[{key:'2027',label:'2027',count:4}]}}),
     apiExplore:(s,q)=>({page:1,pages:1,total:q.search==='inexistente'?0:1,rows:q.search==='inexistente'?[]:[{Instituicoes:institution,Processos:process,Ofertas:offer}[q.table]]}),

@@ -112,3 +112,7 @@ Comparar instituições na área Acompanhamento, por ano de ingresso exato e mes
 ### UX10 (v0.10.3-dev)
 
 Estados de consulta e foco, navegação e diálogos acessíveis, limpeza de sessão e ferramenta de medição editor-only pilotPerformance_. Homologação real H11 e teste com tecnologia assistiva ainda necessários. Nenhum deploy.
+
+### Revisão pré-implantação (v0.10.4-dev)
+
+Atribuição institucional coerente entre consulta e acompanhamento, filtros de vínculo e encerramento visual por expiração. Ver docs/PRE_IMPLANTACAO.md. O servidor mantém a validação de sessão; não há escrita científica, implantação ou publicação.
