@@ -128,3 +128,7 @@ Detalhe de oferta, cotas, demanda por modalidade e consulta histórica. Leituras
 ### I4 — Navegação contextual (v0.11.2-dev)
 
 Atalhos de pesquisa para consulta e curadoria, com confirmação de versão/alvo e proteção de rascunhos. Ver docs/NAVEGACAO_INTERNA.md. Ações abrem propostas sem submissão automática. Foco no Google Apps Script interno.
+
+### I5.A — Ensaio científico somente leitura (v0.11.3-dev)
+
+Verificação privada do plano aprovado e da cópia científica; simulação tipada em memória, sem alterações. Ver docs/ENSAIO_CIENTIFICO.md. Executar node tests/rehearsal.test.cjs; não habilita gravação. O ensaio real depende de homologação e cópia distinta configurada pelo implantador.

@@ -104,3 +104,8 @@ v0.11.1-dev, dependente de I1 (#20). Detalhe de oferta, cotas verticais e quadro
 ## Checkpoint interno I4 — 02/12/2026
 
 v0.11.2-dev, dependente de I2–I3 (#21) e I1 (#20). Atalhos de Acompanhamento para oferta e histórico, detalhe para proposta contextual de processo/oferta/cotas/demanda, seleção preservada e proteção de rascunhos. Contrato de leitura da candidata v0.11.1 conferido na base 0.91/VS055: 23 tabelas presentes, 283 campos de conteúdo declarados, 20 chaves e cabeçalhos físicos das cinco tabelas novas/ampliadas sem divergência. Não equivale a H00 real. Próxima etapa: validar e integrar #20, #21, I4 na ordem; gerar pacote restrito, revisar telas e executar H00–H12 quando houver projeto Apps Script; preparar aplicação em cópia isolada. Nenhuma escrita científica, implantação ou publicação; face pública congelada.
+
+
+## Checkpoint interno I5.A — 02/12/2026
+
+PR #21 aprovado em CI (135 verificações internas, 6 cenários de navegador no total; inclui o código do #20). Ambos integrados à main, versão 0.11.1-dev, commit 1f0e49f02e585b8f135e662fc58521d314e135b7. PR #22 ainda pendente de CI ao registrar este checkpoint. I5.A v0.11.3-dev: ensaio científico privado de leitura e simulação em memória contra cópia distinta, plano regenerado e digest, alvos, chaves, valores brutos/formulados e consistência da fila/referência; limites conservadores, nenhum gravador. 13 testes locais aprovados com hashes dos arquivos confirmados no repositório; regressão integrada aguarda CI. Retomar #22 e I5.A, homologar pacote no editor (H00–H12) e realizar ensaio em cópia isolada antes de implementar aplicação científica. Face pública congelada; nenhuma implantação, escrita científica ou cópia real.
