@@ -59,3 +59,5 @@ function apiProcessDetail(session,id,token) { authenticated_(session); return pr
 function includeCuradoria_() { return HtmlService.createHtmlOutputFromFile('Curadoria').getContent(); }
 
 function includeCuradoriaLote_() { return HtmlService.createHtmlOutputFromFile('CuradoriaLote').getContent(); }
+
+function includeCuradoriaPlano_() { return HtmlService.createHtmlOutputFromFile('CuradoriaPlano').getContent(); }

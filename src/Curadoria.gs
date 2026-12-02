@@ -394,13 +394,15 @@ function readQueueCur_(p) {
   });
   const ranges=response.valueRanges;
   if(!ranges||ranges.length!==2||stableCur_(ranges[0].values||[])!==stableCur_(configRowsCur_(dest.marker)))throw new Error('Identidade da fila de curadoria não confirmada.');
-  const rows=ranges[1].values||[];
+  return {dest,...parseQueueRowsCur_(ranges[1].values||[])};
+}
+function parseQueueRowsCur_(rows) {
   if(stableCur_(rows[0]||[])!==stableCur_(CURATION.headers)||rows.length>CURATION.maxEvents+1)throw new Error('Estrutura ou capacidade da fila inválida.');
   const events=new Map(),proposals=new Map();
   for(const row of rows.slice(1)) {
     let e;
     try{if(row.length!==2||typeof row[1]!=='string')throw new Error();e=JSON.parse(row[1]);}catch(_){throw new Error('Fila com registro inválido. Suspenda a curadoria e investigue.');}
-    if(!plainCur_(e)||e.eventId!==row[0]||!/^CE[a-f0-9]{64}$/.test(e.eventId)||events.has(e.eventId)||typeof e.actor!=='string'||!canonicalEmail_(e.actor)||!AUTH.roles.includes(e.role)||typeof e.requestHash!=='string'||!e.at)throw new Error('Fila com identidade inválida.');
+    if(!plainCur_(e)||e.eventId!==row[0]||!/^CE[a-f0-9]{64}$/.test(e.eventId)||events.has(e.eventId)||typeof e.actor!=='string'||canonicalEmail_(e.actor)!==e.actor||!AUTH.roles.includes(e.role)||typeof e.requestHash!=='string'||!/^[a-f0-9]{64}$/.test(e.requestHash)||typeof e.at!=='string'||!/^\d{4}-\d{2}-\d{2}T/.test(e.at))throw new Error('Fila com identidade inválida.');
     events.set(e.eventId,e);
     if(e.kind==='SUBMIT'){
       if(e.proposalId!=='CP'+e.eventId.slice(2)||proposals.has(e.proposalId)||!CURATION.roles.includes(e.role)||!plainCur_(e.proposal)||!Object.prototype.hasOwnProperty.call(CURATION.entities,e.proposal.entity)||!['CREATE','UPDATE'].includes(e.proposal.operation)||!plainCur_(e.proposal.patch))throw new Error('Fila com proposta inválida.');
@@ -411,7 +413,8 @@ function readQueueCur_(p) {
       q.review=e;q.status=e.decision;
     }else throw new Error('Tipo de evento desconhecido.');
   }
-  return {dest,events,proposals};
+  const batches=validateBatchEventsCur_(events);
+  return {events,proposals,batches};
 }
 function appendCur_(queue,event) {
   if(queue.dest.id===APP.spreadsheetId||queue.events.size>=CURATION.maxEvents)throw new Error('Destino ou capacidade da fila inválido.');

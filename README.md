@@ -2,7 +2,7 @@
 
 Aplicação Google Apps Script restrita a pesquisadores autorizados. Desenvolvimento em GitHub privado, independente do futuro GitHub Pages público.
 
-## Estado atual: v0.6.0-dev (E10-A.7 — importação em lote)
+## Estado atual: v0.7.0-dev (E10-A.8/A.9 — diagnóstico e recuperação da fila)
 
 A consulta documental v0.1.0 foi preservada. Esta etapa adiciona autenticação por código temporário de e-mail, sessão revogável e cadastro de usuários. Os dados científicos permanecem somente leitura; propostas e revisões são gravadas exclusivamente em uma fila separada. Nenhuma alteração à base de homologação e nenhuma implantação remota realizada.
 
@@ -72,3 +72,13 @@ A prévia é obrigatória e não grava. Cada registro é validado, com antes/dep
 Propostas pendentes/aprovadas reservam conservadoramente a identidade candidata: uma alteração por registro, ou uma inclusão por chave composta/combinação indicativa. Isso pode exigir reconciliação humana quando recortes distintos têm identificação semelhante; rejeição libera a identidade. Uma aprovação não sobrescreve outra aprovação conflitante. O mecanismo não é uma certificação global de duplicidade documental nem transação sobre edições manuais da planilha. Até que exista aplicação/encerramento, aprovadas continuam reservando a identidade.
 
 Próximo passo: prévia de aplicação de propostas aprovadas em lote, confronto de dependências, regras de derivação e checkpoints; execução real somente após homologação do ambiente e da recuperação.
+
+### Diagnóstico de aplicação e auditoria (A.8/A.9)
+
+Revisor/administrador seleciona até 25 propostas aprovadas e até 8 combinações de entidade/recorte, e gera diagnóstico de aplicação. O backend revalida aprovação, versão, fingerprint, campos e FKs; identifica conflitos e dependências conjuntas; apresenta valores tipados e razão matemática condicional para demanda. IDs de novas entidades não são reservados; chaves compostas são candidatas, não oficiais. O diagnóstico inclui verificações científicas e governança pendentes. **canApply é sempre false**. Exportação JSON é de uso interno, nunca artefato público.
+
+A fila valida a ordem de eventos, IDs, papéis, lotes e tamanho declarado (lotes legados sem tamanho são sinalizados). A tela de administrador mostra contagens e digest observado. O digest detecta divergência frente a checkpoint conhecido; não é assinatura inviolável nem prova de integridade histórica.
+
+Operações de manutenção somente no editor Apps Script (helpers privados, não acessíveis por google.script.run): após criar/configurar a fila, executar createCurationCheckpoint_ para criar planilha distinta de backup da fila, com modo específico e verificação de leitura/digest; executar rehearseCurationRecovery_ para verificar esse backup e copiar os eventos para outra planilha não ativa. Ambas mantêm o ponteiro da fila e a base científica inalterados. Em falha, não apontar para cópia parcial; investigar e preservar os arquivos. Nenhuma restauração em produção, nenhum backup integral da base documental, nenhuma publicação. Verificar compartilhamento dos novos arquivos e preservar acesso mínimo. Ver [HOMOLOGACAO](docs/HOMOLOGACAO.md) para os passos do piloto.
+
+Bloqueio da sequência: executar o piloto real A.2–A.9 no projeto Apps Script. Somente depois, em cópia científica distinta e autorizada, implementar aplicação controlada, IDs definitivos, derivação/reconciliação, log/versões e recuperação. Não promover automaticamente nem publicar a homologação.
