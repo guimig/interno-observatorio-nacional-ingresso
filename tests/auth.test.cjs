@@ -1,6 +1,6 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),crypto=require('node:crypto');
 const root=path.join(__dirname,'../src');
-const source=['Auth.gs','Config.gs','Repository.gs','Services.gs','Curadoria.gs','CuradoriaLote.gs','CuradoriaPlano.gs','CuradoriaAuditoria.gs','Piloto.gs','Pesquisa.gs','Indicadores.gs','Quantitativos.gs'].map(f=>fs.readFileSync(path.join(root,f),'utf8')).join('\n');
+const source=['Auth.gs','Config.gs','Repository.gs','Services.gs','Curadoria.gs','CuradoriaLote.gs','CuradoriaPlano.gs','CuradoriaAuditoria.gs','Piloto.gs','Pesquisa.gs','Indicadores.gs','Quantitativos.gs','EnsaioCientifico.gs'].map(f=>fs.readFileSync(path.join(root,f),'utf8')).join('\n');
 let props,mail,now,reads,held,uuid,quota;const secret='a'.repeat(64);
 const initial={'admin@example.org':{role:'ADMIN',active:true},'research@other.edu.br':{role:'RESEARCHER',active:true},'off@example.org':{role:'READER',active:false}};
 function reset(){props=new Map([['AUTH_SECRET',secret],['AUTH_USERS_JSON',JSON.stringify(initial)]]);mail=[];now=Date.UTC(2026,11,2,12);reads=0;held=false;uuid=0;quota=100;}

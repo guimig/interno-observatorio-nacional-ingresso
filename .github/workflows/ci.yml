@@ -18,6 +18,7 @@ jobs:
       - run: node tests/curation.test.cjs
       - run: node tests/research.test.cjs
       - run: node tests/metrics.test.cjs
+      - run: node tests/rehearsal.test.cjs
       - run: node public-contract/test.cjs
       - run: node public-contract/build-preview.cjs --check
       - run: node scripts/prepare-pilot.cjs
