@@ -1,0 +1,118 @@
+<style>
+.quality-group{margin-top:14px}.quality-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0}.quality-summary .card{min-width:0;padding:14px}.quality-summary strong{display:block;font-size:1.5rem;color:var(--accent)}.quality-summary small{display:block}.quality-filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:10px;align-items:end;margin:12px 0}.quality-filters label{display:grid;gap:5px;font-size:.85rem;font-weight:650;min-width:0}.quality-filters select,.quality-filters input{width:100%;min-width:0;max-width:100%}.quality-limits{font-size:.84rem;color:var(--muted);overflow-wrap:anywhere}.quality-table{margin:10px 0}.quality-action{margin-top:7px}.quality-count{font-variant-numeric:tabular-nums}
+@media(max-width:740px){.quality-summary{grid-template-columns:1fr 1fr}.quality-summary .card:last-child{grid-column:1/-1}.quality-filters{grid-template-columns:repeat(2,minmax(0,1fr))}.quality-filters label:first-child,.quality-filters label:has(input){grid-column:1/-1}.quality-filters button{min-height:44px}}@media(max-width:360px){.quality-summary,.quality-filters{grid-template-columns:1fr}.quality-summary .card:last-child,.quality-filters label:first-child,.quality-filters label:has(input){grid-column:auto}}
+</style>
+<section id="qualityPanel" hidden>
+<div class="section-heading"><div><p class="eyebrow">Integridade científica</p><h2>Qualidade da base</h2><p>Examine problemas estruturais e condições que exigem conferência, por regra e por registro.</p></div></div>
+<div class="tabs" role="group" aria-label="Tipo de diagnóstico"><button id="qualityLiveTab" type="button" aria-current="page">Verificações atuais</button><button id="qualityRecordedTab" type="button">Controles registrados</button></div><div id="qualityLiveArea"><details class="panel"><summary>O que estes sinais significam?</summary><p>Inconsistências são violações das regras explicitamente examinadas. Conferências são condições que exigem interpretação. Ausências opcionais e escopos não avaliados não são tratados como erros. Um registro pode produzir diversos sinais. Não se trata de uma nota de qualidade, completude da coleta, validação da evidência ou autorização de correção.</p></details>
+<form class="quality-filters" id="qualityForm"><label>Grupo de verificação<select id="qualityGroup"><option value="CATALOGO">Catálogo e dicionário</option><option value="CADASTRO">Cadastros e vínculos</option><option value="DOCUMENTAL">Documentos e evidências</option><option value="METRICAS">Indicadores e histórico</option><option value="COTAS">Cotas e quadro auxiliar</option><option value="DEMANDA">Demanda por modalidade</option></select></label><label>Tipo de sinal<select id="qualityLevel"><option value="">Todos</option><option value="INCONSISTENCIA">Inconsistência</option><option value="CONFERENCIA">Conferência</option></select></label><label>Regra<select id="qualityCode"><option value="">Todas</option></select></label><label>Por página<select id="qualityLimit"><option value="10">10</option><option value="25" selected>25</option><option value="50">50</option></select></label><button class="primary" type="submit">Executar diagnóstico</button></form>
+<p id="qualityStatus" role="status" aria-live="polite" class="muted"></p><div id="qualitySummary" class="quality-summary"></div>
+<details id="qualityScope" class="panel" hidden><summary>Escopo e limitações da verificação</summary><div id="qualityScopeBody"></div></details>
+<div id="qualityResults" class="scroll quality-table" role="region" tabindex="0" aria-label="Sinais de qualidade" aria-busy="false"></div>
+<div class="pager"><button id="qualityPrev" type="button" disabled>Anterior</button><span id="qualityPage" aria-live="polite"></span><button id="qualityNext" type="button" disabled>Próxima</button></div></div>
+<div id="qualityRecordedArea" hidden>
+<p class="note">Estes controles foram registrados na pesquisa. Consultá-los não significa reexecutar o teste nem atualizar sua referência histórica.</p>
+<form class="quality-filters" id="qualityRecordedForm"><label>Fonte<select id="qualityRecordedSource"><option value="Auditoria_integridade">Auditoria de integridade</option><option value="Validacao">Validação registrada</option></select></label><label>Situação registrada<select id="qualityRecordedStatusFilter"><option value="">Todas</option></select></label><label>Busca<input id="qualityRecordedSearch" type="search" maxlength="160" placeholder="ID, tabela, teste, referência"></label><label>Por página<select id="qualityRecordedLimit"><option value="10">10</option><option value="25" selected>25</option><option value="50">50</option></select></label><button class="primary" type="submit">Consultar registros</button></form>
+<p id="qualityRecordedStatus" role="status" class="muted" aria-live="polite"></p><div id="qualityRecordedSummary" class="quality-summary"></div>
+<div id="qualityRecordedResults" class="scroll quality-table" role="region" aria-label="Controles registrados" tabindex="0" aria-busy="false"></div><div class="pager"><button id="qualityRecordedPrev" type="button" disabled>Anterior</button><span id="qualityRecordedPage" aria-live="polite"></span><button id="qualityRecordedNext" type="button" disabled>Próxima</button></div>
+</div>
+</section>
+<dialog class="metric-detail" id="qualityRecordedDetail" aria-labelledby="qualityRecordedTitle"><div class="rowtop"><h2 id="qualityRecordedTitle">Controle registrado</h2><button id="qualityRecordedClose" type="button">Fechar</button></div><p id="qualityRecordedNote" class="note"></p><div id="qualityRecordedBody" class="metric-def"></div></dialog>
+<script>
+'use strict';
+const qualityState={seq:0,token:null,applied:null,page:1,pages:1};
+$('workspace').insertBefore($('qualityPanel'),$('explorePanel'));
+function qualityReset(preserve=false){
+  qualityRecordedReset_(preserve);if(!preserve)qualitySetMode_('live');
+  qualityState.seq++;qualityState.token=null;qualityState.applied=null;qualityState.page=qualityState.pages=1;
+  for(const id of ['qualitySummary','qualityScopeBody','qualityResults'])$(id).replaceChildren();
+  for(const id of ['qualityPage','qualityStatus'])$(id).textContent='';
+  $('qualityScope').hidden=true;$('qualityScope').open=false;$('qualityResults').setAttribute('aria-busy','false');
+  $('qualityPrev').disabled=$('qualityNext').disabled=true;
+  if(!preserve){$('qualityGroup').value='CATALOGO';$('qualityLevel').value='';$('qualityLimit').value='25';options('qualityCode',[]);}
+}
+function qualityCard_(label,value,sub){const c=el('div',undefined,'panel card');c.append(el('small',label),el('strong',value.toLocaleString('pt-BR'),'quality-count'),el('small',sub,'muted'));return c}
+function qualityCodeLabel_(code){return code.toLowerCase().replace(/_/g,' ').replace(/^./,x=>x.toUpperCase())}
+function qualityAction_(item){
+  if(!item.id||['CHAVE_DUPLICADA','CHAVE_AUSENTE'].includes(item.code))return '—';
+  const b=el('button','Conferir');b.type='button';b.className='quality-action';
+  if(item.table==='Ofertas'&&/^OF\d+$/.test(item.id))b.onclick=()=>showQuantDetail('offer',item.id);
+  else if(item.table==='Processos'&&/^PS\d+$/.test(item.id))b.onclick=()=>showDetail(item.id);
+  else if(item.table==='Demanda_historica'&&/^DH\d+$/.test(item.id))b.onclick=()=>showQuantDetail('history',item.id);
+  else return '—';
+  b.setAttribute('aria-label','Conferir '+item.id);return b;
+}
+function qualityRender_(r){
+  const n=r.notEvaluated,stats=r.tableStats;
+  $('qualitySummary').replaceChildren(qualityCard_('Inconsistências',r.totals.INCONSISTENCIA,'Sinais, não registros distintos'),qualityCard_('Conferências',r.totals.CONFERENCIA,'Interpretação necessária'),qualityCard_('Tabelas examinadas',stats.length,'Escopo do grupo selecionado'));
+  const codes=r.byCode.map(x=>({id:x.code,label:qualityCodeLabel_(x.code)+' ('+x.count+')'})),selected=qualityState.applied.code;
+  if(selected&&!codes.some(x=>x.id===selected))codes.push({id:selected,label:qualityCodeLabel_(selected)+' (0)'});
+  options('qualityCode',codes);$('qualityCode').value=selected;
+  const scope=$('qualityScopeBody');scope.replaceChildren(el('p',r.limitation,'quality-limits'),el('p','Ausências opcionais não sinalizadas: '+n.optionalAbsent+' · alvos fora do domínio examinado: '+n.unsupportedTarget+' · regras não confirmadas: '+n.unsupportedRule+'.','quality-limits'));
+  const table=el('div',undefined,'scroll');table.setAttribute('role','region');table.setAttribute('aria-label','Tabelas e campos examinados');table.tabIndex=0;metricTable_(table,['Tabela','Linhas examinadas','Campos','Leitura'],stats.map(x=>[x.table,x.rows,x.fields,x.compact?'Projeção parcial':'Campos projetados']));scope.append(table);$('qualityScope').hidden=false;
+  const root=$('qualityResults');
+  if(!r.rows.length)root.replaceChildren(el('p','Nenhum sinal localizado neste grupo e filtro. Isso não certifica a qualidade integral.','metric-empty'));
+  else metricTable_(root,['Tipo','Regra','Tabela','Registro','Linha na referência','Campo','Interpretação','Ação'],r.rows.map(x=>[x.level==='INCONSISTENCIA'?'Inconsistência':'Conferência',qualityCodeLabel_(x.code),x.table,x.id,x.row,x.field,x.detail,qualityAction_(x)]));
+  qualityState.page=r.page;qualityState.pages=r.pages;$('qualityPage').textContent='Página '+r.page+' de '+r.pages+' · '+r.total+' sinais filtrados';$('qualityPrev').disabled=r.page<=1;$('qualityNext').disabled=r.page>=r.pages;
+}
+async function qualityQuery_(page){
+  const token=state.token,epoch=authEpoch,seq=++qualityState.seq,applied=qualityState.applied;
+  if(!token||!applied){$('qualityStatus').textContent='Atualize a referência antes de executar o diagnóstico.';return;}
+  $('qualityResults').replaceChildren();$('qualitySummary').replaceChildren();$('qualityScope').hidden=true;$('qualityPage').textContent='';$('qualityResults').setAttribute('aria-busy','true');$('qualityPrev').disabled=$('qualityNext').disabled=true;$('qualityStatus').textContent='Examinando regras e registros da referência…';
+  try{const r=await call('apiQualityAudit',{token,page,...applied});if(seq!==qualityState.seq||epoch!==authEpoch||token!==state.token)return;if(r.token!==token||r.group!==applied.group)throw Error('Resposta de auditoria incompatível.');qualityState.token=token;qualityRender_(r);$('qualityStatus').textContent='Referência '+r.version.content+(r.version.checkpoint?' · '+r.version.checkpoint:'')+' · diagnóstico somente leitura.';}
+  catch(e){if(seq===qualityState.seq&&epoch===authEpoch)$('qualityStatus').textContent=e.message||String(e);}
+  finally{if(seq===qualityState.seq&&epoch===authEpoch)$('qualityResults').setAttribute('aria-busy','false');}
+}
+function qualityApply_(){qualityState.applied={group:$('qualityGroup').value,level:$('qualityLevel').value,code:$('qualityCode').value,limit:Number($('qualityLimit').value)};qualityQuery_(1)}
+$('navQuality').onclick=()=>{showView('quality');qualityRefreshView_(false)};
+$('qualityForm').onsubmit=e=>{e.preventDefault();qualityApply_()};
+$('qualityGroup').onchange=()=>{options('qualityCode',[]);qualityApply_()};
+$('qualityPrev').onclick=()=>qualityQuery_(qualityState.page-1);$('qualityNext').onclick=()=>qualityQuery_(qualityState.page+1);
+
+let qualityMode='live';
+const qualityRecordedState={seq:0,token:null,applied:null,page:1,pages:1};
+const qualityRecordedFields={Auditoria_integridade:[['id_controle','ID'],['tipo_controle','Tipo de controle'],['tabela_origem','Tabela de origem'],['campo_origem','Campo de origem'],['tabela_destino','Tabela de destino'],['campo_destino','Campo de destino'],['cardinalidade','Cardinalidade'],['obrigatoriedade','Obrigatoriedade'],['criterio','Critério'],['registros_examinados','Examinados (registrado)'],['ausentes_ou_nao_aplicaveis','Ausentes / não aplicáveis'],['validos','Válidos (registrado)'],['inconsistentes','Inconsistentes (registrado)'],['status_snapshot','Situação histórica'],['interpretacao','Interpretação'],['referencia_snapshot','Referência histórica literal']],Validacao:[['id_controle','ID'],['grupo','Grupo'],['natureza','Natureza'],['tabela','Tabela'],['teste','Teste'],['resultado_atual','Resultado registrado'],['referencia_inicial','Referência inicial literal'],['criterio_esperado','Critério esperado'],['status','Situação registrada'],['unidade','Unidade'],['interpretacao','Interpretação'],['proxima_acao','Próxima ação registrada'],['tipo_verificacao','Tipo de verificação']]};
+function qualitySetMode_(mode){
+  qualityMode=mode;$('qualityLiveArea').hidden=mode!=='live';$('qualityRecordedArea').hidden=mode!=='recorded';
+  for(const [id,value] of [['qualityLiveTab','live'],['qualityRecordedTab','recorded']])if(mode===value)$(id).setAttribute('aria-current','page');else $(id).removeAttribute('aria-current');
+}
+function qualityRecordedReset_(preserve=false){
+  qualityRecordedState.seq++;qualityRecordedState.token=null;qualityRecordedState.applied=null;qualityRecordedState.page=qualityRecordedState.pages=1;
+  for(const id of ['qualityRecordedSummary','qualityRecordedResults','qualityRecordedBody'])$(id).replaceChildren();
+  for(const id of ['qualityRecordedStatus','qualityRecordedPage','qualityRecordedNote'])$(id).textContent='';
+  $('qualityRecordedResults').setAttribute('aria-busy','false');$('qualityRecordedPrev').disabled=$('qualityRecordedNext').disabled=true;if($('qualityRecordedDetail').open)$('qualityRecordedDetail').close();
+  if(!preserve){$('qualityRecordedSource').value='Auditoria_integridade';$('qualityRecordedSearch').value='';$('qualityRecordedLimit').value='25';options('qualityRecordedStatusFilter',[]);}
+}
+function qualityRefreshView_(force=true){
+  if(qualityMode==='live'){if(force||qualityState.token!==state.token||!qualityState.token)qualityApply_();}
+  else if(force||qualityRecordedState.token!==state.token||!qualityRecordedState.token)qualityRecordedApply_();
+}
+function qualityRecordedDetail_(record,source,limitation){
+  $('qualityRecordedTitle').textContent='Controle '+value(record.id_controle);$('qualityRecordedNote').textContent=limitation;metricFields_($('qualityRecordedBody'),record,qualityRecordedFields[source]);$('qualityRecordedDetail').showModal();
+}
+function qualityRecordedRender_(r){
+  const selected=qualityRecordedState.applied.status,items=r.statuses.filter(x=>x.status!==null).map(x=>({id:x.status,label:x.status+' ('+x.count+')'}));
+  if(selected&&!items.some(x=>x.id===selected))items.push({id:selected,label:selected+' (0)'});options('qualityRecordedStatusFilter',items);$('qualityRecordedStatusFilter').value=selected;
+  const summary=$('qualityRecordedSummary');summary.replaceChildren(qualityCard_('Controles registrados',r.registered,'Não são testes reexecutados'));
+  for(const x of r.statuses)summary.append(qualityCard_(x.status??'Sem situação',x.count,'Situação literal'));
+  const root=$('qualityRecordedResults');if(!r.rows.length)root.replaceChildren(el('p','Nenhum controle localizado neste filtro.','metric-empty'));
+  else{const history=r.source==='Auditoria_integridade';metricTable_(root,history?['ID','Origem / campo','Critério','Situação histórica','Referência histórica','Ação']:['ID','Tabela / grupo','Teste','Resultado registrado','Situação registrada','Ação'],r.rows.map(x=>{
+    const b=el('button','Detalhes');b.type='button';b.setAttribute('aria-label','Detalhes '+x.id_controle);b.onclick=()=>qualityRecordedDetail_(x,r.source,r.limitation);
+    return history?[x.id_controle,[x.tabela_origem,x.campo_origem].filter(Boolean).join(' · '),x.criterio,x.status_snapshot,x.referencia_snapshot,b]:[x.id_controle,[x.tabela,x.grupo].filter(Boolean).join(' · '),x.teste,[x.resultado_atual,x.unidade].filter(v=>v!==null&&v!==undefined).join(' '),x.status,b];
+  }));}
+  qualityRecordedState.page=r.page;qualityRecordedState.pages=r.pages;$('qualityRecordedPage').textContent='Página '+r.page+' de '+r.pages+' · '+r.total+' registros filtrados';$('qualityRecordedPrev').disabled=r.page<=1;$('qualityRecordedNext').disabled=r.page>=r.pages;
+}
+async function qualityRecordedQuery_(page){
+  const token=state.token,epoch=authEpoch,seq=++qualityRecordedState.seq,applied=qualityRecordedState.applied;
+  if(!token||!applied){$('qualityRecordedStatus').textContent='Atualize a referência antes da consulta.';return;}
+  $('qualityRecordedResults').replaceChildren();$('qualityRecordedSummary').replaceChildren();$('qualityRecordedPage').textContent='';$('qualityRecordedResults').setAttribute('aria-busy','true');$('qualityRecordedPrev').disabled=$('qualityRecordedNext').disabled=true;$('qualityRecordedStatus').textContent='Consultando controles registrados…';
+  try{const r=await call('apiQualityRecorded',{token,page,...applied});if(seq!==qualityRecordedState.seq||epoch!==authEpoch||token!==state.token)return;if(r.token!==token||r.source!==applied.source||r.mode!=='CONTROLES_REGISTRADOS_NAO_REEXECUTADOS')throw Error('Resposta incompatível.');qualityRecordedState.token=token;qualityRecordedRender_(r);$('qualityRecordedStatus').textContent='Leitura na referência '+r.version.content+(r.version.checkpoint?' · '+r.version.checkpoint:'')+' · '+r.limitation;}
+  catch(e){if(seq===qualityRecordedState.seq&&epoch===authEpoch)$('qualityRecordedStatus').textContent=e.message||String(e);}
+  finally{if(seq===qualityRecordedState.seq&&epoch===authEpoch)$('qualityRecordedResults').setAttribute('aria-busy','false');}
+}
+function qualityRecordedApply_(){qualityRecordedState.applied={source:$('qualityRecordedSource').value,status:$('qualityRecordedStatusFilter').value,search:$('qualityRecordedSearch').value,limit:Number($('qualityRecordedLimit').value)};qualityRecordedQuery_(1)}
+$('qualityLiveTab').onclick=()=>{qualitySetMode_('live');qualityRefreshView_(false)};$('qualityRecordedTab').onclick=()=>{qualitySetMode_('recorded');qualityRefreshView_(false)};
+$('qualityRecordedForm').onsubmit=e=>{e.preventDefault();qualityRecordedApply_()};$('qualityRecordedSource').onchange=()=>{options('qualityRecordedStatusFilter',[]);qualityRecordedApply_()};
+$('qualityRecordedPrev').onclick=()=>qualityRecordedQuery_(qualityRecordedState.page-1);$('qualityRecordedNext').onclick=()=>qualityRecordedQuery_(qualityRecordedState.page+1);
+$('qualityRecordedClose').onclick=()=>$('qualityRecordedDetail').close();$('qualityRecordedDetail').addEventListener('close',()=>{if(!$('qualityRecordedDetail').open)$('qualityRecordedBody').replaceChildren()});
+</script>

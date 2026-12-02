@@ -1,7 +1,7 @@
 'use strict';
 // Offline formal review. Evidence is supplied by the operator, not authenticated by this tool.
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
-const APP_VERSION='0.11.6-dev',SCHEMA='1.0-rc9';
+const APP_VERSION='0.11.8-dev',SCHEMA='1.0-rc9';
 const ENTITIES=['Documentos','Evidencias','Processos','Ofertas','Campi','Cursos','Cotas_modalidade','Demanda_modalidade'];
 const PHASES={PREFLIGHT:['SOURCE_CONTRACT','AUTH_CONFIG','MAIL_QUOTA','STAGING_CONFIG'],SMOKE:['BOOTSTRAP_READ','PROCESS_DETAIL',...ENTITIES.map(n=>'CURATION_READ_'+n),'VERSION_UNCHANGED'],METRICS:['METRIC_CATALOG','METRIC_OBSERVATIONS_Indicadores','METRIC_OBSERVATIONS_Trajetoria','VERSION_UNCHANGED'],QUANTITATIVE:['QUANT_VERSION','QUANT_OFFER','QUANT_HISTORY','VERSION_UNCHANGED'],PERFORMANCE:['BOOTSTRAP','OFFER_PAGE','RESEARCH_DASHBOARD','PROFILE','COMPARISON','SCOPE_CHOICES','VERSION_UNCHANGED']};
 const MANUAL=Array.from({length:12},(_,i)=>'H'+String(i+1).padStart(2,'0'));
