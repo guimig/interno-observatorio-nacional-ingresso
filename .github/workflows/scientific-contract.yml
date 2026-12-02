@@ -1,0 +1,25 @@
+name: Matriz científica (metadados privados)
+on:
+  pull_request:
+    paths:
+      - 'scientific-contract/**'
+      - '.github/workflows/scientific-contract.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'scientific-contract/**'
+      - '.github/workflows/scientific-contract.yml'
+permissions:
+  contents: read
+jobs:
+  metadata-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node scientific-contract/test.cjs
+      - run: node scientific-contract/audit.cjs
