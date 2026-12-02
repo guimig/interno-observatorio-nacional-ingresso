@@ -124,3 +124,7 @@ Catálogo e observações de Indicadores/Trajetoria, consulta autenticada por m�
 ### I2–I3 — Quantitativos internos (v0.11.1-dev)
 
 Detalhe de oferta, cotas, demanda por modalidade e consulta histórica. Leituras recortadas, proveniência e limites. Ver docs/QUANTITATIVOS_INTERNOS.md; executar pilotQuantitativeRead_ após H00. Sem cálculo, escrita ou implantação.
+
+### I4 — Navegação contextual (v0.11.2-dev)
+
+Atalhos de pesquisa para consulta e curadoria, com confirmação de versão/alvo e proteção de rascunhos. Ver docs/NAVEGACAO_INTERNA.md. Ações abrem propostas sem submissão automática. Foco no Google Apps Script interno.

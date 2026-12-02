@@ -99,3 +99,8 @@ PRs #18 e #19 integrados com 12 verificações de matriz e 14 simulações aprov
 ## Checkpoint interno I2–I3 — 02/12/2026
 
 v0.11.1-dev, dependente de I1 (#20). Detalhe de oferta, cotas verticais e quadro auxiliar, demanda por modalidade, vínculos documentais e evidências; nova aba de demanda histórica por instituição, nível e ano de ingresso exato. Leituras recortadas de tabelas quantitativas, páginas separadas, valores literais, nenhum cálculo ou escrita. Próxima prioridade I4 (revisão UX, desempenho e piloto H00–H12), I5 (ensaio em cópia isolada). Integrar após CI e revisar o contrato na referência científica vigente. Não avançar na face pública nem implantar.
+
+
+## Checkpoint interno I4 — 02/12/2026
+
+v0.11.2-dev, dependente de I2–I3 (#21) e I1 (#20). Atalhos de Acompanhamento para oferta e histórico, detalhe para proposta contextual de processo/oferta/cotas/demanda, seleção preservada e proteção de rascunhos. Contrato de leitura da candidata v0.11.1 conferido na base 0.91/VS055: 23 tabelas presentes, 283 campos de conteúdo declarados, 20 chaves e cabeçalhos físicos das cinco tabelas novas/ampliadas sem divergência. Não equivale a H00 real. Próxima etapa: validar e integrar #20, #21, I4 na ordem; gerar pacote restrito, revisar telas e executar H00–H12 quando houver projeto Apps Script; preparar aplicação em cópia isolada. Nenhuma escrita científica, implantação ou publicação; face pública congelada.
