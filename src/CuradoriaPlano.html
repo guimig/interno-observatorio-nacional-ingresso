@@ -8,7 +8,7 @@
   <p id="planStatus" role="status" aria-live="polite"></p>
   <div id="curAuditPanel" class="plan-audit" hidden><div class="rowtop"><h2>Integridade da fila</h2><button id="auditRefresh" type="button">Verificar</button></div><p class="muted">Checkpoint e ensaio de recuperação são operações exclusivas do implantador no editor; não alteram a fila ativa.</p><div id="auditResult" aria-live="polite"></div></div>
 </section>
-<dialog id="curPlanDialog"><div class="rowtop"><h2>Diagnóstico de aplicação — uso interno</h2><button id="planClose" type="button">Fechar</button></div><div id="curPlanBody"></div><button id="planExport" type="button" disabled>Exportar diagnóstico JSON (interno)</button></dialog>
+<dialog id="curPlanDialog" aria-labelledby="curPlanTitle"><div class="rowtop"><h2 id="curPlanTitle">Diagnóstico de aplicação — uso interno</h2><button id="planClose" type="button">Fechar</button></div><div id="curPlanBody"></div><button id="planExport" type="button" disabled>Exportar diagnóstico JSON (interno)</button></dialog>
 <script>
 'use strict';
 const planState={selected:new Set(),seq:0,auditSeq:0,result:null};
