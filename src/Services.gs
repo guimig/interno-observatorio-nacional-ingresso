@@ -28,8 +28,10 @@ function offerInstitution_(offer,process,campuses,institutions){
 }
 function explore_(q) {
   if (!q || !APP.explore.includes(q.table) || typeof q.token !== 'string' || !q.token) throw new Error('Consulta inválida.');
-  const fields = ['institution','year','type','mechanism','search','attribution'];
+  const fields = ['institution','year','type','mechanism','search','attribution','level'];
   fields.forEach(k=> { if (q[k] != null && (typeof q[k] !== 'string' || q[k].length > 160)) throw new Error('Filtro inválido.'); });
+  if(q.table==='Demanda_historica')return historyExplore_(q);
+  if(q.level)throw Error('Filtro de nível exclusivo da demanda histórica.');
   if(q.attribution&& (q.table!=='Ofertas'||!['assigned','unassigned'].includes(q.attribution)))throw new Error('Filtro de atribuição inválido.');
   const s = snapshot_(q.table==='Instituicoes'?['Instituicoes']:q.table==='Processos'?['Processos']:['Ofertas','Processos','Campi','Instituicoes'],q.token);
   const t = s.tables;
