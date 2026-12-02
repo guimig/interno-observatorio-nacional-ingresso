@@ -124,3 +124,7 @@ Consolidação da candidata 0.11.4-dev no PR #24, agora com base main e ancestra
 ## Checkpoint I8 — 02/12/2026
 
 Main 0.11.4-dev consolidada no PR #24 (d03f8bd1e9482b65524e4a8e9f04334e87fe0eed), CI da candidata e main aprovadas, 164 verificações internas. Candidata 0.11.5-dev: registro estruturado de rodada, resumos privados H00/H11 e revisão formal H01–H12 offline. 14 novos testes locais, 7 integrações e 11 de pacote aprovados; aguarda CI integral. Ver docs/EVIDENCIAS_HOMOLOGACAO.md. Próxima etapa: integrar após CI, obter projeto Apps Script novo restrito e executar os testes reais. I5.B/I5.C ainda bloqueadas. Nenhuma escrita científica, implantação ou publicação.
+
+## Checkpoint I9 — 02/12/2026
+
+PR #25 integrado (0.11.5-dev, aa5ec65e55e52eca5812b6c4c43d41cf68bbb8a9). Candidata 0.11.6-dev: referência com checkpoint, evidência vinculada, aprovação antiga sinalizada/bloqueada no ensaio, atualização explícita e administrador ativo em H00. Ver REFERENCIA_CIENTIFICA.md. CI integral pendente. Próximo: I10 auditor de qualidade somente leitura. H00–H12 e aplicação científica continuam pendentes; face pública congelada.

@@ -42,9 +42,9 @@ function metricClear_(){
   $('metricSelected').hidden=true;$('metricTitle').textContent='Métrica selecionada';$('metricSelectedInfo').textContent='';$('metricMethod').open=false;$('metricDefinition').replaceChildren();$('metricRecords').replaceChildren();$('metricRecordStatus').textContent='';$('metricPage').textContent='';$('metricRecordSearch').value='';$('metricSource').value='Indicadores';$('metricLimit').value='25';$('metricRecords').setAttribute('aria-busy','false');metricPaging_(true);
   if($('metricDetail').open)$('metricDetail').close();$('metricDetailBody').replaceChildren();
 }
-function metricReset(){
+function metricReset(preserveFilters=false){
   metricState.seq++;metricState.token=null;metricState.data=null;metricClear_();$('metricRefresh').disabled=false;
-  $('metricSummary').replaceChildren();$('metricCatalog').replaceChildren();$('metricStatus').textContent='';$('metricCatalogStatus').textContent='';$('metricSearch').value='';options('metricDimension',[]);options('metricOperator',[]);
+  $('metricSummary').replaceChildren();$('metricCatalog').replaceChildren();$('metricStatus').textContent='';$('metricCatalogStatus').textContent='';if(!preserveFilters){$('metricSearch').value='';options('metricDimension',[]);options('metricOperator',[]);}
 }
 function metricSummary_(r){
   const sums=r.metrics.reduce((a,m)=>[a[0]+m.counts.Indicadores,a[1]+m.counts.Trajetoria],[0,0]);

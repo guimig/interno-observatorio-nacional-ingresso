@@ -45,3 +45,7 @@ FORMAL_COMPLETE_REVIEW_REQUIRED: todos os registros formalmente completos, ainda
 ## Testes e retomada
 
 14 cenários locais aprovados em Node 22: versões/rodadas divergentes, IDs de verificações, falha/ausência, mensagens privadas, registros manuais incompletos, desempenho, deferimento externo e arquivos adulterados. As rotinas Google são simuladas; não houve instalação. Também passaram 7 verificações locais de integração de curadoria e 11 de pacote, com geração dos 21 arquivos. A CI integral da nova candidata permanece necessária. Após aprovação, retornar ao piloto real H00–H12. I5.B/I5.C permanecem bloqueados; nenhuma nova implementação pública. Reversão por revert do PR, sem dados científicos alterados.
+
+## Complemento I9 (0.11.6-dev)
+
+Referência inclui checkpoint obrigatório. Rodadas anteriores não equivalem às novas; preservar JSON e usar a ferramenta da versão correspondente. O diagnóstico continua formal e não autentica projeto ou execução real.
