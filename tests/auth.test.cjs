@@ -1,6 +1,6 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),crypto=require('node:crypto');
 const root=path.join(__dirname,'../src');
-const source=['Auth.gs','Config.gs','Repository.gs','Services.gs'].map(f=>fs.readFileSync(path.join(root,f),'utf8')).join('\n');
+const source=['Auth.gs','Config.gs','Repository.gs','Services.gs','Curadoria.gs'].map(f=>fs.readFileSync(path.join(root,f),'utf8')).join('\n');
 let props,mail,now,reads,held,uuid,quota;const secret='a'.repeat(64);
 const initial={'admin@example.org':{role:'ADMIN',active:true},'research@other.edu.br':{role:'RESEARCHER',active:true},'off@example.org':{role:'READER',active:false}};
 function reset(){props=new Map([['AUTH_SECRET',secret],['AUTH_USERS_JSON',JSON.stringify(initial)]]);mail=[];now=Date.UTC(2026,11,2,12);reads=0;held=false;uuid=0;quota=100;}
@@ -27,5 +27,5 @@ test('admin adds external user and revokes session and challenge',()=>{const a=l
 test('admin cannot self-change or set invalid role',()=>{const a=login('admin@example.org');assert.throws(()=>call('apiAdminSetUser',a,{email:'admin@example.org',role:'READER',active:false}),/próprio/);assert.throws(()=>call('apiAdminSetUser',a,{email:'x@example.org',role:'OWNER',active:true}),/inválido/)});
 test('new login replaces old session; logout revokes only matching token',()=>{const s=login('admin@example.org');now+=61000;const t=login('admin@example.org');assert.throws(()=>call('authenticated_',s),/SESSAO_INVALIDA/);call('apiAuthLogout',s);assert.equal(call('authenticated_',t).role,'ADMIN');call('apiAuthLogout',t);assert.throws(()=>call('authenticated_',t),/SESSAO_INVALIDA/)});
 test('missing secret or roster fails closed',()=>{props.delete('AUTH_SECRET');request('admin@example.org');assert.equal(mail.length,0);assert.throws(()=>call('apiAuthVerify','admin@example.org','12345678'));});
-test('public functions restricted to intentional entrypoints',()=>{const names=[...source.matchAll(/^function (\w+)\(/gm)].map(m=>m[1]).filter(n=>!n.endsWith('_')).sort();assert.deepEqual(names,['apiAdminSetUser','apiAdminUsers','apiAuthLogout','apiAuthRequest','apiAuthVerify','apiBootstrap','apiExplore','apiProcessDetail','doGet'].sort());});
+test('public functions restricted to intentional entrypoints',()=>{const names=[...source.matchAll(/^function (\w+)\(/gm)].map(m=>m[1]).filter(n=>!n.endsWith('_')).sort();assert.deepEqual(names,['apiAdminSetUser','apiAdminUsers','apiAuthLogout','apiAuthRequest','apiAuthVerify','apiBootstrap','apiExplore','apiProcessDetail','apiCurateInit','apiCurateLoad','apiCurateSubmit','apiCurateList','apiCurateReview','doGet'].sort());});
 console.log(count+' verificações de acesso passaram.');

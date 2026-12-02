@@ -49,9 +49,11 @@ function processDetail_(id, token) {
   const fieldLinks=t.Evidencia_alvo.filter(l=>ids.has(l.id_evidencia)&&l.tabela_alvo==='Processos'&&l.id_alvo===id);
   return {process,documents,evidence,fieldLinks};
 }
-function doGet() { return HtmlService.createHtmlOutputFromFile('Index').setTitle('Observatório Nacional do Ingresso | Pesquisa'); }
+function doGet() { return HtmlService.createTemplateFromFile('Index').evaluate().setTitle('Observatório Nacional do Ingresso | Pesquisa'); }
 
 // Every data endpoint validates the application session before touching Sheets.
 function apiBootstrap(session) { authenticated_(session); return bootstrap_(); }
 function apiExplore(session,q) { authenticated_(session); return explore_(q); }
 function apiProcessDetail(session,id,token) { authenticated_(session); return processDetail_(id,token); }
+
+function includeCuradoria_() { return HtmlService.createHtmlOutputFromFile('Curadoria').getContent(); }
