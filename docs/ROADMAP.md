@@ -68,3 +68,7 @@ v0.9.0-dev: preservar autenticação, curadoria e portões; visão geral, navega
 ## UX2 — refinamento da curadoria antes do piloto
 
 v0.9.1-dev: subabas de proposta, importação e revisão, preservação de rascunhos em memória e confirmação de descarte contextual; cabeçalho móvel mais compacto e atalho de teclado no iframe. UX1 integrado via PR #8. Revisar resultado das capturas e testes de navegador; continuar pela busca incremental, fluxo de aplicação isolada e homologação H00–H12. Nenhuma alteração da fonte ou implantação; prévia pública permanece sintética.
+
+## UX4–UX6 — v0.10.0-dev
+
+Acompanhamento de sinais observáveis, cobertura documental e quantitativa, perfis por instituição, paginação por sinal, filtros e acesso à proveniência. Leitura compacta de cotas/demanda; nenhuma gravação ou divulgação. UX3 (busca incremental de referências de curadoria) continua pendente, assim como UX7 comparação metodologicamente controlada, UX8/UX9 prévias públicas quantitativas/históricas e UX10 acessibilidade/desempenho. Próxima prioridade: UX3, depois comparações descritivas por unidade de análise e prévia pública com dados sintéticos. Piloto H00–H12 ainda bloqueado pela ausência de projeto Apps Script. Não confundir presença de dados com completude científica.

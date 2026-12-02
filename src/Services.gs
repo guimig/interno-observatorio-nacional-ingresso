@@ -69,3 +69,5 @@ function includeCuradoria_() { return HtmlService.createHtmlOutputFromFile('Cura
 function includeCuradoriaLote_() { return HtmlService.createHtmlOutputFromFile('CuradoriaLote').getContent(); }
 
 function includeCuradoriaPlano_() { return HtmlService.createHtmlOutputFromFile('CuradoriaPlano').getContent(); }
+
+function includePesquisa_() { return HtmlService.createHtmlOutputFromFile('Pesquisa').getContent(); }
