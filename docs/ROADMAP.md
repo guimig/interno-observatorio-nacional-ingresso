@@ -18,7 +18,7 @@
 
 ## Ponto de retomada
 
-2026-12-02: v0.4.0-dev, E10-A.4/A.5. PR #2 integrado com CI verde. PR #1 integrado após CI verde. Contrato real consultado: conteúdo v0.72, esquema rc9; Documentos, Evidencias e Qualidade_dados conferidos. Fila separada, propostas de inclusão/alteração e revisão independente para Documentos, Evidencias, Processos, Ofertas, Campi e Cursos preparadas. Nenhum acesso direto à planilha para pesquisadores, nenhum write científico, nenhuma implantação. PL007/PL008 e base de homologação não alterados.
+2026-12-02: v0.5.0-dev, E10-A.6. PR #3 integrado com CI verde. PR #2 integrado com CI verde. PR #1 integrado após CI verde. Contrato real consultado: conteúdo v0.72, esquema rc9; Documentos, Evidencias e Qualidade_dados conferidos. Fila separada, propostas de inclusão/alteração e revisão independente para Documentos, Evidencias, Processos, Ofertas, Campi, Cursos, Cotas_modalidade e Demanda_modalidade preparadas. Nenhum acesso direto à planilha para pesquisadores, nenhum write científico, nenhuma implantação. PL007/PL008 e base de homologação não alterados.
 
 ## A.3 — critérios de homologação e próxima entrega
 
@@ -32,4 +32,11 @@
 
 - Testar perfis reais, referência de cada entidade, edição parcial, taxas e quantidades nulas/zero, domínio de tipos, vínculo campus–instituição–processo, grupo lógico e conflitos após revisão.
 - Testar edição de campi/cursos sem alterar referências territoriais ou presumir identidade. Verificar aplicação de alerta de duplicidade e não agregação de remanescentes.
-- Pendências: A.6 cotas e demanda (contrato científico, modalidades e distinção de unidades), A.7 importação em lote, A.8 revisão/aplicação controlada em cópia de testes, A.9 recuperação/versões e A.10 exportação homologada. Priorizar contrato de aplicação e ensaio de recuperação antes de qualquer write científico. Não habilitar implantação externa sem piloto A.2–A.5.
+- Pendências: A.6 cotas e demanda por modalidade implementadas; outros indicadores e demanda agregada aguardam contrato científico, A.7 importação em lote, A.8 revisão/aplicação controlada em cópia de testes, A.9 recuperação/versões e A.10 exportação homologada. Priorizar contrato de aplicação e ensaio de recuperação antes de qualquer write científico. Não habilitar implantação externa sem piloto A.2–A.5.
+
+## A.6 — critérios de aceite quantitativo
+
+- Consultar a oferta por ID e conferir apenas linhas correspondentes, inclusive blocos não contíguos e reordenação de colunas; medir latência/quotas reais.
+- Testar criação e atualização de par oferta–modalidade, zero/ausência, documento e qualidade, identidade imutável, revisão após alteração da fonte e denominador zero.
+- Demanda por oferta e histórica: validar vínculo polimórfico, instituição, recorte e coorte; não imputar valores; razão somente em futura aplicação com denominador positivo.
+- A.7: importação de propostas em lote e detecção de conflitos entre propostas. A.8/A.9: aplicação em cópia isolada, reconciliação de tabelas dependentes, checkpoint e registro de versão; PL007/PL008 pendentes. Não escrever na homologação antes da prova real.

@@ -9,8 +9,12 @@ const CURATION = Object.freeze({
     Processos:['Processos','Instituicoes','Mecanismos','Documentos','Processo_documento'],
     Ofertas:['Ofertas','Processos','Campi','Cursos','Instituicoes','Documentos'],
     Campi:['Campi','Instituicoes','Ofertas'],
-    Cursos:['Cursos','Ofertas']
+    Cursos:['Cursos','Ofertas'],
+    Cotas_modalidade:['Cotas_modalidade','Ofertas','Modalidades_cotas','Qualidade_dados','Documentos'],
+    Demanda_modalidade:['Demanda_modalidade','Ofertas','Demanda_historica','Campi','Processos','Historico','Instituicoes','Modalidades_cotas','Qualidade_dados','Documentos']
   },
+  scoped:{Cotas_modalidade:'id_oferta',Demanda_modalidade:'id_alvo'},
+  immutable:{Cotas_modalidade:['id_oferta','id_modalidade'],Demanda_modalidade:['id_alvo','tipo_alvo','id_recorte','id_instituicao','id_modalidade','id_documento']},
   domains:{
     level:['D0','D1','D2','D3','D4','D5'],
     selection:['Regular','Especial','Remanescentes','A confirmar'],
@@ -117,6 +121,33 @@ const CURATION = Object.freeze({
       ['id_oferta_fonte','Oferta de origem, quando aplicável','offer',false,30],
       ['fonte_url','URL da fonte','url',true,1800],
       ['observacoes','Observações e limites','long',false,2000]
+    ]},
+    Cotas_modalidade:{key:'id_registro_cota',label:'Vagas por modalidade de cota',fields:[
+      ['id_oferta','Oferta de referência','text',true,30],
+      ['id_modalidade','Modalidade do quadro','modality',true,30],
+      ['quantidade_vagas','Vagas da modalidade (vazio se desconhecido)','integer',false,12],
+      ['id_qualidade','Qualidade do valor','quality',true,30],
+      ['id_documento','Documento de origem','document',false,30],
+      ['localizador_documental','Localizador no quadro','long',false,1500],
+      ['fonte_url','URL da fonte','url',false,1800],
+      ['vigencia','Vigência / versão conforme a fonte','text',false,240],
+      ['observacoes','Observações e ressalvas','long',false,2000]
+    ]},
+    Demanda_modalidade:{key:'id_demanda_modalidade',label:'Demanda por modalidade',fields:[
+      ['id_alvo','Oferta ou demanda histórica de referência','text',true,30],
+      ['tipo_alvo','Tipo de alvo','text',true,30],
+      ['id_recorte','Processo ou recorte histórico','text',true,30],
+      ['id_instituicao','Instituição de referência','text',true,30],
+      ['coorte','Coorte conforme o relatório','text',true,80],
+      ['id_modalidade','Modalidade do relatório','modality',true,30],
+      ['rotulo_original','Rótulo original da modalidade','text',true,240],
+      ['vagas_publicadas','Vagas publicadas (vazio se desconhecido)','integer',false,12],
+      ['candidatos_publicados','Candidatos / inscrições publicados (vazio se desconhecido)','integer',false,12],
+      ['universo_candidatos','Definição do universo: inscrições, opções ou pessoas; exclusividade','long',true,2000],
+      ['id_documento','Documento / versão do relatório','document',true,30],
+      ['localizador','Página, quadro ou linha do relatório','long',true,1500],
+      ['id_qualidade','Qualidade do valor','quality',true,30],
+      ['data_consulta','Data da consulta (DD/MM/AAAA)','date',true,10]
     ]}
   }
 });
@@ -147,6 +178,15 @@ function dateCur_(v) {
   const d=new Date(Date.UTC(Number(m[3]),Number(m[2])-1,Number(m[1])));
   return Number(m[3])>=1900&&d.getUTCFullYear()===Number(m[3])&&d.getUTCMonth()===Number(m[2])-1&&d.getUTCDate()===Number(m[1]);
 }
+// The base is pt_BR and is read as formatted text. Do not interpret a
+// thousands separator as a decimal point or coerce missing values to zero.
+function countCur_(value) {
+  if(value===null||value===undefined||value==='')return null;
+  const text=String(value).trim();
+  if(!/^(?:\d+|\d{1,3}(?:\.\d{3})+)(?:,0+)?$/.test(text))return NaN;
+  const n=Number(text.split(',')[0].replace(/\./g,''));
+  return Number.isSafeInteger(n)&&n>=0?n:NaN;
+}
 function fieldCur_(field,value,existing) {
   if(value===null||value==='')return null;
   if(typeof value!=='string')throw new Error('Valor inválido para '+field[1]+'.');
@@ -169,7 +209,40 @@ function fieldCur_(field,value,existing) {
   }
   return v;
 }
-function sourceCur_(expected,entity) {entityCur_(entity);return snapshot_(CURATION.dependencies[entity],expected);}
+function scopeFieldCur_(entity){return Object.prototype.hasOwnProperty.call(CURATION.scoped,entity)?CURATION.scoped[entity]:null;}
+function scopeCur_(entity,scope,allowEmpty) {
+  const field=scopeFieldCur_(entity);
+  if(!field){if(scope!==null&&scope!==undefined&&scope!=='')throw new Error('Entidade não exige recorte.');return null;}
+  if(allowEmpty&&(scope===null||scope===undefined||scope===''))return null;
+  if(typeof scope!=='string'||!(entity==='Cotas_modalidade'?/^OF\d+$/:/^(?:OF|DH)\d+$/).test(scope))throw new Error('Selecione o recorte de referência.');
+  return scope;
+}
+function sourceCur_(expected,entity,scope) {
+  entityCur_(entity);const value=scopeCur_(entity,scope,false),field=scopeFieldCur_(entity);
+  return snapshot_(CURATION.dependencies[entity],expected,field?{name:entity,field,value}:null);
+}
+function scopeOptionsCur_(s,entity) {
+  const t=s.tables;
+  const offers=(t.Ofertas||[]).map(r=>({id:r.id_oferta,label:[r.id_oferta,r.sigla_if_original,r.campus_original,r.curso_original,r.ano_ingresso,r.turno_original].filter(Boolean).join(' · ')}));
+  if(entity==='Cotas_modalidade')return offers;
+  return offers.concat((t.Demanda_historica||[]).map(r=>({id:r.id_demanda_historica,label:[r.id_demanda_historica,r.sigla_if_original,r.coorte_original,r.campus_original,r.curso_original,r.nivel].filter(Boolean).join(' · ')})));
+}
+function scopeDefaultsCur_(s,entity,scope) {
+  if(!scopeFieldCur_(entity))return {};
+  const t=s.tables;
+  if(entity==='Cotas_modalidade'){
+    if(!t.Ofertas.some(r=>r.id_oferta===scope))throw new Error('Oferta de referência não localizada.');
+    return {id_oferta:scope};
+  }
+  if(/^OF/.test(scope)){
+    const o=t.Ofertas.find(r=>r.id_oferta===scope),p=o&&t.Processos.find(r=>r.id_processo===o.id_processo),c=o&&t.Campi.find(r=>r.id_campus===o.id_campus);
+    if(!o||!p||!c||!c.id_instituicao||!t.Instituicoes.some(r=>r.id_instituicao===c.id_instituicao)||![p.id_instituicao,p.id_instituicao_participante].includes(c.id_instituicao))throw new Error('Oferta sem processo/campus/instituição conciliados; regularize a referência.');
+    return {id_alvo:scope,tipo_alvo:'Ofertas',id_recorte:p.id_processo,id_instituicao:c.id_instituicao};
+  }
+  const d=t.Demanda_historica.find(r=>r.id_demanda_historica===scope),h=d&&t.Historico.find(r=>r.id_historico===d.id_historico);
+  if(!d||!h||!d.id_instituicao||!t.Instituicoes.some(r=>r.id_instituicao===d.id_instituicao)||(h.id_instituicao_historica&&h.id_instituicao_historica!==d.id_instituicao))throw new Error('Demanda histórica sem recorte/instituição conciliados; regularize a referência.');
+  return {id_alvo:scope,tipo_alvo:'Demanda_historica',id_recorte:h.id_historico,id_instituicao:d.id_instituicao};
+}
 function recordCur_(s,entity,id) {
   const def=entityCur_(entity);
   const row=s.tables[entity].find(r=>r[def.key]===id);
@@ -186,6 +259,7 @@ function optionsCur_(s,entity) {
     document:tableOpts('Documentos','id_documento',['sigla_if_universo_original','tipo_documental','numero_ato','versao']),
     quality:tableOpts('Qualidade_dados','id_qualidade',['situacao']),
     mechanism:tableOpts('Mecanismos','id_mecanismo',['familia','modalidade_especifica']),
+    modality:tableOpts('Modalidades_cotas','id_modalidade',['codigo_padrao','denominacao','natureza','vigencia']),
     campus:tableOpts('Campi','id_campus',['sigla_instituicao_original','nome_observado','uf']),
     course:tableOpts('Cursos','id_curso',['denominacao_observada','denominacao_padronizada']),
     offer:tableOpts('Ofertas','id_oferta',['sigla_if_original','campus_original','curso_original','ano_ingresso']),
@@ -196,7 +270,9 @@ function optionsCur_(s,entity) {
   const targetOpts={
     Documentos:options.document,
     Evidencias:tableOpts('Evidencias','id_evidencia',['id_processo','id_documento','campo']),
-    Processos:options.process,Ofertas:options.offer,Campi:options.campus,Cursos:options.course
+    Processos:options.process,Ofertas:options.offer,Campi:options.campus,Cursos:options.course,
+    Cotas_modalidade:tableOpts('Cotas_modalidade','id_registro_cota',['id_modalidade','quantidade_vagas','id_qualidade']),
+    Demanda_modalidade:tableOpts('Demanda_modalidade','id_demanda_modalidade',['rotulo_original','id_documento','id_qualidade'])
   };
   options.targets[entity]=targetOpts[entity];
   // Only return lookups consumed by the selected entity, not all other large tables.
@@ -210,6 +286,7 @@ function validateProposalCur_(s, input) {
   if(isNew&&(input.target!==null||input.beforeHash!==null))throw new Error('Inclusão não pode reservar identificador oficial.');
   if(!isNew&&(typeof input.target!=='string'||!input.target||typeof input.beforeHash!=='string'||!/^[a-f0-9]{64}$/.test(input.beforeHash)))throw new Error('Identificador ou versão do registro inválidos.');
   const old=isNew?null:recordCur_(s,input.entity,input.target);
+  const scoped=scopeCur_(input.entity,input.scope,false),defaults=scopeDefaultsCur_(s,input.entity,scoped);
   if(old&&rowFingerprintCur_(old)!==input.beforeHash)throw new Error('O registro de origem mudou. Reabra e reconcilie a proposta.');
   if(Object.keys(input.data).some(k=>!def.fields.some(f=>f[0]===k)))throw new Error('Campo fora do contrato de curadoria.');
   const patch=Object.create(null),effective=Object.assign({},old||{});
@@ -220,7 +297,9 @@ function validateProposalCur_(s, input) {
     if(f[3]&&!isNew&&has&&old[k]!=null&&effective[k]===null)throw new Error('Não remova o valor obrigatório nesta interface: '+f[1]+'.');
   }
   if(!Object.keys(patch).length)throw new Error('Nenhuma alteração válida informada.');
-  const lookups={institution:['Instituicoes','id_instituicao'],process:['Processos','id_processo'],document:['Documentos','id_documento'],quality:['Qualidade_dados','id_qualidade'],mechanism:['Mecanismos','id_mecanismo'],campus:['Campi','id_campus'],course:['Cursos','id_curso'],offer:['Ofertas','id_oferta'],group:['Processos','id_processo_grupo']};
+  for(const [k,v] of Object.entries(defaults))if(effective[k]!==v)throw new Error('Proposta incompatível com o recorte selecionado: '+k+'.');
+  if(old&&(CURATION.immutable[input.entity]||[]).some(k=>Object.prototype.hasOwnProperty.call(patch,k)))throw new Error('Componentes de identidade não podem ser alterados; solicite reconciliação específica.');
+  const lookups={institution:['Instituicoes','id_instituicao'],process:['Processos','id_processo'],document:['Documentos','id_documento'],quality:['Qualidade_dados','id_qualidade'],mechanism:['Mecanismos','id_mecanismo'],campus:['Campi','id_campus'],course:['Cursos','id_curso'],offer:['Ofertas','id_oferta'],group:['Processos','id_processo_grupo'],modality:['Modalidades_cotas','id_modalidade']};
   for(const f of def.fields) {
     const lookup=lookups[f[2]],v=effective[f[0]];
     if(lookup&&v&&!s.tables[lookup[0]].some(r=>r[lookup[1]]===v))throw new Error('Referência inexistente: '+f[1]+'.');
@@ -263,6 +342,39 @@ function validateProposalCur_(s, input) {
     if(s.tables.Cursos.some(r=>r.id_curso!==input.target&&normalized_(r.denominacao_observada)===normalized_(effective.denominacao_observada)))warnings.push('Denominação já observada. Não unificar cursos sem comprovação de equivalência.');
     if(effective.id_oferta_fonte){const of=s.tables.Ofertas.find(r=>r.id_oferta===effective.id_oferta_fonte);if(old&&of&&of.id_curso!==input.target)warnings.push('A oferta de origem referencia outro curso. Conferir antes de aplicar.');}
     if(isNew||['codigo_oficial','eixo_tecnologico','denominacao_padronizada','versao_cnct'].some(k=>Object.prototype.hasOwnProperty.call(patch,k)))warnings.push('Classificação nominal não certifica autorização, PPC ou equivalência curricular.');
+  }
+  if(input.entity==='Cotas_modalidade'||input.entity==='Demanda_modalidade'){
+    const isQuota=input.entity==='Cotas_modalidade';
+    const numericKeys=isQuota?['quantidade_vagas']:['vagas_publicadas','candidatos_publicados'];
+    const absent=['QD02','QD03','QD04','QD05','QD12'].includes(effective.id_qualidade);
+    const values=numericKeys.map(k=>countCur_(effective[k]));
+    if(values.some(v=>v!==null&&(!Number.isFinite(v)||!Number.isInteger(v)||v<0)))throw new Error('Valor numérico incompatível com contagem não negativa.');
+    if(absent&&values.some(v=>v!==null))throw new Error('Qualidade de ausência exige valor vazio, não zero.');
+    if(effective.id_qualidade==='QD01'&&values.some(v=>v===null))throw new Error('Valor confirmado requer as contagens previstas no formulário.');
+    const modal=s.tables.Modalidades_cotas.find(r=>r.id_modalidade===effective.id_modalidade);
+    if(modal)warnings.push('Modalidade '+(modal.codigo_padrao||effective.id_modalidade)+' — '+(modal.regra_agregacao||'regra de agregação a conferir')+'. Não presumir equivalência entre vigências.');
+    if(isQuota){
+      if(values[0]!==null&&(!effective.id_documento||!effective.localizador_documental))throw new Error('Vagas informadas exigem documento cadastrado e localizador do quadro.');
+      if(s.tables.Cotas_modalidade.some(r=>r.id_registro_cota!==input.target&&r.id_oferta===effective.id_oferta&&r.id_modalidade===effective.id_modalidade))throw new Error('Par oferta–modalidade já existente; altere o registro, inclusive se o valor estiver vazio.');
+      if(old&&old.id_registro_cota!==effective.id_oferta+'|'+effective.id_modalidade)throw new Error('Identidade da cota divergente; reconciliar antes de editar.');
+      const offer=s.tables.Ofertas.find(r=>r.id_oferta===scoped);
+      const total=countCur_(offer?.quantidade_vagas);
+      if(Number.isNaN(total))warnings.push('Total de vagas da oferta não interpretável como contagem; confira a fonte.');
+      if(values[0]!==null&&total!==null&&Number.isFinite(total)&&values[0]>total)warnings.push('Vagas da modalidade superiores ao total registrado da oferta. Conferir universo e documento.');
+      warnings.push('Não somar categorias sem verificar exclusividade e vigência. Quadro horizontal, total e conciliação serão revalidados na aplicação.');
+      if(['QD06','QD07','QD08','QD09','QD10','QD11','QD12'].includes(effective.id_qualidade)&&!effective.observacoes)warnings.push('Registre a ressalva sobre a qualidade antes da aplicação.');
+    }else{
+      if(s.tables.Demanda_modalidade.some(r=>r.id_demanda_modalidade!==input.target&&r.id_documento===effective.id_documento&&r.id_alvo===effective.id_alvo&&r.id_modalidade===effective.id_modalidade))throw new Error('Documento–alvo–modalidade já cadastrado; altere o registro existente.');
+      if(old&&old.id_demanda_modalidade!==effective.id_documento+'|'+effective.id_alvo+'|'+effective.id_modalidade)throw new Error('Identidade da demanda divergente; reconciliar antes de editar.');
+      const cohort=String(effective.coorte||'');
+      const o=effective.tipo_alvo==='Ofertas'?s.tables.Ofertas.find(r=>r.id_oferta===scoped):s.tables.Demanda_historica.find(r=>r.id_demanda_historica===scoped);
+      const year=effective.tipo_alvo==='Ofertas'?o?.ano_ingresso:o?.ano_ingresso_exato;
+      if(year&&/^\d{4}/.test(cohort)&&cohort.slice(0,4)!==String(year))warnings.push('Coorte do relatório difere do ingresso confirmado no alvo; revisar universo.');
+      warnings.push('Candidatos elegíveis ou opções podem se sobrepor entre modalidades. Não somar como pessoas únicas.');
+      if(values[0]===0)warnings.push('Denominador zero: razão candidatos/vaga não calculável; preservar as contagens.');
+      else if(values[0]!==null&&values[1]!==null)warnings.push('Razão será recalculada apenas na aplicação validada, usando as contagens e denominador positivo.');
+      else warnings.push('Contagens incompletas: não calcular razão nem imputar zero.');
+    }
   }
   const before=old?Object.fromEntries(Object.keys(patch).map(k=>[k,old[k]??null])):null;
   return {patch,before,warnings,baseToken:s.token};
@@ -338,29 +450,36 @@ function setupCuration_() {
     return {id,existing:false};
   });
 }
-function apiCurateInit(session,entity) {
+function apiCurateInit(session,entity,scope) {
   const p=authProps_();roleCur_(session,false,p);
   readQueueCur_(p);
-  entity=entity===undefined?'Documentos':entity;const s=sourceCur_(null,entity);
-  return {schema:CURATION.entities,entity,options:optionsCur_(s,entity),token:s.token,version:s.version.content};
+  entity=entity===undefined?'Documentos':entity;entityCur_(entity);
+  const field=scopeFieldCur_(entity),selected=scopeCur_(entity,scope,true);
+  if(field&&!selected){
+    const names=entity==='Cotas_modalidade'?['Ofertas']:['Ofertas','Demanda_historica'];
+    const s=snapshot_(names);
+    return {schema:CURATION.entities,entity,scoped:true,needsScope:true,scope:null,scopes:scopeOptionsCur_(s,entity),options:{targets:{}},defaults:{},immutable:CURATION.immutable[entity]||[],token:s.token,version:s.version.content};
+  }
+  const s=sourceCur_(null,entity,selected);
+  return {schema:CURATION.entities,entity,scoped:!!field,needsScope:false,scope:selected,scopes:field?scopeOptionsCur_(s,entity):[],defaults:scopeDefaultsCur_(s,entity,selected),immutable:CURATION.immutable[entity]||[],options:optionsCur_(s,entity),token:s.token,version:s.version.content};
 }
-function apiCurateLoad(session,entity,id,token) {
+function apiCurateLoad(session,entity,id,token,scope) {
   roleCur_(session,false);
-  if(typeof token!=='string'||!token||typeof id!=='string'||id.length>40)throw new Error('Consulta inválida.');
-  const s=sourceCur_(token,entity),row=recordCur_(s,entity,id);
+  if(typeof token!=='string'||!token||typeof id!=='string'||id.length>160)throw new Error('Consulta inválida.');
+  const s=sourceCur_(token,entity,scope),row=recordCur_(s,entity,id);
   return {record:row,beforeHash:rowFingerprintCur_(row),token:s.token};
 }
 function apiCurateSubmit(session,input) {
   if(!plainCur_(input))throw new Error('Proposta inválida.');
   return lockedAuth_(()=>{
     const p=authProps_(),actor=roleCur_(session,false,p),q=readQueueCur_(p);
-    const req={entity:input.entity,operation:input.operation,target:input.target??null,beforeHash:input.beforeHash??null,baseToken:input.baseToken,data:input.data,reason:reasonCur_(input.reason)};
+    const req={entity:input.entity,operation:input.operation,target:input.target??null,beforeHash:input.beforeHash??null,baseToken:input.baseToken,scope:scopeCur_(input.entity,input.scope,false),data:input.data,reason:reasonCur_(input.reason)};
     if(typeof req.baseToken!=='string'||!req.baseToken||req.baseToken.length>300||!plainCur_(req.data)||JSON.stringify(req.data).length>30000)throw new Error('Proposta inválida.');
-    const id=eventIdCur_(actor,input.requestId),hash=digestCur_(stableCur_(req)),prior=replayCur_(q,id,hash);
+    const id=eventIdCur_(actor,input.requestId),hash=digestCur_(stableCur_(req.scope===null?Object.fromEntries(Object.entries(req).filter(([k])=>k!=='scope')):req)),prior=replayCur_(q,id,hash);
     if(prior)return {proposalId:prior.proposalId,status:q.proposals.get(prior.proposalId).status,replayed:true};
-    const checked=validateProposalCur_(sourceCur_(req.baseToken,req.entity),req);
+    const checked=validateProposalCur_(sourceCur_(req.baseToken,req.entity,req.scope),req);
     const proposalId='CP'+id.slice(2);
-    const event={eventId:id,proposalId,kind:'SUBMIT',requestHash:hash,actor:actor.email,role:actor.role,at:new Date().toISOString(),proposal:{entity:req.entity,operation:req.operation,target:req.target,beforeHash:req.beforeHash,baseToken:req.baseToken,reason:req.reason,patch:checked.patch,before:checked.before,warnings:checked.warnings}};
+    const event={eventId:id,proposalId,kind:'SUBMIT',requestHash:hash,actor:actor.email,role:actor.role,at:new Date().toISOString(),proposal:{entity:req.entity,operation:req.operation,target:req.target,beforeHash:req.beforeHash,baseToken:req.baseToken,scope:req.scope,reason:req.reason,patch:checked.patch,before:checked.before,warnings:checked.warnings}};
     appendCur_(q,event);
     return {proposalId,status:'PENDING',warnings:checked.warnings,replayed:false};
   });
@@ -389,7 +508,7 @@ function apiCurateReview(session,input) {
     if(!item||item.status!=='PENDING')throw new Error('Proposta não encontrada ou já decidida.');
     if(item.submission.actor===actor.email)throw new Error('A revisão deve ser realizada por outra pessoa.');
     const x=item.submission.proposal;let checked=null;
-    if(req.decision==='APPROVED')checked=validateProposalCur_(sourceCur_(null,x.entity),{entity:x.entity,operation:x.operation,target:x.target,beforeHash:x.beforeHash,data:x.patch});
+    if(req.decision==='APPROVED')checked=validateProposalCur_(sourceCur_(null,x.entity,x.scope),{entity:x.entity,operation:x.operation,target:x.target,beforeHash:x.beforeHash,scope:x.scope,data:x.patch});
     const event={eventId:id,proposalId:req.proposalId,kind:'REVIEW',requestHash:hash,actor:actor.email,role:actor.role,at:new Date().toISOString(),decision:req.decision,reason:req.reason,baseToken:checked?checked.baseToken:null,warnings:checked?checked.warnings:[]};
     appendCur_(q,event);
     return {proposalId:req.proposalId,status:req.decision,replayed:false};
