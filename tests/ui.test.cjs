@@ -28,9 +28,24 @@ function installMock(role){
     apiCurateLoad:()=>({record:{id_documento:'D001',fonte_url:'https://example.test/'},beforeHash:'synthetic'}),
     apiCurateList:()=>({total:0,page:1,pages:1,rows:[]})
   };
-  window.google={script:{run:new Proxy({},{
-    get(_t,k){if(k==='withSuccessHandler')return success=>({withFailureHandler:failure=>new Proxy({},{get(_t,name){return (...args)=>{window.__calls.push({name,args});queueMicrotask(()=>{try{if(!responses[name])throw Error('RPC inesperada: '+String(name));success(responses[name](...args))}catch(e){failure(e)}})}})})}
-  })}};
+  function mockRunner(success,failure){
+    return new Proxy({},{
+      get(_target,name){
+        if(name==='withSuccessHandler')return fn=>mockRunner(fn,failure);
+        if(name==='withFailureHandler')return fn=>mockRunner(success,fn);
+        return (...args)=>{
+          window.__calls.push({name,args});
+          queueMicrotask(()=>{
+            try{
+              if(!responses[name])throw Error('RPC inesperada: '+String(name));
+              success(responses[name](...args));
+            }catch(e){failure(e)}
+          });
+        };
+      }
+    });
+  }
+  window.google={script:{run:mockRunner(()=>{},()=>{})}};
 }
 (async()=>{
   const browser=await chromium.launch({headless:true});let count=0;
