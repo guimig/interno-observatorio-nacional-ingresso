@@ -480,6 +480,7 @@ function apiCurateSubmit(session,input) {
     const checked=validateProposalCur_(sourceCur_(req.baseToken,req.entity,req.scope),req);
     const proposalId='CP'+id.slice(2);
     const event={eventId:id,proposalId,kind:'SUBMIT',requestHash:hash,actor:actor.email,role:actor.role,at:new Date().toISOString(),proposal:{entity:req.entity,operation:req.operation,target:req.target,beforeHash:req.beforeHash,baseToken:req.baseToken,scope:req.scope,reason:req.reason,patch:checked.patch,before:checked.before,warnings:checked.warnings}};
+    assertNoConflictCur_(q,event.proposal,null,false);
     appendCur_(q,event);
     return {proposalId,status:'PENDING',warnings:checked.warnings,replayed:false};
   });
@@ -508,7 +509,10 @@ function apiCurateReview(session,input) {
     if(!item||item.status!=='PENDING')throw new Error('Proposta não encontrada ou já decidida.');
     if(item.submission.actor===actor.email)throw new Error('A revisão deve ser realizada por outra pessoa.');
     const x=item.submission.proposal;let checked=null;
-    if(req.decision==='APPROVED')checked=validateProposalCur_(sourceCur_(null,x.entity,x.scope),{entity:x.entity,operation:x.operation,target:x.target,beforeHash:x.beforeHash,scope:x.scope,data:x.patch});
+    if(req.decision==='APPROVED'){
+      assertNoConflictCur_(q,x,req.proposalId,true);
+      checked=validateProposalCur_(sourceCur_(null,x.entity,x.scope),{entity:x.entity,operation:x.operation,target:x.target,beforeHash:x.beforeHash,scope:x.scope,data:x.patch});
+    }
     const event={eventId:id,proposalId:req.proposalId,kind:'REVIEW',requestHash:hash,actor:actor.email,role:actor.role,at:new Date().toISOString(),decision:req.decision,reason:req.reason,baseToken:checked?checked.baseToken:null,warnings:checked?checked.warnings:[]};
     appendCur_(q,event);
     return {proposalId:req.proposalId,status:req.decision,replayed:false};

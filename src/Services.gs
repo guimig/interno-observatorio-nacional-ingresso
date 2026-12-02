@@ -57,3 +57,5 @@ function apiExplore(session,q) { authenticated_(session); return explore_(q); }
 function apiProcessDetail(session,id,token) { authenticated_(session); return processDetail_(id,token); }
 
 function includeCuradoria_() { return HtmlService.createHtmlOutputFromFile('Curadoria').getContent(); }
+
+function includeCuradoriaLote_() { return HtmlService.createHtmlOutputFromFile('CuradoriaLote').getContent(); }
