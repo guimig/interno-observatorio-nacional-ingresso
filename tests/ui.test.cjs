@@ -7,8 +7,8 @@ const sample=fs.readFileSync(path.join(root,'preview/public/index.html'),'utf8')
 assert.ok(!sample.includes('1Y7r1Ctbwo3wAeLEakke6L4p-tT8Z0tM7SDTK2HUeOag'));
 assert.ok(!/google\.script|https?:\/\//.test(sample),'public preview must be standalone and offline');
 fs.mkdirSync(out,{recursive:true});
-async function visible(p,sel){await p.locator(sel).waitFor({state:'visible',timeout:10000})}
-async function hidden(p,sel){await p.locator(sel).waitFor({state:'hidden',timeout:10000})}
+async function visible(p,sel){await p.locator(sel).first().waitFor({state:'visible',timeout:10000})}
+async function hidden(p,sel){await p.locator(sel).first().waitFor({state:'hidden',timeout:10000})}
 async function noOverflow(p){const dims=await p.evaluate(()=>({width:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth}));assert.ok(dims.scroll<=dims.width+2,JSON.stringify(dims))}
 function installMock(role){
   window.__calls=[];
