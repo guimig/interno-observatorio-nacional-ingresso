@@ -1,48 +1,42 @@
-# Ingresso EMI — aplicação de homologação, v0.1.0
+# Observatório Nacional do Ingresso — ambiente interno
 
-Ponto de retomada: 02/12/2026, E10.1 — protótipo de leitura. Código-fonte local, não implantado.
+Aplicação Google Apps Script restrita a pesquisadores autorizados. Desenvolvimento em GitHub privado, independente do futuro GitHub Pages público.
 
-## Contrato observado
+## Estado atual: v0.2.0-dev (E10-A.2)
 
-- Base documental de homologação: `1Y7r1Ctbwo3wAeLEakke6L4p-tT8Z0tM7SDTK2HUeOag`.
-- Esquema aceito nesta versão: exclusivamente `1.0-rc9`; conteúdo pode avançar independentemente (v0.65 no momento da consulta). Registro atual VS004, ambiente HOMOLOGACAO, aprovação NAO_SUBMETIDA.
-- Base estatística PNP separada; não há integração estatística nesta versão.
-- Consulta de 02/12/2026: 44 abas, 39 instituições, 75 processos/recortes, 1.864 ofertas, 421 documentos, 573 evidências, 356 vínculos processo-documento, 1.593 vínculos evidência-alvo. Os oito conjuntos usados foram conferidos por suas colunas de chave: sem duplicidades nas chaves lidas; ofertas e vínculos processo-documento sem órfãos nas referências verificadas. Não é uma auditoria integral.
-- PL003 continua bloqueado; PL007 e PL008 (E10) continuam pendentes de aceitação. Nenhuma mudança nos portões, versão ou dados da planilha foi feita.
+A consulta documental v0.1.0 foi preservada. Esta etapa adiciona autenticação por código temporário de e-mail, sessão revogável e cadastro de usuários. Os dados científicos ainda são somente leitura. Nenhuma alteração à base de homologação e nenhuma implantação remota realizada.
 
-## Instalação de teste manual
+### Acesso de pesquisadores de qualquer organização
 
-1. Abra https://script.google.com/ com a conta que tem acesso à base de homologação (por exemplo, a conta DAP). Crie um projeto **independente** chamado `Ingresso EMI — Homologação`.
-2. Em Configurações do projeto, habilite a exibição do manifesto `appsscript.json`. No editor, substitua seu conteúdo pelo arquivo `src/appsscript.json`.
-3. Crie os arquivos de script `Config`, `Repository`, `Services` e o HTML `Index`; copie o conteúdo de cada arquivo correspondente de `src/`. Remova o `myFunction` de exemplo. O manifesto habilita o serviço avançado Sheets v4; confira se aparece em Serviços. Se usar projeto Cloud padrão próprio, confirme também a habilitação da Google Sheets API no Cloud Console.
-4. Salve. Em Implantar > Testar implantações, selecione App da Web e abra a URL `/dev`. Autorize somente a leitura solicitada; confirme que a conta tem acesso à planilha. Para uma implantação restrita de homologação, mantenha a opção de acesso somente ao implantador e execução como usuário que acessa. Não selecione acesso público ou domínio inteiro sem revisão.
-5. Confirme que a versão aparece; teste IFC (PS049), IFAC, busca por Agropecuária, filtros de ano e mecanismo, paginação e abertura de evidências. Compare contagens com a versão corrente da base, não com uma fotografia antiga. Nenhuma ação de gravação é necessária.
+O aplicativo executa como o implantador (USER_DEPLOYING). Não depende de Session.getActiveUser().getEmail(), que pode ser vazio para usuários externos. O e-mail precisa estar previamente liberado pelo administrador; não há cadastro público. Não compartilhar a planilha com pesquisadores apenas para permitir uso do app. O navegador recebe somente a projeção autorizada; a sessão fica em memória, não em URL, cookie nem armazenamento persistente do navegador. Novo login substitui a sessão anterior do mesmo e-mail. Sessões expiradas em 8 horas; recarregar a página exige novo login.
 
-Alternativamente, quem já usa `clasp` pode criar o projeto independente com `src` como diretório raiz e enviar os cinco arquivos do pacote. Não inclua credenciais ou token no projeto. Nenhum projeto remoto foi criado aqui.
+Perfis: ADMIN (administração de acessos e leitura), RESEARCHER, REVIEWER, READER (somente leitura nesta versão; permissões de curadoria/revisão futuras). A autorização é checada no servidor em toda chamada de dados/admin. O cadastro é interno às Script Properties; alterar acesso revoga sessão e desafio pendente. A administração não permite alterar o próprio perfil. Máximo inicial de 50 usuários. O código de 8 dígitos vence em 10 minutos, é consumido no uso, até cinco tentativas, 1 envio/minuto, 4/hora por e-mail, 60/dia global, sujeito à quota de MailApp. Respostas de solicitação são genéricas. Não há senha nem token em Git. Logs de alterações de acesso nesta etapa usam identificadores HMAC, não o código ou sessão.
 
-Documentação oficial: https://developers.google.com/apps-script/guides/web ; https://developers.google.com/apps-script/advanced/sheets ; https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets.values/batchGet .
+### Instalação segura
 
-## Estrutura
+1. Criar projeto independente em https://script.google.com/ com conta autorizada a ler a base de homologação. Usar manifesto e arquivos de src; habilitar serviço avançado Sheets v4 (e API no projeto Cloud próprio, se for o caso).
+2. Em Configurações > Propriedades do script, configurar AUTH_SECRET com 32 bytes aleatórios em hexadecimal (64 caracteres; gerar localmente com `openssl rand -hex 32`) e AUTH_USERS_JSON como JSON: `{"admin@example.org":{"role":"ADMIN","active":true}}`. Substituir pelo e-mail real do responsável. Nunca inserir segredo ou cadastro real no Git. Não usar o exemplo como segredo. Após implantação, gerir usuários pela tela Administrativa, não editar simultaneamente as propriedades manualmente.
+3. Autorizar somente Sheets readonly e MailApp. O manifesto mantém MYSELF por segurança até o teste inicial. Em Implantar > Testar implantações, usar /dev como implantador; validar entrada por e-mail, consultas, administração e saída. Não distribuir /dev (apenas editores do projeto).
+4. Para piloto externo, criar implantação versionada /exec como implantador; depois de revisar segurança, selecionar acesso a qualquer usuário (ANYONE_ANONYMOUS se política permitir, ou ANYONE para contas Google de domínios distintos). A página de login poderá ser acessível por terceiros, porém os dados e operações exigem sessão autorizada. Não ativar implantação como executável de API. Se a política da organização impedir acesso externo ou envio, resolver com a administração do Workspace antes do piloto; não contornar políticas.
+5. Testar com e-mail de outra organização, não autorizado, revogado, código reutilizado, permissões e limites. Conferir logs, cotas e dados reais antes de ampliar acesso. Manter a implantação restrita se falhar. Para reversão, desativar a implantação candidata ou retornar a uma versão anterior restrita (MYSELF); nunca publicar v0.1.0 para terceiros, pois ela não tinha autenticação interna. Para revogar todas as sessões, rotacionar AUTH_SECRET e remover registros AUTH_SESSION_* / AUTH_OTP_* em manutenção controlada.
 
-- Config.gs — ID permitido, esquema, projeção de campos, tabelas consultáveis.
-- Repository.gs — leitura em lote por Sheets API, cabeçalhos, catálogo, dicionário, chaves, identificação do ambiente e controle de mudança de versão.
-- Services.gs — contagens cadastrais, busca, filtros, paginação e detalhe documental.
-- Index.html — interface responsiva sem dependências externas; texto renderizado com textContent e URLs limitadas a HTTP(S).
-- appsscript.json — V8, serviço avançado Sheets, escopo spreadsheets.readonly, configuração restrita de web app.
-- tests/test.cjs — testes locais com dados simulados, sem acesso ao Google nem alteração da planilha. Executar `node tests/test.cjs`.
+## Contrato de dados
+
+Base de homologação 1.0-rc9, 44 abas; VS004, ambiente HOMOLOGACAO. O ID fixo do arquivo é preservado do protótipo. Leitura por catálogo, dicionário e cabeçalhos, chaves estáveis, filtros e proveniência. A PNP permanece separada. Sem agregações que misturem recortes sobrepostos. A leitura revalida versão, mas não assegura snapshot transacional de edições manuais não versionadas.
+
+## Código e testes
+
+- src/Auth.gs: autenticação, autorização, sessões, limites e administração.
+- src/Config.gs / Repository.gs / Services.gs: contrato, consultas e fronteira de autorização.
+- src/Index.html: login, área de pesquisa e administração responsivas.
+- src/appsscript.json: escopos de leitura e envio de código; acesso MYSELF por padrão.
+- tests/test.cjs e tests/auth.test.cjs: simulações Node, sem acesso à base real. Executar `node tests/test.cjs && node tests/auth.test.cjs`.
+- docs/ROADMAP.md: plano e critérios de homologação; ponto de retomada.
 
 ## Limites e decisões
 
-- Sem edição, publicação, triggers, credenciais, agregação de vagas/inscritos ou indicadores inferenciais. Contagens exibidas são registros, não totais nacionais de editais ou de pessoas. Fontes e limitações são mantidas como texto.
-- Valores formatados lidos como texto para apresentação; ausências são null, zero explícito não é ausência. A conversão tipada e as regras de qualidade/denominador pertencem ao motor E10.2.
-- Releitura do registro de versão reduz o risco de misturar lotes versionados. Não garante consistência transacional durante edições manuais ou lotes ainda não versionados. Atualize a versão ao concluir cada lote. Sem cache compartilhado nesta fase, para não introduzir obsolescência durante a coleta; consultas são em lote, limitadas às tabelas necessárias. Medir latência e implementar cache versionado/privado se necessário.
-- Compatibilidade com reordenação de colunas e adição de campos não consumidos. Renomeação/remoção de campos requer revisão. Se o esquema mudar, a versão atual do app bloqueia a leitura até que seja validada.
-- Testes locais e inspeção do contrato real não substituem execução em Apps Script, inspeção visual no navegador, testes de autorização, carga, concorrência ou recuperação. A URL de implantação não existe ainda.
+Autenticação por e-mail prova acesso à caixa postal, não é MFA; sujeita a comprometimento do e-mail, indisponibilidade/quotas e abuso de pedidos. Os limites reduzem abuso, mas não eliminam exaustão de execuções da plataforma. A UI não usa conteúdo de dados como HTML. Nenhum dado científico é escrito nesta versão. Script Properties não são um banco de auditoria; trilha durável e controle de concorrência das escritas científicas estão na próxima etapa. Não publicar dados nem mudar status de liberação sem aprovação.
 
-## Retomada do desenvolvimento
+Documentação: https://developers.google.com/apps-script/guides/web ; https://developers.google.com/apps-script/reference/base/session ; https://developers.google.com/apps-script/manifest/web-app-api-executable ; https://developers.google.com/apps-script/reference/mail/mail-app .
 
-1. E10.1b: criar projeto independente, executar teste /dev com dados reais, validar perfis de acesso e latência, corrigir achados. Só após aceite técnico, atualizar PL007 com evidência real (não nesta entrega).
-2. E10.2: motor metodológico, tipos/ausência/qualidade, operadores e compatibilidade de coortes/universos, conciliação de cotas, proveniência por campo. Começar pelo contrato Metricas/Protocolo_coortes/Metodologia e criar casos-limite antes de agregar.
-3. E10.3: exploração por campus/curso, regras, cotas, demanda, documentos e séries, incluindo a PNP como fonte separada; mapear chaves territoriais com qualificação de correspondência. Evitar comparação direta de ingresso 2027 com estatísticas de ano-base diferente.
-4. E10.4: somente depois de autorização específica, curadoria assistida e escrita idempotente, revisão, logs e checkpoint. Nunca escrever na base de pesquisa original ou em backups.
-5. E11: regressão integrada, testes de expansão e concorrência, ensaio de recuperação, permissões e inspeção visual. E12: aprovação explícita e publicação somente de recortes autorizados.
+Histórico do protótipo anterior disponível no Git. Próximo passo: piloto A.2 em ambiente isolado, depois A.3 (formulários e escrita com trilha).

@@ -18,3 +18,5 @@ OK documento ausente nao inventado
 OK manifesto somente leitura
 OK sintaxe JavaScript da interface
 19 verificacoes passaram.
+
+Histórico: resultado v0.1.0. Não representa a execução da candidata v0.2.0-dev. Executar os dois testes Node descritos no README.
