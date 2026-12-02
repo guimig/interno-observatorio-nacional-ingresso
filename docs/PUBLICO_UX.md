@@ -1,0 +1,7 @@
+# Face pública demonstrativa — UX7–UX9
+
+Checkpoint: amostra sintética 02, continuação da 01. A navegação separa painel/consulta e análises; arquivos independentes do Apps Script. Comparação usa registros cadastrados por coorte, não ranking de qualidade ou total nacional. Ações afirmativas exibem um quadro de oferta por vez, só calculando soma e participação quando as categorias forem declaradamente exclusivas, completas, não duplicadas e reconciliadas com o total de referência. Demanda por modalidade não é agregada em pessoas; razão calculada apenas com contagens válidas e denominador positivo; literal preservado quando publicado isoladamente. Série histórica separa métrica, coorte e universo, preserva ausência e zero e não faz interpolação. Todos os nomes, números e categorias são sintéticos; não são uma representação de legislação ou resultados reais.
+
+Testes Chromium em desktop/celular e regressão em CI. O contrato de release científico, validação metodológica das métricas oficiais, vínculo com PNP, exportação aprovada, GitHub Pages e domínio público continuam pendentes. Não incluir a base real, registros privados, IDs de implantação ou dados de curadoria nestes arquivos. Nenhuma publicação automática.
+
+Retomar: após revisão da prévia, definir contrato versionado da exportação homologada E10-C, universo/denominadores das comparações e fontes; implementar release somente após autorização e portões PL007/PL008/E11/E12.
