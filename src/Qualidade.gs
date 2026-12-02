@@ -4,18 +4,24 @@ const QUALITY=Object.freeze({
   groups:{
     CATALOGO:[],
     CADASTRO:['Instituicoes','Processos','Ofertas','Campi','Cursos','Mecanismos','Documentos'],
-    DOCUMENTAL:['Processos','Ofertas','Documentos','Processo_documento','Evidencias','Evidencia_alvo','Qualidade_dados','Instituicoes'],
+    DOCUMENTAL:['Processos','Ofertas','Documentos','Processo_documento','Evidencias','Evidencia_alvo','Qualidade_dados','Instituicoes','Regras','Mecanismos','Revisoes','Revisao_documento','Documento_relacao'],
     METRICAS:['Indicadores','Trajetoria','Metricas','Instituicoes','Documentos','Processos','Ofertas','Demanda_historica','Historico'],
     COTAS:['Cotas_modalidade','Cotas_oferta','Ofertas','Processos','Modalidades_cotas','Qualidade_dados','Documentos'],
     DEMANDA:['Demanda_modalidade','Demanda_historica','Historico','Ofertas','Processos','Campi','Instituicoes','Modalidades_cotas','Qualidade_dados','Documentos']
   },
+  // Audit-only tables: do not expand the operational APP contract.
+  extraKeys:{Regras:'id_processo',Revisoes:'id_revisao',Revisao_documento:'id_vinculo',Documento_relacao:'id_relacao'},
   compact:{
+    Regras:['id_processo','id_mecanismo'],
+    Revisoes:['id_revisao','id_processo_normalizado'],
+    Revisao_documento:['id_vinculo','id_revisao','id_documento'],
+    Documento_relacao:['id_relacao','id_documento_origem','id_documento_destino'],
     Cotas_modalidade:['id_registro_cota','id_oferta','id_modalidade','id_qualidade','id_documento','quantidade_vagas'],
     Demanda_modalidade:['id_demanda_modalidade','id_alvo','tipo_alvo','id_recorte','id_instituicao','id_modalidade','id_qualidade','id_documento','vagas_publicadas','candidatos_publicados','candidatos_por_vaga']
   },
   fks:{
     CADASTRO:[['Processos','id_instituicao','Instituicoes'],['Processos','id_instituicao_participante','Instituicoes'],['Processos','id_mecanismo','Mecanismos'],['Processos','id_documento_principal','Documentos'],['Ofertas','id_processo','Processos'],['Ofertas','id_campus','Campi'],['Ofertas','id_curso','Cursos'],['Campi','id_instituicao','Instituicoes'],['Campi','id_oferta_fonte','Ofertas'],['Cursos','id_oferta_fonte','Ofertas'],['Documentos','id_instituicao','Instituicoes'],['Ofertas','id_documento_url_candidato','Documentos']],
-    DOCUMENTAL:[['Processo_documento','id_processo','Processos'],['Processo_documento','id_documento','Documentos'],['Evidencias','id_processo','Processos'],['Evidencias','id_documento','Documentos'],['Evidencias','id_qualidade','Qualidade_dados'],['Evidencia_alvo','id_evidencia','Evidencias']],
+    DOCUMENTAL:[['Processo_documento','id_processo','Processos'],['Processo_documento','id_documento','Documentos'],['Evidencias','id_processo','Processos'],['Evidencias','id_documento','Documentos'],['Evidencias','id_qualidade','Qualidade_dados'],['Evidencia_alvo','id_evidencia','Evidencias'],['Regras','id_processo','Processos'],['Regras','id_mecanismo','Mecanismos'],['Revisoes','id_processo_normalizado','Processos'],['Revisao_documento','id_revisao','Revisoes'],['Revisao_documento','id_documento','Documentos'],['Documento_relacao','id_documento_origem','Documentos'],['Documento_relacao','id_documento_destino','Documentos']],
     METRICAS:[['Indicadores','id_metrica','Metricas'],['Trajetoria','id_metrica','Metricas'],['Trajetoria','id_documento','Documentos'],['Trajetoria','id_instituicao','Instituicoes'],['Indicadores','id_documento_url_candidato','Documentos'],['Historico','id_instituicao_historica','Instituicoes'],['Demanda_historica','id_historico','Historico'],['Demanda_historica','id_instituicao','Instituicoes'],['Demanda_historica','id_documento','Documentos'],['Demanda_historica','id_documento_pontuacao','Documentos']],
     COTAS:[['Cotas_modalidade','id_oferta','Ofertas'],['Cotas_modalidade','id_modalidade','Modalidades_cotas'],['Cotas_modalidade','id_qualidade','Qualidade_dados'],['Cotas_modalidade','id_documento','Documentos'],['Cotas_oferta','id_oferta','Ofertas'],['Cotas_oferta','id_processo','Processos'],['Cotas_oferta','id_documento','Documentos']],
     DEMANDA:[['Demanda_modalidade','id_instituicao','Instituicoes'],['Demanda_modalidade','id_modalidade','Modalidades_cotas'],['Demanda_modalidade','id_documento','Documentos'],['Demanda_modalidade','id_qualidade','Qualidade_dados'],['Demanda_historica','id_instituicao','Instituicoes'],['Demanda_historica','id_historico','Historico'],['Demanda_historica','id_documento','Documentos']]
@@ -24,6 +30,8 @@ const QUALITY=Object.freeze({
   dictionary:['id_campo','tabela','cabecalho_atual','nome_tecnico','tipo_dado','obrigatoriedade','unidade_medida','chave','tabela_relacionada'],
   maxRows:40000
 });
+function qualityKey_(t){return APP.primaryKeys[t]||QUALITY.extraKeys[t];}
+function qualityFields_(t){return APP.tables[t]||QUALITY.compact[t];}
 function qualityCell_(v){return v===undefined||v===null||v===''?null:String(v);}
 function qualityRows_(name,matrix,fields,key){
   if(!matrix.length||matrix.length-1>QUALITY.maxRows)throw Error('Leitura de auditoria ausente ou superior ao limite: '+name);
@@ -40,7 +48,7 @@ function qualityCompact_(names){
   const headers=pilotRanges_(names.map(n=>"'"+n+"'!1:1")),ranges=[],specs=[];
   names.forEach((n,i)=>{
     const fields=QUALITY.compact[n],h=(headers[i][0]||[]).map(x=>String(x).trim()),named=h.filter(Boolean);
-    if(new Set(named).size!==named.length||APP.tables[n].some(f=>!h.includes(f)))throw Error('Cabeçalho quantitativo incompatível: '+n);
+    if(new Set(named).size!==named.length||qualityFields_(n).some(f=>!h.includes(f)))throw Error('Cabeçalho quantitativo incompatível: '+n);
     for(const f of fields){const col=colA1_(h.indexOf(f)+1);ranges.push("'"+n+"'!"+col+'2:'+col);}
     specs.push({n,fields});
   });
@@ -51,19 +59,20 @@ function qualityCompact_(names){
 function qualityModel_(group,raw){
   const reports=[],tableStats=[],notEvaluated={optionalAbsent:0,unsupportedTarget:0,unsupportedRule:0};
   const add=(level,code,table,item,field,detail)=>{
-    const key=APP.primaryKeys[table]||({Dicionario:'id_campo',Catalogo_tabelas:'nome_aba'}[table]),id=item?.data?.[key]??null;
+    const key=qualityKey_(table)||({Dicionario:'id_campo',Catalogo_tabelas:'nome_aba'}[table]),id=item?.data?.[key]??null;
     reports.push({level,code,table,row:item?.row??null,id:id&&/^[A-Za-z0-9_.|:-]{1,160}$/.test(id)?id:null,field,detail});
   };
-  const metadata=qualityRows_('Dicionario',raw.Dicionario,QUALITY.dictionary,'id_campo'),catalog=qualityRows_('Catalogo_tabelas',raw.Catalogo_tabelas,APP.tables.Catalogo_tabelas,'nome_aba'),defs=new Map();
-  for(const x of metadata.rows){const r=x.data;if(r.tabela&&r.cabecalho_atual){const k=r.tabela+'|'+r.cabecalho_atual,a=defs.get(k)||[];a.push(x);defs.set(k,a)}}
+  const metadata=qualityRows_('Dicionario',raw.Dicionario,QUALITY.dictionary,'id_campo'),catalog=qualityRows_('Catalogo_tabelas',raw.Catalogo_tabelas,APP.tables.Catalogo_tabelas,'nome_aba'),defs=new Map(),aliases=new Map();
+  for(const x of metadata.rows){const r=x.data;if(r.tabela&&r.cabecalho_atual){const k=r.tabela+'|'+r.cabecalho_atual,a=defs.get(k)||[];a.push(x);defs.set(k,a);for(const f of new Set([r.nome_tecnico,r.cabecalho_atual].filter(Boolean))){const alias=r.tabela+'|'+f,list=aliases.get(alias)||[];list.push(x);aliases.set(alias,list);}}}
   const getDef=(t,f)=>{const a=defs.get(t+'|'+f)||[];return a.length===1?a[0].data:null};
   const tables={};for(const t of QUALITY.groups[group]){
-    const fields=QUALITY.compact[t]||APP.tables[t],key=APP.primaryKeys[t],m=qualityRows_(t,raw[t],fields,key);tables[t]=m;
+    const fields=QUALITY.compact[t]||qualityFields_(t),key=qualityKey_(t),m=qualityRows_(t,raw[t],fields,key);tables[t]=m;
     tableStats.push({table:t,rows:m.rows.length,fields:m.projected,compact:!!QUALITY.compact[t]});
     for(const x of m.rows){
       if(x.data[key]===null)add('INCONSISTENCIA','CHAVE_AUSENTE',t,x,key,'Linha preenchida nos campos examinados, sem chave.');
       else if(m.ids.get(x.data[key]).length>1)add('INCONSISTENCIA','CHAVE_DUPLICADA',t,x,key,'Identificador repetido entre as linhas examinadas.');
     }
+    if(QUALITY.extraKeys[t])for(const f of fields){const a=defs.get(t+'|'+f)||[];if(a.length!==1)add('INCONSISTENCIA',a.length?'DICIONARIO_CAMPO_DUPLICADO':'DICIONARIO_CAMPO_AUSENTE',t,null,f,'Esperada uma definição para o campo projetado nesta auditoria.');}
     const d=catalog.ids.get(t)||[];
     if(d.length!==1||d[0].data.chave_primaria!==key)add('INCONSISTENCIA','CATALOGO_CHAVE_DIVERGENTE',t,null,key,'Chave não confirmada no catálogo vigente.');
   }
@@ -90,7 +99,7 @@ function qualityModel_(group,raw){
   };
   const required=d=>d&&['Sim — estrutural','Sim'].includes(d.obrigatoriedade);
   for(const [t,f,target] of QUALITY.fks[group]||[]){
-    const d=getDef(t,f),expected=target+'.'+APP.primaryKeys[target];
+    const d=getDef(t,f),expected=target+'.'+qualityKey_(target);
     // The dictionary has both explicit target-key and explicit target-table forms.
     if(!d||!String(d.chave||'').includes('FK')||![target,expected].includes(d.tabela_relacionada)){notEvaluated.unsupportedRule++;add('CONFERENCIA','REGRA_DICIONARIO_NAO_CONFIRMADA',t,null,f,'Regra de vínculo não confirmada; verificações deste campo suspensas.');continue;}
     for(const x of tables[t].rows)ref(t,x,f,target,required(d));
@@ -99,13 +108,19 @@ function qualityModel_(group,raw){
     const r=x.data,p=find('Processos',r.id_processo),c=find('Campi',r.id_campus);
     if(p.length===1&&c.length===1&&c[0].data.id_instituicao&&![p[0].data.id_instituicao,p[0].data.id_instituicao_participante].includes(c[0].data.id_instituicao))add('INCONSISTENCIA','ATRIBUICAO_INSTITUCIONAL_DIVERGENTE','Ofertas',x,'id_campus','Instituição do campus não consta como principal ou participante do processo.');
   }
-  if(group==='DOCUMENTAL')for(const x of tables.Evidencia_alvo.rows){
-    const r=x.data;
-    if(!r.tabela_alvo||!r.id_alvo||!r.campo_tecnico){add('INCONSISTENCIA','ALVO_EVIDENCIA_INCOMPLETO','Evidencia_alvo',x,'id_alvo','Tipo, ID e campo são necessários para avaliar o vínculo.');continue;}
-    if(!['Processos','Ofertas'].includes(r.tabela_alvo)){notEvaluated.unsupportedTarget++;continue;}
-    ref('Evidencia_alvo',x,'id_alvo',r.tabela_alvo,true);
-    const d=metadata.rows.filter(y=>y.data.tabela===r.tabela_alvo&&(y.data.nome_tecnico===r.campo_tecnico||y.data.cabecalho_atual===r.campo_tecnico));
-    if(d.length!==1)add('CONFERENCIA','CAMPO_EVIDENCIA_NAO_CONCILIADO','Evidencia_alvo',x,'campo_tecnico','Campo de pertinência não localizado univocamente no dicionário; não confirma o achado.');
+  if(group==='DOCUMENTAL'){
+    const targets=['Processos','Ofertas','Regras'],d=getDef('Evidencia_alvo','id_alvo'),f=getDef('Evidencia_alvo','campo_tecnico');
+    const declared=String(d?.tabela_relacionada||'').split(';').map(v=>v.trim()).filter(Boolean);
+    const targetRule=!!d&&normalized_(d.chave)==='fk polimorfica'&&required(d)&&declared.length===targets.length&&targets.every(t=>declared.includes(t));
+    const fieldRule=!!f&&normalized_(f.chave)==='fk composta'&&required(f)&&f.tabela_relacionada==='Dicionario';
+    for(const [field,confirmed] of [['id_alvo',targetRule],['campo_tecnico',fieldRule]])if(!confirmed){notEvaluated.unsupportedRule++;add('CONFERENCIA','REGRA_DICIONARIO_NAO_CONFIRMADA','Evidencia_alvo',null,field,'Regra de vínculo não confirmada; verificações deste campo suspensas.');}
+    for(const x of tables.Evidencia_alvo.rows){
+      const r=x.data;
+      if(!r.tabela_alvo||!r.id_alvo||!r.campo_tecnico){add('INCONSISTENCIA','ALVO_EVIDENCIA_INCOMPLETO','Evidencia_alvo',x,'id_alvo','Tipo, ID e campo são necessários para avaliar o vínculo.');continue;}
+      if(!targets.includes(r.tabela_alvo)){notEvaluated.unsupportedTarget++;continue;}
+      if(targetRule)ref('Evidencia_alvo',x,'id_alvo',r.tabela_alvo,true);
+      if(fieldRule&&(aliases.get(r.tabela_alvo+'|'+r.campo_tecnico)||[]).length!==1)add('CONFERENCIA','CAMPO_EVIDENCIA_NAO_CONCILIADO','Evidencia_alvo',x,'campo_tecnico','Campo de pertinência não localizado univocamente no dicionário; não confirma o achado.');
+    }
   }
   if(group==='METRICAS')for(const x of tables.Indicadores.rows){
     const id=x.data.id_alvo;
@@ -134,7 +149,8 @@ function qualityModel_(group,raw){
     if(a&&p&&r.tipo_alvo==='Ofertas'){const c=find('Campi',a.id_campus);if(c.length===1&&c[0].data.id_instituicao&&[p.id_instituicao,p.id_instituicao_participante].includes(c[0].data.id_instituicao)&&r.id_instituicao&&r.id_instituicao!==c[0].data.id_instituicao)add('INCONSISTENCIA','INSTITUICAO_DEMANDA_DIVERGENTE',t,x,'id_instituicao','Instituição da observação diverge da oferta conciliada pelo campus e processo.');}
   }
   const totals={INCONSISTENCIA:0,CONFERENCIA:0};for(const x of reports)totals[x.level]++;
-  const byCode=[...new Map(reports.map(x=>[x.code,0]))].map(([code])=>({code,count:reports.filter(x=>x.code===code).length}));
+  const counts=new Map();for(const x of reports)counts.set(x.code,(counts.get(x.code)||0)+1);
+  const byCode=[...counts].map(([code,count])=>({code,count}));
   return {reports,totals,byCode,tableStats,notEvaluated};
 }
 function qualityAudit_(q){
@@ -144,7 +160,7 @@ function qualityAudit_(q){
   Object.assign(raw,qualityCompact_(compact));
   const result=qualityModel_(q.group,raw),after=versionKey_(currentVersion_(batchRead_(['Versoes']).Versoes));if(after!==token)throw Error('A base mudou durante a auditoria. Tente novamente.');
   const filtered=result.reports.filter(x=>(!q.level||x.level===q.level)&&(!q.code||x.code===q.code));
-  return {version,token,group:q.group,totals:result.totals,byCode:result.byCode,tableStats:result.tableStats,notEvaluated:result.notEvaluated,...page_(filtered,q.page,q.limit),limitation:'Sinais de integridade nas regras e campos examinados, não auditoria científica integral. Uma linha pode gerar vários sinais. Ausências opcionais e domínios fora do recorte não são erros. As tabelas verticais usam projeção parcial. Não há soma, correção, escrita ou validação documental.'};
+  return {version,token,group:q.group,totals:result.totals,byCode:result.byCode,tableStats:result.tableStats,notEvaluated:result.notEvaluated,...page_(filtered,q.page,q.limit),limitation:'Sinais de integridade nas regras e campos examinados, não auditoria científica integral. Uma linha pode gerar vários sinais. Ausências opcionais e domínios fora do recorte não são erros. Tabelas verticais e da cadeia documental usam projeção parcial. Não há soma, correção, escrita ou validação documental.'};
 }
 function apiQualityAudit(session,q){authenticated_(session);return qualityAudit_(q);}
 function includeQualidade_(){return HtmlService.createHtmlOutputFromFile('Qualidade').getContent();}
