@@ -84,3 +84,8 @@ Comparação autenticada por duas instituições e ano exato, usando a mesma lei
 ## UX10 — v0.10.3-dev
 
 Refinamento de navegação por teclado, títulos acessíveis de diálogos, limpeza de sessão, carregamento e invalidação de resultados, além de função editor-only pilotPerformance_ para H11. PR dependente de UX7 interno (#13) e UX3 (#12). Testes Chromium e simulados não substituem aferição no Apps Script ou auditoria assistiva. Próxima etapa: consolidar CI/merges e E10-C, contrato de exportação somente de release aprovado; publicação e aplicação científica continuam bloqueadas até piloto e autorização.
+
+
+## Checkpoint E10-C.2 — 02/12/2026
+
+PRs #12–#15 integrados com CI aprovada; versão interna 0.10.3-dev. Nova frente: contrato sintético 0.2.0-draft (SIM-R02) com pacote único para painel e análises, cinco métricas, cotas, demanda e história normalizadas. Validar testes de integridade, build determinístico e Chromium; integrar após CI. Próximas etapas: revisão crítica pré-implantação, matriz de campos e metodologia de exportação (referência científica vigente), piloto H00–H12 e ensaio de aplicação em cópia distinta. Sem mudança de fonte, publicação, cache persistente ou implantação. Não usar o contrato sintético como portão de release científico.
