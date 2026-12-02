@@ -88,7 +88,9 @@ function jointPlanCur_(items) {
   return [...links.values()];
 }
 function apiCuratePlan(session,input) {
-  const p=authProps_();roleCur_(session,true,p);
+  const p=authProps_();roleCur_(session,true,p);return planCur_(p,input);
+}
+function planCur_(p,input) {
   if(!plainCur_(input)||!Array.isArray(input.proposalIds)||input.proposalIds.length<1||input.proposalIds.length>PLAN_CUR.maxProposals||input.proposalIds.some(id=>typeof id!=='string'||!/^CP[a-f0-9]{64}$/.test(id))||new Set(input.proposalIds).size!==input.proposalIds.length)throw new Error('Seleção de propostas inválida.');
   const q=readQueueCur_(p),ids=input.proposalIds.slice().sort(),selected=ids.map(id=>q.proposals.get(id));
   if(selected.some(x=>!x||x.status!=='APPROVED'||!x.review))throw new Error('Selecione exclusivamente propostas aprovadas e ainda não aplicadas.');

@@ -99,3 +99,23 @@ PRs #18 e #19 integrados com 12 verificações de matriz e 14 simulações aprov
 ## Checkpoint interno I2–I3 — 02/12/2026
 
 v0.11.1-dev, dependente de I1 (#20). Detalhe de oferta, cotas verticais e quadro auxiliar, demanda por modalidade, vínculos documentais e evidências; nova aba de demanda histórica por instituição, nível e ano de ingresso exato. Leituras recortadas de tabelas quantitativas, páginas separadas, valores literais, nenhum cálculo ou escrita. Próxima prioridade I4 (revisão UX, desempenho e piloto H00–H12), I5 (ensaio em cópia isolada). Integrar após CI e revisar o contrato na referência científica vigente. Não avançar na face pública nem implantar.
+
+
+## Checkpoint interno I4 — 02/12/2026
+
+v0.11.2-dev, dependente de I2–I3 (#21) e I1 (#20). Atalhos de Acompanhamento para oferta e histórico, detalhe para proposta contextual de processo/oferta/cotas/demanda, seleção preservada e proteção de rascunhos. Contrato de leitura da candidata v0.11.1 conferido na base 0.91/VS055: 23 tabelas presentes, 283 campos de conteúdo declarados, 20 chaves e cabeçalhos físicos das cinco tabelas novas/ampliadas sem divergência. Não equivale a H00 real. Próxima etapa: validar e integrar #20, #21, I4 na ordem; gerar pacote restrito, revisar telas e executar H00–H12 quando houver projeto Apps Script; preparar aplicação em cópia isolada. Nenhuma escrita científica, implantação ou publicação; face pública congelada.
+
+
+## Checkpoint interno I5.A — 02/12/2026
+
+PR #21 aprovado em CI (135 verificações internas, 6 cenários de navegador no total; inclui o código do #20). Ambos integrados à main, versão 0.11.1-dev, commit 1f0e49f02e585b8f135e662fc58521d314e135b7. PR #22 ainda pendente de CI ao registrar este checkpoint. I5.A v0.11.3-dev: ensaio científico privado de leitura e simulação em memória contra cópia distinta, plano regenerado e digest, alvos, chaves, valores brutos/formulados e consistência da fila/referência; limites conservadores, nenhum gravador. 13 testes locais aprovados com hashes dos arquivos confirmados no repositório; regressão integrada aguarda CI. Retomar #22 e I5.A, homologar pacote no editor (H00–H12) e realizar ensaio em cópia isolada antes de implementar aplicação científica. Face pública congelada; nenhuma implantação, escrita científica ou cópia real.
+
+
+## Checkpoint I6 — 02/12/2026
+
+Main 0.11.1-dev, CI #21 aprovado e pacote baixado conferido (20/20 hashes SHA-256). #22 e #23 aguardam check-runs. I6 candidata 0.11.4-dev: cartões responsivos para indicadores, cotas e demanda por modalidade, cabeçalhos associados, foco e fechamento fixo de detalhes; desktop preservado. Quatro testes locais com o pacote 0.11.1-dev e somente Indicadores.html alterado, blob confirmado. CI integrada e H00–H12 ainda pendentes. Ver UX_INTERNA_RESPONSIVA.md. Retomar validação dos PRs empilhados e homologação restrita; I5.B somente em cópia distinta. Nenhuma escrita, implantação ou publicação.
+
+
+## Checkpoint I7 — 02/12/2026
+
+Consolidação da candidata 0.11.4-dev no PR #24, agora com base main e ancestrais #22/#23. 21/21 blobs de src conferidos, 13 testes de ensaio + 7 integrações locais + 4 resoluções e 3 perfis Chromium aprovados sobre a candidata completa com dados fictícios. Empacotador original executado; verificador independente e 11 testes adicionados à CI. Trigger push específico para a candidata, sem deploy. Ver docs/CONSOLIDACAO_CANDIDATA.md. Retomar conferindo CI do #24, corrigir falhas ou integrar conjunto após aprovação e preparar H00–H12. Main 0.11.1-dev até confirmação; não implantar nem escrever dados científicos. Face pública congelada.

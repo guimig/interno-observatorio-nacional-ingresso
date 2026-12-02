@@ -124,3 +124,15 @@ Catálogo e observações de Indicadores/Trajetoria, consulta autenticada por m�
 ### I2–I3 — Quantitativos internos (v0.11.1-dev)
 
 Detalhe de oferta, cotas, demanda por modalidade e consulta histórica. Leituras recortadas, proveniência e limites. Ver docs/QUANTITATIVOS_INTERNOS.md; executar pilotQuantitativeRead_ após H00. Sem cálculo, escrita ou implantação.
+
+### I4 — Navegação contextual (v0.11.2-dev)
+
+Atalhos de pesquisa para consulta e curadoria, com confirmação de versão/alvo e proteção de rascunhos. Ver docs/NAVEGACAO_INTERNA.md. Ações abrem propostas sem submissão automática. Foco no Google Apps Script interno.
+
+### I5.A — Ensaio científico somente leitura (v0.11.3-dev)
+
+Verificação privada do plano aprovado e da cópia científica; simulação tipada em memória, sem alterações. Ver docs/ENSAIO_CIENTIFICO.md. Executar node tests/rehearsal.test.cjs; não habilita gravação. O ensaio real depende de homologação e cópia distinta configurada pelo implantador.
+
+### I6 — Interface responsiva (0.11.4-dev)
+
+Tabelas de indicadores e detalhes quantitativos com cartões em telas pequenas, cabeçalhos semânticos e fechamento fixo. Ver docs/UX_INTERNA_RESPONSIVA.md. Teste local limitado ao pacote 0.11.1-dev com novo renderer; validar candidata completa em CI e no Google.

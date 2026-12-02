@@ -7,6 +7,24 @@
 'use strict';
 const quantState={seq:0,kind:null,id:null,token:null,quotaPage:1,demandPage:1};
 function quantReset(){quantState.seq++;quantState.kind=null;quantState.id=null;quantState.token=null;quantState.quotaPage=quantState.demandPage=1;if($('quantDetail').open)$('quantDetail').close();$('quantBody').replaceChildren();$('quantBody').setAttribute('aria-busy','false');$('quantStatus').textContent='';$('quantTitle').textContent='Registro quantitativo'}
+function openInstitutionHistory_(id){
+  if(!state.token||!id)return;
+  if($('institutionDetail').open)$('institutionDetail').close();
+  state.table='Demanda_historica';setTableNav(state.table);
+  for(const k of ['institution','year','type','mechanism','search','attribution','historyYear','historyLevel'])$(k).value='';
+  if(!Array.from($('institution').options).some(o=>o.value===id))$('institution').add(new Option(id,id));
+  $('institution').value=id;showView('explore');apply();
+}
+function quantAction_(parent,label,entity,target,scope,token){
+  const b=curReferenceButton_(label,entity,target,scope,token);if(b)parent.append(b);
+}
+function quantRowSource_(a,entity,scope,token,allow=true){
+  const root=el('div'),r=a.record;
+  root.append(quantSource_(a.provenance,r.fonte_url,r.localizador_documental||r.localizador));
+  const key=entity==='Cotas_modalidade'?'id_registro_cota':'id_demanda_modalidade';
+  if(allow&&r[key])quantAction_(root,'Propor alteração',entity,r[key],scope,token);
+  return root;
+}
 function showQuantDetail(kind,id){
   if(!state.token||!id)return;
   quantReset();Object.assign(quantState,{kind,id,token:state.token});$('quantTitle').textContent=(kind==='offer'?'Oferta ':'Demanda histórica ')+id;$('quantDetail').showModal();quantRequest_();
@@ -46,16 +64,20 @@ function quantRender_(r){
     const d=el('details',undefined,'panel'),grid=el('div',undefined,'metric-def');d.append(el('summary','Demais campos da observação histórica'));metricFields_(grid,x,[['id_historico','Recorte histórico'],['semestre_ingresso_exato','Semestre exato'],['mecanismo_aplicavel','Mecanismo'],['provas_realizadas','Provas realizadas'],['inscritos_relatorio_prova','Inscritos para prova'],['ausentes_prova','Ausentes'],['presentes_calculados','Presentes calculados na base'],['taxa_abstencao','Taxa de abstenção registrada'],['inscritos_por_vaga','Inscritos por vaga'],['homologados_por_vaga','Homologados por vaga'],['proporcao_homologacao','Proporção de homologação'],['proporcao_presenca','Proporção de presença'],['razao_cv_publicada','Razão publicada'],['pontuacao_max_classificados','Pontuação máxima'],['pontuacao_min_classificados','Pontuação mínima'],['id_documento_pontuacao','Documento de pontuação'],['localizador','Localizador'],['limite_interpretacao','Limite de interpretação'],['data_consulta','Consulta']]);d.append(grid);root.append(d);
     root.append(el('p','O ano do relatório, a coorte textual e o ano de ingresso exato são dimensões distintas. Não somar níveis sobrepostos.','muted'));
   }
+  const actions=el('div',undefined,'curate-actions'),scope=offer?x.id_oferta:x.id_demanda_historica;
+  if(offer){quantAction_(actions,'Propor alteração da oferta','Ofertas',scope,null,r.token);quantAction_(actions,'Incluir modalidade de cota','Cotas_modalidade',null,scope,r.token)}
+  if(c.institutionId&&c.recorteLocated)quantAction_(actions,'Incluir demanda por modalidade','Demanda_modalidade',null,scope,r.token);
+  if(actions.childElementCount)root.append(actions,el('p','Atalhos abrem uma proposta; nenhuma alteração é enviada ou aplicada automaticamente.','muted'));
   const src=el('section',undefined,'quant-section');src.append(el('h3','Fonte do registro'),quantSource_(c.source,x.fonte_url,x.localizador));root.append(src);
   if(offer){
     const frame=el('section',undefined,'panel quant-frame');frame.append(el('h3','Quadro auxiliar de cotas'));
     if(r.frame){const f=r.frame.record;frame.append(el('p','Totais e triagem registrados na visão horizontal, não uma nova apuração. Não adicionar ao detalhe vertical.','muted'));quantCards_(frame,[['Total do edital',f.total_edital],['Total calculado na base',f.total_calculado],['Diferença registrada',f.diferenca]]);frame.append(el('p','Triagem: '+value(f.triagem_aritmetica)),el('p','Ressalva: '+value(f.ressalva)));if(!r.frame.recorteCompatible)frame.append(el('p','Vínculo do quadro com o recorte não conciliado.','quant-warn'));frame.append(quantSource_(r.frame.provenance,f.fonte_url,f.localizador))}
     else frame.append(el('p','Nenhum quadro auxiliar localizado.','muted'));root.append(frame);
-    const quotas=quantTable_(root,'Vagas por modalidade (fonte vertical)',['Modalidade','Quantidade literal','Qualidade','Vigência','Regra de agregação','Fonte'],r.quotas.rows.map(a=>[a.modality?.denominacao||a.record.id_modalidade,a.record.quantidade_vagas,quantQualityText(a),a.record.vigencia||a.modality?.vigencia,a.modality?.regra_agregacao,quantSource_(a.provenance,a.record.fonte_url,a.record.localizador_documental)]),'Nenhuma linha de cotas localizada para a oferta.');
+    const quotas=quantTable_(root,'Vagas por modalidade (fonte vertical)',['Modalidade','Quantidade literal','Qualidade','Vigência','Regra de agregação','Fonte'],r.quotas.rows.map(a=>[a.modality?.denominacao||a.record.id_modalidade,a.record.quantidade_vagas,quantQualityText(a),a.record.vigencia||a.modality?.vigencia,a.modality?.regra_agregacao,quantRowSource_(a,'Cotas_modalidade',scope,r.token)]),'Nenhuma linha de cotas localizada para a oferta.');
     quantPager_(quotas,r.quotas,'cotas');
   }
   const demand=quantTable_(root,'Demanda por modalidade',['Modalidade / rótulo','Vagas publicadas','Contagem publicada','Razão registrada','Universo','Qualidade','Vínculo / fonte'],r.demand.rows.map(a=>{
-    const x=a.record,cell=el('div');if(a.flags.length)cell.append(el('p',a.flags.map(k=>quantFlags[k]||k).join(' · '),'quant-warn'));cell.append(quantSource_(a.provenance,null,x.localizador));
+    const x=a.record,cell=el('div');if(a.flags.length)cell.append(el('p',a.flags.map(k=>quantFlags[k]||k).join(' · '),'quant-warn'));cell.append(quantRowSource_(a,'Demanda_modalidade',scope,r.token,a.flags.length===0));
     return [[a.modality?.denominacao,x.rotulo_original].filter(Boolean).join(' · ')||x.id_modalidade,x.vagas_publicadas,x.candidatos_publicados,x.candidatos_por_vaga,x.universo_candidatos,quantQualityText(a),cell];
   }),'Nenhuma linha de demanda localizada para este tipo de alvo.');
   if(r.demand.otherTargetType)demand.prepend(el('p',r.demand.otherTargetType+' registros com o mesmo ID e tipo de alvo incompatível foram separados para conferência.','quant-warn'));quantPager_(demand,r.demand,'demanda');
