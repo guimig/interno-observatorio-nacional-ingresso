@@ -453,6 +453,51 @@ function setupCuration_() {
     return {id,existing:false};
   });
 }
+// UX3: bounded option pages. Never accept table names or ranges from a caller.
+const CUR_CHOICE_SIZE=40;
+const CUR_CHOICE_TABLES=Object.freeze({institution:'Instituicoes',process:'Processos',document:'Documentos',quality:'Qualidade_dados',mechanism:'Mecanismos',modality:'Modalidades_cotas',campus:'Campi',course:'Cursos',offer:'Ofertas',group:'Processos'});
+function choicePageCur_(items,term,page,selected){
+  const all=items.slice().sort((a,b)=>a.id.localeCompare(b.id,'pt-BR',{numeric:true}));
+  const q=normalized_(term),filtered=all.filter(x=>!q||normalized_(x.id+' '+x.label).includes(q));
+  return {...page_(filtered,page,CUR_CHOICE_SIZE),all:all.length,selected:selected?all.find(x=>x.id===selected)||null:null};
+}
+function boundedOptionsCur_(result){
+  const totals={};
+  function first(items,kind,selected){
+    const p=choicePageCur_(items||[],'',1,selected);
+    totals[kind]=p.all;
+    return p.selected&&!p.rows.some(r=>r.id===p.selected.id)?p.rows.concat(p.selected):p.rows;
+  }
+  result.scopes=first(result.scopes,'scope',result.scope);
+  if(!result.needsScope){
+    for(const kind of Object.keys(result.options))if(kind!=='targets')result.options[kind]=first(result.options[kind],kind);
+    result.options.targets[result.entity]=first(result.options.targets[result.entity],'target');
+  }
+  result.choiceTotals=totals;result.choicePageSize=CUR_CHOICE_SIZE;
+  return result;
+}
+function choiceLookupCur_(q){
+  if(!plainCur_(q)||typeof q.token!=='string'||!q.token||q.token.length>300||typeof q.term!=='string'||q.term.length>160||!Number.isInteger(q.page)||q.page<1||q.page>100000||(q.selected!=null&&(typeof q.selected!=='string'||q.selected.length>160)))throw new Error('Consulta de opções inválida.');
+  const def=entityCur_(q.entity),kind=q.kind,field=scopeFieldCur_(q.entity),scope=scopeCur_(q.entity,q.scope,true);
+  let s,list;
+  if(kind==='scope'){
+    if(!field)throw new Error('Entidade não exige recorte.');
+    s=snapshot_(q.entity==='Cotas_modalidade'?['Ofertas']:['Ofertas','Demanda_historica'],q.token);
+    list=scopeOptionsCur_(s,q.entity);
+  }else{
+    if(field&&!scope)throw new Error('Selecione o recorte de referência.');
+    if(kind==='target'){
+      s=snapshot_([q.entity],q.token,field?{name:q.entity,field,value:scope}:null);
+      list=optionsCur_(s,q.entity).targets[q.entity];
+    }else{
+      if(!def.fields.some(f=>f[2]===kind)||(!Object.prototype.hasOwnProperty.call(CUR_CHOICE_TABLES,kind)&&!Object.prototype.hasOwnProperty.call(CURATION.domains,kind)))throw new Error('Tipo de opção fora do contrato.');
+      s=snapshot_(Object.prototype.hasOwnProperty.call(CUR_CHOICE_TABLES,kind)?[CUR_CHOICE_TABLES[kind]]:[],q.token);
+      list=optionsCur_(s,q.entity)[kind];
+    }
+  }
+  return {...choicePageCur_(list,q.term,q.page,q.selected),token:s.token};
+}
+function apiCurateChoices(session,q){roleCur_(session,false);return choiceLookupCur_(q);}
 function apiCurateInit(session,entity,scope) {
   const p=authProps_();roleCur_(session,false,p);
   readQueueCur_(p);
@@ -461,10 +506,10 @@ function apiCurateInit(session,entity,scope) {
   if(field&&!selected){
     const names=entity==='Cotas_modalidade'?['Ofertas']:['Ofertas','Demanda_historica'];
     const s=snapshot_(names);
-    return {schema:CURATION.entities,entity,scoped:true,needsScope:true,scope:null,scopes:scopeOptionsCur_(s,entity),options:{targets:{}},defaults:{},immutable:CURATION.immutable[entity]||[],token:s.token,version:s.version.content};
+    return boundedOptionsCur_({schema:CURATION.entities,entity,scoped:true,needsScope:true,scope:null,scopes:scopeOptionsCur_(s,entity),options:{targets:{}},defaults:{},immutable:CURATION.immutable[entity]||[],token:s.token,version:s.version.content});
   }
   const s=sourceCur_(null,entity,selected);
-  return {schema:CURATION.entities,entity,scoped:!!field,needsScope:false,scope:selected,scopes:field?scopeOptionsCur_(s,entity):[],defaults:scopeDefaultsCur_(s,entity,selected),immutable:CURATION.immutable[entity]||[],options:optionsCur_(s,entity),token:s.token,version:s.version.content};
+  return boundedOptionsCur_({schema:CURATION.entities,entity,scoped:!!field,needsScope:false,scope:selected,scopes:field?scopeOptionsCur_(s,entity):[],defaults:scopeDefaultsCur_(s,entity,selected),immutable:CURATION.immutable[entity]||[],options:optionsCur_(s,entity),token:s.token,version:s.version.content});
 }
 function apiCurateLoad(session,entity,id,token,scope) {
   roleCur_(session,false);
