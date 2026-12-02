@@ -1,5 +1,5 @@
 const APP = Object.freeze({
-  version: '0.10.2-dev',
+  version: '0.10.3-dev',
   spreadsheetId: '1Y7r1Ctbwo3wAeLEakke6L4p-tT8Z0tM7SDTK2HUeOag',
   schema: '1.0-rc9', environment: 'HOMOLOGACAO', maxPage: 100,
   tables: {
