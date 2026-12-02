@@ -1,0 +1,38 @@
+# Roteiro de homologação do ambiente interno (v0.7.0-dev)
+
+## Pré-condições
+
+- Criar projeto Apps Script independente, **sem implantação pública**, com conta que possua leitura autorizada da base documental rc9. Preferir conta/projeto de homologação com privilégio mínimo. Não compartilhar a planilha científica ou fila com pesquisadores.
+- Copiar todos os arquivos de src; habilitar manifesto e Sheets v4. O repositório é a fonte do código; não copiar tokens, .clasp.json ou segredos para Git.
+- Configurar Script Properties AUTH_SECRET (32 bytes aleatórios em hex) e AUTH_USERS_JSON (um administrador ativo, com e-mail real). Ver README. Executar setupCuration_ no editor. Conferir ID da fila distinto da base e proteção/compartilhamento. Não usar a base principal como staging.
+- Autorizar escopos Sheets e MailApp. Manter webapp MYSELF, USER_DEPLOYING, abrir teste /dev. A versão anterior não deve ser publicada externamente. Não implantar API executable.
+
+## Execução e critérios
+
+| ID | Teste | Evidência esperada |
+|---|---|---|
+| H01 | Login administrador, OTP válido/expirado/inválido/reutilizado, limites e saída | Sessão válida apenas no caso autorizado; nenhuma sessão/código em logs |
+| H02 | Acesso não cadastrado/inativo, revogação, alteração de perfil | Dados/admin bloqueados no servidor; nenhum envio para não cadastrado |
+| H03 | Leitura real de Instituições/Processos/Ofertas, documento/evidência | Contagens da versão efetiva, IDs, fontes, paginação e ausência sem inferência |
+| H04 | Pesquisador e revisor de domínios distintos em implantação **versionada de teste**, se política permitir | Autenticação por e-mail, sem compartilhar a planilha; negar leitor na curadoria e autoaprovação |
+| H05 | Inclusão/alteração nas oito entidades | Fila isolada com antes/depois, autor/justificativa; nenhuma gravação na base científica |
+| H06 | Cotas/demanda por alvo, zero/vazio, QD e chaves compostas | Referências corretas, razão não editável, recortes e alertas |
+| H07 | TSV válido/inválido, reenvio, conflito e mudança da base | Uma chamada de gravação por lote válido; nada em lote inválido; reenvio sem duplicidade |
+| H08 | Aprovar/rejeitar, diagnóstico de lote, mudança posterior de referência | Revisão independente, revalidação, bloqueios explícitos, canApply=false |
+| H09 | createCurationCheckpoint_ no editor | Nova planilha de checkpoint, digest e contagens conferidos, ID distinto, nenhuma alteração de ponteiro |
+| H10 | rehearseCurationRecovery_ no editor | Nova planilha de ensaio, digest igual ao checkpoint, nenhum redirecionamento |
+| H11 | Segurança e desempenho real | Checar políticas do Workspace, acessos, envio, limites, latência e interface móvel/desktop; registrar falhas |
+| H12 | Conferência pós-teste | Base científica sem registros artificiais, versões/portões preservados, fila e arquivos de teste identificados |
+
+Não confundir o modo /dev (somente editores do projeto) com /exec. Para testar usuários externos, após H01–H03, criar uma implantação versionada de teste como implantador, com acesso ANYONE (contas Google externas) ou ANYONE_ANONYMOUS **apenas se política permitir e houver autorização explícita**. A tela de login pode ser acessível a terceiros; dados dependem de sessão interna. Não distribuir o link amplamente. Rever segurança e quotas antes da ampliação. Não usar e-mails reais de terceiros sem consentimento/coordenação do piloto.
+
+## Recuperação e reversão
+
+- Suspender novas operações se surgir divergência de fila, lote parcial, problema de permissão ou vazamento.
+- Desativar implantação candidata; preservar logs úteis sem OTP, tokens ou dados pessoais desnecessários. Manter fila e checkpoint intactos.
+- Checkpoint e ensaio da fila são modos incompatíveis com o staging ativo; **não trocar Script Properties para apontar à cópia**. A recuperação operacional real ainda depende de autorização, comparação das mudanças posteriores ao checkpoint e procedimento testado.
+- Nunca retornar a versão sem autenticação com acesso externo. Não alterar a base documental, o esquema, PL007/PL008 ou a publicação por simples sucesso do CI.
+
+## Ponto de retomada após piloto
+
+Registrar ID/versão do projeto e implantação de teste (em local privado), resultado H01–H12, data, conta implantadora, limitações e evidência de cada teste. Corrigir achados. Somente então elaborar fluxo de aplicação científica em **cópia distinta**: lote autorizado, chaves e grupos definitivos, atualização coerente das tabelas dependentes, versões, trilha, validação global e ensaio de recuperação integral. Separar publicação pública E10-C/E12. Nenhum teste H01–H12 foi declarado executado no Google nesta entrega; CI usa simulação.

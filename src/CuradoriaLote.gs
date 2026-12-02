@@ -125,7 +125,7 @@ function apiCurateBatchSubmit(session,input) {
     if(!sameSecret_(input.previewHash,batchPreviewHashCur_(p,actor,req,result)))throw new Error('Prévia desatualizada ou inválida. Gere nova prévia.');
     const at=new Date().toISOString(),events=result.map((r,i)=>{
       const eventId=batchEventIdCur_(actor,req.batchId,i);
-      return {eventId,proposalId:'CP'+eventId.slice(2),kind:'SUBMIT',requestHash:digestCur_(req.hash+'|'+i),actor:actor.email,role:actor.role,at,batchId:req.batchId,batchHash:req.hash,batchIndex:i,proposal:r.proposal};
+      return {eventId,proposalId:'CP'+eventId.slice(2),kind:'SUBMIT',requestHash:digestCur_(req.hash+'|'+i),actor:actor.email,role:actor.role,at,batchId:req.batchId,batchHash:req.hash,batchIndex:i,batchSize:result.length,proposal:r.proposal};
     });
     appendBatchCur_(q,events);
     return {replayed:false,items:events.map(e=>({proposalId:e.proposalId,status:'PENDING'}))};

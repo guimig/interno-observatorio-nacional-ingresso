@@ -18,7 +18,7 @@
 
 ## Ponto de retomada
 
-2026-12-02: v0.6.0-dev, E10-A.7. PR #4 integrado com CI verde. PR #3 integrado com CI verde. PR #2 integrado com CI verde. PR #1 integrado após CI verde. Contrato real consultado: conteúdo v0.72, esquema rc9; Documentos, Evidencias e Qualidade_dados conferidos. Fila separada, propostas de inclusão/alteração e revisão independente para Documentos, Evidencias, Processos, Ofertas, Campi, Cursos, Cotas_modalidade e Demanda_modalidade preparadas. Nenhum acesso direto à planilha para pesquisadores, nenhum write científico, nenhuma implantação. PL007/PL008 e base de homologação não alterados.
+2026-12-02: v0.7.0-dev, E10-A.8/A.9 (diagnóstico e recuperação da fila). PR #5 integrado com CI verde. PR #4 integrado com CI verde. PR #3 integrado com CI verde. PR #2 integrado com CI verde. PR #1 integrado após CI verde. Contrato real consultado: conteúdo v0.72, esquema rc9; Documentos, Evidencias e Qualidade_dados conferidos. Fila separada, propostas de inclusão/alteração e revisão independente para Documentos, Evidencias, Processos, Ofertas, Campi, Cursos, Cotas_modalidade e Demanda_modalidade preparadas. Nenhum acesso direto à planilha para pesquisadores, nenhum write científico, nenhuma implantação. PL007/PL008 e base de homologação não alterados.
 
 ## A.3 — critérios de homologação e próxima entrega
 
@@ -32,7 +32,7 @@
 
 - Testar perfis reais, referência de cada entidade, edição parcial, taxas e quantidades nulas/zero, domínio de tipos, vínculo campus–instituição–processo, grupo lógico e conflitos após revisão.
 - Testar edição de campi/cursos sem alterar referências territoriais ou presumir identidade. Verificar aplicação de alerta de duplicidade e não agregação de remanescentes.
-- Pendências: A.6 cotas e demanda por modalidade implementadas; outros indicadores e demanda agregada aguardam contrato científico, A.7 importação em lote, A.8 revisão/aplicação controlada em cópia de testes, A.9 recuperação/versões e A.10 exportação homologada. Priorizar contrato de aplicação e ensaio de recuperação antes de qualquer write científico. Não habilitar implantação externa sem piloto A.2–A.5.
+- Pendências: A.6 cotas e demanda por modalidade implementadas; outros indicadores e demanda agregada aguardam contrato científico, A.7 importação em lote integrada; A.8 diagnóstico de aplicação; A.9 checkpoint e ensaio isolado da fila; aplicação científica em cópia de testes, recuperação integral e versões ainda pendentes e A.10 exportação homologada. Priorizar contrato de aplicação e ensaio de recuperação antes de qualquer write científico. Não habilitar implantação externa sem piloto A.2–A.5.
 
 ## A.6 — critérios de aceite quantitativo
 
@@ -46,3 +46,10 @@
 - Testar TSV com campos multilinha, cabeçalho técnico, vazio vs __NULO__, lote inválido, conflito, atualização concorrente e recorte. Confirmar que a gravação integral em uma chamada e a detecção de repetição funcionam no Sheets real.
 - Testar falha de transporte com resultado incerto: repetir a mesma requisição; se detectar gravação parcial, bloquear e reconciliar manualmente.
 - A.8: prévia de aplicação controlada; distinguir aprovação de aplicação; verificar chaves, dependências e regras de transformação. A.9: checkpoint e ensaio de recuperação em cópia distinta. Não ativar escrita científica antes de homologação real da fila e autorização explícita.
+
+## A.8/A.9 — diagnóstico e recuperação da fila
+
+- Implementado diagnóstico de propostas aprovadas (prévia sem aplicação), com revalidação, valores tipados, impactos, dependências conjuntas e requisitos científicos/governança.
+- Implementado digest, auditoria de eventos/lotes, checkpoint e ensaio de recuperação da fila em arquivos distintos; funções exclusivas do editor, sem troca de ponteiro.
+- Ponto impeditivo de implantação: projeto Apps Script ainda não criado/conectado neste fluxo; testes reais H01–H12 não executados. Veja docs/HOMOLOGACAO.md. Não declarar E11/E12 concluídas.
+- Próxima etapa: executar piloto real e corrigir achados; então implementar aplicação científica autorizada em cópia de testes, conciliando tabelas e versões. A.10/E10-C exportação pública só de recortes homologados; fonte atual é candidata, não publicada. Não alterar portões ou fonte por aprovação de CI.
