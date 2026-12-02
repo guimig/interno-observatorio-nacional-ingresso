@@ -27,7 +27,7 @@ function metricClear_(){
   if($('metricDetail').open)$('metricDetail').close();$('metricDetailBody').replaceChildren();
 }
 function metricReset(){
-  metricState.seq++;metricState.token=null;metricState.data=null;metricClear_();
+  metricState.seq++;metricState.token=null;metricState.data=null;metricClear_();$('metricRefresh').disabled=false;
   $('metricSummary').replaceChildren();$('metricCatalog').replaceChildren();$('metricStatus').textContent='';$('metricCatalogStatus').textContent='';$('metricSearch').value='';options('metricDimension',[]);options('metricOperator',[]);
 }
 function metricSummary_(r){
