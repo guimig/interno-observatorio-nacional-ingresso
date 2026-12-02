@@ -3,11 +3,13 @@ on:
   pull_request:
     paths:
       - 'public-contract/**'
+      - 'preview/public/**'
       - '.github/workflows/public-contract.yml'
   push:
     branches: [main]
     paths:
       - 'public-contract/**'
+      - 'preview/public/**'
       - '.github/workflows/public-contract.yml'
 permissions:
   contents: read
@@ -23,3 +25,4 @@ jobs:
           node-version: '22'
       - run: node public-contract/test.cjs
       - run: node public-contract/validate.cjs public-contract/demo-release.json
+      - run: node public-contract/build-preview.cjs --check

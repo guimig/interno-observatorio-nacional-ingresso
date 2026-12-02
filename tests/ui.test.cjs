@@ -100,12 +100,12 @@ function installMock(role){
     }
     for(const [label,viewport] of [['desktop',{width:1440,height:1000}],['mobile',{width:390,height:844}]]){
       const p=await browser.newPage({viewport});const errors=[];p.on('pageerror',e=>errors.push(e.message));await p.route('**/*',r=>r.abort());await p.setContent(sample);
-      assert.equal(await p.locator('#nOffers').textContent(),'10');assert.equal(await p.locator('#nProcesses').textContent(),'8');await noOverflow(p);
+      assert.equal(await p.locator('#nOffers').textContent(),'10');assert.equal(await p.locator('#nProcesses').textContent(),'8');assert.equal(await p.locator('#nInstitutions').textContent(),'5');assert.match(await p.locator('#filterStatus').textContent(),/1 sem instituição atribuída/);await noOverflow(p);
       await p.screenshot({path:path.join(out,'publico-'+label+'.png'),fullPage:true});
       await p.locator('#region').selectOption('Sul');assert.equal(await p.locator('#nOffers').textContent(),'3');assert.equal(await p.locator('#nProcesses').textContent(),'2');
       await p.locator('#search').fill('inexistente');await visible(p,'#empty');assert.equal(await p.locator('#nOffers').textContent(),'0');
       await p.locator('#clear').click();await hidden(p,'#empty');assert.equal(await p.locator('#rows tr').count(),10);
-      await p.locator('#rows button').first().click();await visible(p,'#detail');await p.locator('#close').click();await hidden(p,'#detail');assert.deepEqual(errors,[]);await p.close();console.log('OK público '+label);count++;
+      await p.locator('#rows button').first().click();await visible(p,'#detail');assert.match(await p.locator('#detailBody').textContent(),/SIM-D01/);assert.match(await p.locator('#detailBody').textContent(),/Participante do recorte/);await p.locator('#close').click();await hidden(p,'#detail');assert.deepEqual(errors,[]);await p.close();console.log('OK público '+label);count++;
     }
     fs.copyFileSync(path.join(root,'preview/public/index.html'),path.join(out,'publico-demonstracao.html'));
     console.log(count+' cenários de navegador aprovados (RPC e dados simulados).');
