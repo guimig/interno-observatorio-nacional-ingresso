@@ -49,3 +49,7 @@ FORMAL_COMPLETE_REVIEW_REQUIRED: todos os registros formalmente completos, ainda
 ## Complemento I9 (0.11.6-dev)
 
 Referência inclui checkpoint obrigatório. Rodadas anteriores não equivalem às novas; preservar JSON e usar a ferramenta da versão correspondente. O diagnóstico continua formal e não autentica projeto ou execução real.
+
+## Complemento I11.A (0.11.10-dev)
+
+H11 exige dois resumos independentes, posteriores ao H00, na mesma referência e rodada: performance.json (pilotEvidencePerformance_) e quality_performance.json (pilotEvidenceQualityPerformance_). A segunda rotina mede dez verificações: referência inicial, seis grupos atuais, duas fontes de controles registrados e referência final. Cada consulta solicita somente a primeira página, registra tempo do servidor e tamanho da resposta JSON em caracteres, sem linhas ou exceções originais. O orçamento preventivo de 120 s é verificado entre chamadas; não cancela uma chamada em curso. Se atingir o limite ou falhar uma leitura, o resumo não passa. A revisão formal não comprova desempenho adequado, validade científica, concorrência ou execução real. Não reutilizar rodadas de versões anteriores. Medir separadamente latência no navegador e acessibilidade. Sem cache persistente e sem autorização automática de aplicação ou implantação.
