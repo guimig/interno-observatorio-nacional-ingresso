@@ -100,3 +100,7 @@ Subabas de proposta individual, importação e fila/revisão. A alternância pre
 ### UX4–UX6 — acompanhamento e perfis institucionais (v0.10.0-dev)
 
 Área Acompanhamento, com diagnóstico descritivo de cobertura documental e preenchimento de vagas/cotas/demanda, sinais consultáveis por instituição e tipo de registro e perfil institucional acessível também na Consulta. As ofertas só são atribuídas à instituição com campus/processo compatíveis; processo conjunto aparece em ambos os perfis sem alterar o total nacional. A leitura quantitativa seleciona apenas colunas necessárias, sem enviar a tabela vertical ao navegador. Nenhum indicador de completude, qualidade ou prioridade é inferido. Ver docs/UX.md. Testes reais de latência ainda pendentes.
+
+### UX3 (v0.10.1-dev)
+
+Seletores limitados a 40 opções por página, consulta incremental autenticada e preservação de seleções fora do resultado. Alvos de cotas/demanda continuam restritos ao recorte. Sem gravação científica; a medição de latência e quotas no Apps Script real continua pendente.

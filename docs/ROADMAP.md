@@ -72,3 +72,7 @@ v0.9.1-dev: subabas de proposta, importação e revisão, preservação de rascu
 ## UX4–UX6 — v0.10.0-dev
 
 Acompanhamento de sinais observáveis, cobertura documental e quantitativa, perfis por instituição, paginação por sinal, filtros e acesso à proveniência. Leitura compacta de cotas/demanda; nenhuma gravação ou divulgação. UX3 (busca incremental de referências de curadoria) continua pendente, assim como UX7 comparação metodologicamente controlada, UX8/UX9 prévias públicas quantitativas/históricas e UX10 acessibilidade/desempenho. Próxima prioridade: UX3, depois comparações descritivas por unidade de análise e prévia pública com dados sintéticos. Piloto H00–H12 ainda bloqueado pela ausência de projeto Apps Script. Não confundir presença de dados com completude científica.
+
+## UX3 — retomada, v0.10.1-dev
+
+PR #10 (UX4–UX6) e PR #11 (UX7–UX9, demonstração sintética) integrados após CI. UX3 implementa seleção inicial de até 40 opções por lista, pesquisa paginada no servidor, preservação de seleção e isolamento dos alvos quantitativos. Validar regressão e navegador antes de integrar. Próximas prioridades: UX10 (acessibilidade, desempenho e consistência de estados), comparação interna descritiva e contrato E10-C de exportação aprovada. H00–H12 e aplicação científica continuam pendentes; nenhuma implantação ou publicação.
