@@ -96,3 +96,7 @@ A prévia da futura face pública está em `preview/public/index.html`: arquivo 
 ### UX2 — curadoria por tarefa
 
 Subabas de proposta individual, importação e fila/revisão. A alternância preserva o rascunho individual e TSV em memória; mudanças destrutivas de entidade, recorte, operação, registro, atualização ou limpeza exigem confirmação conforme o contexto. O envio definitivo e a autorização continuam no servidor. Rascunhos não são persistidos e são apagados ao sair/recarregar; alteração de entidade/recorte limpa o TSV após confirmação. A administração de diagnósticos e auditoria fica na fila. Cabeçalho móvel mais compacto e atalho de navegação corrigido para iframe. Ver docs/UX.md.
+
+### UX4–UX6 — acompanhamento e perfis institucionais (v0.10.0-dev)
+
+Área Acompanhamento, com diagnóstico descritivo de cobertura documental e preenchimento de vagas/cotas/demanda, sinais consultáveis por instituição e tipo de registro e perfil institucional acessível também na Consulta. As ofertas só são atribuídas à instituição com campus/processo compatíveis; processo conjunto aparece em ambos os perfis sem alterar o total nacional. A leitura quantitativa seleciona apenas colunas necessárias, sem enviar a tabela vertical ao navegador. Nenhum indicador de completude, qualidade ou prioridade é inferido. Ver docs/UX.md. Testes reais de latência ainda pendentes.

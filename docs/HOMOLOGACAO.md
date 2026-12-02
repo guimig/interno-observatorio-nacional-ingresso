@@ -1,4 +1,4 @@
-# Roteiro de homologação do ambiente interno (v0.9.1-dev)
+# Roteiro de homologação do ambiente interno (v0.10.0-dev)
 
 ## Pré-condições
 

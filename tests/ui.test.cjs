@@ -2,7 +2,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),{chromium}=require('playwright');
 const root=path.resolve(__dirname,'..'),src=path.join(root,'src'),out=path.join(root,'dist','ui-preview');
 const read=n=>fs.readFileSync(path.join(src,n),'utf8');
-const html=read('Index.html').replace('<?!= includeCuradoria_() ?>',read('Curadoria.html')).replace('<?!= includeCuradoriaLote_() ?>',read('CuradoriaLote.html')).replace('<?!= includeCuradoriaPlano_() ?>',read('CuradoriaPlano.html'));
+const html=read('Index.html').replace('<?!= includeCuradoria_() ?>',read('Curadoria.html')).replace('<?!= includeCuradoriaLote_() ?>',read('CuradoriaLote.html')).replace('<?!= includeCuradoriaPlano_() ?>',read('CuradoriaPlano.html')).replace('<?!= includePesquisa_() ?>',read('Pesquisa.html'));
 const sample=fs.readFileSync(path.join(root,'preview/public/index.html'),'utf8');
 assert.ok(!sample.includes('1Y7r1Ctbwo3wAeLEakke6L4p-tT8Z0tM7SDTK2HUeOag'));
 assert.ok(!/google\.script|https?:\/\//.test(sample),'public preview must be standalone and offline');
@@ -16,13 +16,19 @@ function installMock(role){
   const institution={id_instituicao:'IF001',sigla:'IF SIM',uf:'SC',denominacao:'Instituição simulada',evidencia_regular:'Fonte de teste'};
   const offer={id_oferta:'OF001',id_processo:'PS001',sigla_if_original:'IF SIM',campus_original:'Unidade simulada',curso_original:'Informática',ano_ingresso:'2027',turno_original:'Integral',quantidade_vagas:'0',situacao:'Simulação'};
   const schema={Documentos:{label:'Documento',fields:[['id_documento','Documento','text',false,30],['fonte_url','Fonte','url',true,120]]}};
+  const diagnostic={institutions:2,processes:3,documents:2,processesWithDocs:2,processesWithEvidence:1,processesWithFields:1,offers:4,unassignedOffers:1,offersWithVacancies:3,offersWithQuotaRows:3,offersWithQuotaValues:2,offersWithDemandRows:1,offersWithDemandValues:1,historicalRows:2};
+  const profile={...diagnostic,id:'IF001',sigla:'IF SIM',name:'Instituição simulada',uf:'SC',region:'Sul',coverage:'Fonte simulada',level:'D4',offerCoverage:'Parcial',primary:2,participant:1,campi:2,historical:2,offers:3};
+  const ptask={id:'PS001',sigla:'IF SIM',year:'2027',edital:'SIM 01',principal:'IF001',docs:1,evidence:1,signals:['NEXT_ACTION'],action:'Conferir quadro (simulado)'};
+  const otask={id:'OF001',process:'PS001',campus:'Unidade simulada',course:'Informática',vacancies:'0',quotaValues:1,quotaRows:2,demandValues:0,demandRows:0,signals:['NO_DEMAND_ROW']};
   const responses={
     apiAuthRequest:()=>({message:'Código solicitado (simulação).'}),
     apiAuthVerify:()=>({session:'synthetic-session',email:'pesquisador@example.test',role}),
     apiAuthLogout:()=>({ok:true}),
-    apiBootstrap:()=>({token:'synthetic',version:{content:'demo',schema:'rc9',app:'0.9.1-dev'},counts:{instituicoes:2,processos:3,ofertas:4},filters:{institutions:[{id:'IF001',label:'IF SIM'}],years:['2027'],types:['Regular'],mechanisms:[{id:'ME001',label:'Prova objetiva'}]},overview:{institutionCoverage:[{key:'Fonte de teste',label:'Fonte de teste',count:1},{key:null,label:'Não informado',count:1}],processTypes:[{key:'Regular',label:'Regular',count:3}],offerYears:[{key:'2027',label:'2027',count:4}]}}),
+    apiBootstrap:()=>({token:'synthetic',version:{content:'demo',schema:'rc9',app:'0.10.0-dev'},counts:{instituicoes:2,processos:3,ofertas:4},filters:{institutions:[{id:'IF001',label:'IF SIM'}],years:['2027'],types:['Regular'],mechanisms:[{id:'ME001',label:'Prova objetiva'}]},overview:{institutionCoverage:[{key:'Fonte de teste',label:'Fonte de teste',count:1},{key:null,label:'Não informado',count:1}],processTypes:[{key:'Regular',label:'Regular',count:3}],offerYears:[{key:'2027',label:'2027',count:4}]}}),
     apiExplore:(s,q)=>({page:1,pages:1,total:q.search==='inexistente'?0:1,rows:q.search==='inexistente'?[]:[{Instituicoes:institution,Processos:process,Ofertas:offer}[q.table]]}),
     apiProcessDetail:()=>({process,documents:[],evidence:[],fieldLinks:[]}),
+    apiResearchDashboard:(s,q)=>({version:{content:'demo'},summary:diagnostic,profiles:[profile],processSignals:[{id:'NEXT_ACTION',label:'Próxima ação documental registrada',count:1}],offerSignals:[{id:'NO_DEMAND_ROW',label:'Sem linha de demanda',count:1}],kind:q.kind,rows:[q.kind==='process'?ptask:otask],total:1,page:1,pages:1}),
+    apiResearchProfile:()=>({version:{content:'demo'},profile,distributions:{mechanisms:[{label:'Prova objetiva',count:2}],levels:[{label:'D4',count:2}],offerYears:[{label:'2027',count:3}],campuses:[{label:'Unidade simulada',count:3}]},processPreview:{rows:[ptask],total:1},offerPreview:{rows:[otask],total:1}}),
     apiAdminUsers:()=>[{email:'pesquisador@example.test',role,active:true}],
     apiCurateInit:()=>({version:'demo',entity:'Documentos',token:'synthetic',schema,options:{targets:{Documentos:[{id:'D001',label:'Edital de seleção'},{id:'D002',label:'Retificação'}]}},scoped:false,needsScope:false,scopes:[],scope:null,defaults:{},immutable:[]}),
     apiCurateLoad:()=>({record:{id_documento:'D001',fonte_url:'https://example.test/'},beforeHash:'synthetic'}),
@@ -69,6 +75,11 @@ function installMock(role){
       await page.locator('#clearFilters').click();await visible(page,'#results tbody tr');await hidden(page,'#emptyResults');
       await page.locator('#pageSize').selectOption('50');await page.waitForFunction(()=>window.__calls.some(x=>x.name==='apiExplore'&&x.args[1].limit===50));
       await page.locator('#results tbody button').click();await visible(page,'#detail');await page.locator('#close').click();await hidden(page,'#detail');
+      await page.locator('#navResearch').click();await visible(page,'#researchInstitutions tbody tr');await noOverflow(page);
+      if(label!=='leitor')await page.screenshot({path:path.join(out,'interno-acompanhamento-'+label+'.png'),fullPage:true});
+      await page.locator('#researchInstitutions tbody button').click();await visible(page,'#institutionDetailBody .research-stats');await noOverflow(page);
+      if(label==='desktop')await page.screenshot({path:path.join(out,'interno-perfil-institucional.png'),fullPage:true});
+      await page.getByRole('button',{name:'Conferir ofertas',exact:true}).click();await visible(page,'#researchTasks tbody tr');assert.equal(await page.locator('#researchKind').inputValue(),'offer');assert.equal(await page.locator('#researchInstitution').inputValue(),'IF001');await page.waitForFunction(()=>window.__calls.some(x=>x.name==='apiResearchDashboard'&&x.args[1].kind==='offer'));
       if(label==='desktop'){await page.locator('#navAdmin').click();await visible(page,'#adminUsers tbody tr');await hidden(page,'#explorePanel')}
       else await hidden(page,'#navAdmin');
       if(role==='READER')await hidden(page,'#openCurate');
@@ -83,7 +94,7 @@ function installMock(role){
         await page.locator('#curOperation').selectOption('UPDATE');await page.locator('#curDiscardConfirm').click();await visible(page,'#curTargetSearch');await hidden(page,'#curManualFields');await hidden(page,'#curDraftStatus');await page.locator('#curTargetSearch').fill('retificacao');assert.equal(await page.locator('#curTarget option').count(),2);assert.equal(await page.locator('#curTarget option').nth(1).getAttribute('value'),'D002');await noOverflow(page);
         if(label==='desktop')await page.screenshot({path:path.join(out,'interno-curadoria.png'),fullPage:true});
       }
-      await page.locator('#logout').click();await visible(page,'#loginWrap');await hidden(page,'#workspace');assert.equal(await page.locator('#stats .stat-card').count(),0);assert.equal(await page.locator('#curTarget option').count(),0);assert.deepEqual(errors,[]);await page.close();console.log('OK interno '+label);count++;
+      await page.locator('#logout').click();await visible(page,'#loginWrap');await hidden(page,'#workspace');assert.equal(await page.locator('#stats .stat-card').count(),0);assert.equal(await page.locator('#curTarget option').count(),0);assert.equal(await page.locator('#researchInstitutions tbody tr').count(),0);assert.deepEqual(errors,[]);await page.close();console.log('OK interno '+label);count++;
     }
     for(const [label,viewport] of [['desktop',{width:1440,height:1000}],['mobile',{width:390,height:844}]]){
       const p=await browser.newPage({viewport});const errors=[];p.on('pageerror',e=>errors.push(e.message));await p.route('**/*',r=>r.abort());await p.setContent(sample);
