@@ -1,7 +1,7 @@
-# Prévia pública — somente design
+# Prévia pública offline — SIM-R02
 
-Abra index.html localmente em um navegador. Todos os registros são sintéticos; não há consultas externas, instalação ou credenciais. Nenhum workflow publica o site. O arquivo é independente do pacote Apps Script. A futura aplicação pública deverá consumir exclusivamente releases homologados, em ambiente/repositório separado, após aprovação.
+Abra index.html e use a navegação Análises (analises.html no mesmo diretório). As duas páginas incorporam o mesmo pacote sintético normalizado, gerado a partir de public-contract/demo-release.json. Sem rede, login ou credenciais. Nenhum workflow publica o site.
 
-## Amostra sintética 02
+Após editar a fixture sintética, execute node public-contract/build-preview.cjs na raiz. Não editar manualmente os blocos demoData. A CI valida igualdade dos dois blocos com o JSON canônico, integridade de referências e navegação Chromium em desktop e mobile.
 
-Abra index.html e use a navegação Análises, que abre analises.html. Comparação de duas instituições fictícias por coorte, quadros de modalidades e demanda/histórico. Mantenha os dois arquivos juntos. Nenhum dado real ou publicação. O teste public-analytics.test.cjs cobre estados com quadro reconciliado, ausências, sobreposições, divergência, razão literal, denominador zero e séries de definições distintas.
+O ambiente de comparação distingue recortes próprios, participação, ofertas atribuídas e recortes compartilhados. Ações afirmativas bloqueiam somas incompletas, sobrepostas ou divergentes. Demanda preserva unidade, ausência e razão literal. Histórico separa inscrições, pessoas e opções de concorrência. Documentos e fontes são fictícios; não constituem evidência científica.

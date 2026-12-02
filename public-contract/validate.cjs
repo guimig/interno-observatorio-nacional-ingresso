@@ -1,5 +1,5 @@
 'use strict';
-const fs=require('node:fs');
+const fs=require('node:fs'),catalog=require('./metrics.cjs');
 function requireValue(ok,message){if(!ok)throw new Error(message)}
 function shape(value,keys,label){
   requireValue(value&&typeof value==='object'&&!Array.isArray(value),label+': objeto inválido.');
@@ -21,8 +21,8 @@ function indexed(rows,prefix,fields,label,check){
   return map;
 }
 function validateDemoRelease(d){
-  shape(d,['schemaVersion','mode','releaseId','contentVersion','approval','institutions','processes','offers','documents','processDocuments'],'Pacote');
-  requireValue(d.schemaVersion==='0.1.0-draft'&&d.mode==='DEMONSTRACAO'&&code('R',d.releaseId)&&code('V',d.contentVersion)&&d.approval==='NAO_APLICAVEL_DEMO','Somente pacote sintético, sem autorização de publicação.');
+  shape(d,['schemaVersion','mode','releaseId','contentVersion','approval','institutions','processes','offers','documents','processDocuments','metrics','modalities','quotaFrames','demandReports','historyUniverses','historyPoints'],'Pacote');
+  requireValue(d.schemaVersion==='0.2.0-draft'&&d.mode==='DEMONSTRACAO'&&code('R',d.releaseId)&&code('V',d.contentVersion)&&d.approval==='NAO_APLICAVEL_DEMO','Somente pacote sintético, sem autorização de publicação.');
   const regions=['Norte','Nordeste','Centro-Oeste','Sudeste','Sul'];
   const institutions=indexed(d.institutions,'I',['id','name','region'],'Instituições',r=>{
     requireValue(fictitious('Instituição fictícia ',r.name)&&regions.includes(r.region),'Instituição fora da amostra fictícia.');
@@ -44,7 +44,54 @@ function validateDemoRelease(d){
     const key=r.processId+'|'+r.documentId;
     requireValue(processes.has(r.processId)&&documents.has(r.documentId)&&!links.has(key),'Vínculo ausente ou duplicado.');links.add(key);
   }
-  return {mode:d.mode,schemaVersion:d.schemaVersion,institutions:institutions.size,processes:processes.size,offers:offers.size,documents:documents.size,links:links.size,unassignedOffers:d.offers.filter(r=>r.institutionId===null).length,missingVacancies:d.offers.filter(r=>r.vacancies===null).length,explicitZeroVacancies:d.offers.filter(r=>r.vacancies===0).length,publicationAuthorized:false};
+  const metrics=new Map();
+  for(const row of list(d.metrics,'Métricas')){
+    shape(row,['id','label','unit','rule'],'Métrica');
+    const approved=catalog.find(m=>m.id===row.id);
+    requireValue(approved&&!metrics.has(row.id)&&Object.keys(approved).every(k=>approved[k]===row[k]),'Métrica sintética fora do catálogo ou duplicada.');
+    metrics.set(row.id,row);
+  }
+  requireValue(metrics.size===catalog.length,'Catálogo de métricas incompleto.');
+  const modalities=indexed(d.modalities,'C',['id','label'],'Modalidades',r=>requireValue(/^(Ampla concorrência|Reserva [A-Z]|Elegibilidade [A-Z]) \(simulada\)$/.test(r.label),'Modalidade fora da demonstração.'));
+  function sourceForOffer(row,label){
+    const o=offers.get(row.offerId);
+    requireValue(o&&documents.has(row.documentId)&&links.has(o.processId+'|'+row.documentId),label+': oferta ou documento de referência sem vínculo.');
+    return o;
+  }
+  const quotaOffers=new Set();
+  const quotas=indexed(d.quotaFrames,'Q',['id','offerId','documentId','partition','coverage','cells'],'Quadros de cotas',r=>{
+    sourceForOffer(r,'Quadro de cotas');
+    requireValue(!quotaOffers.has(r.offerId),'Mais de um quadro demonstrativo por oferta.');quotaOffers.add(r.offerId);
+    requireValue(['EXCLUSIVE','OVERLAP','UNKNOWN'].includes(r.partition)&&['COMPLETE','PARTIAL','UNKNOWN'].includes(r.coverage),'Classificação de quadro inválida.');
+    const cells=new Set();
+    for(const c of list(r.cells,'Células de cotas')){
+      shape(c,['modalityId','value'],'Célula de cotas');
+      requireValue(modalities.has(c.modalityId)&&!cells.has(c.modalityId)&&count(c.value),'Modalidade de cota inválida, repetida ou quantidade inválida.');cells.add(c.modalityId);
+    }
+    requireValue(cells.size>0,'Quadro sem modalidades.');
+  });
+  const demandOffers=new Set();
+  const demand=indexed(d.demandReports,'M',['id','offerId','documentId','rows'],'Relatórios de demanda',r=>{
+    sourceForOffer(r,'Relatório de demanda');
+    requireValue(!demandOffers.has(r.offerId),'Mais de um relatório demonstrativo por oferta.');demandOffers.add(r.offerId);
+    const cells=new Set();
+    for(const c of list(r.rows,'Linhas de demanda')){
+      shape(c,['modalityId','metricId','universe','v','c','ratio'],'Linha de demanda');
+      const key=c.modalityId+'|'+c.metricId+'|'+c.universe;
+      requireValue(modalities.has(c.modalityId)&&!cells.has(key)&&metrics.has(c.metricId)&&['OPTIONS','ELIGIBILITY'].includes(c.universe)&&c.metricId===c.universe,'Demanda: modalidade, métrica ou universo incompatível/repetido.');
+      requireValue(count(c.v)&&count(c.c)&&(c.ratio===null||typeof c.ratio==='number'&&Number.isFinite(c.ratio)&&c.ratio>=0),'Demanda: quantidade ou razão inválida.');cells.add(key);
+    }
+    requireValue(cells.size>0,'Relatório sem linhas.');
+  });
+  const histories=indexed(d.historyUniverses,'H',['id','institutionId','campus','course','kind'],'Universos históricos',r=>requireValue(institutions.has(r.institutionId)&&fictitious('Unidade fictícia ',r.campus)&&fictitious('Curso fictício ',r.course)&&['APPLICATIONS','OPTIONS'].includes(r.kind),'Universo histórico inválido.'));
+  const observations=new Set();
+  for(const r of list(d.historyPoints,'Observações históricas')){
+    shape(r,['universeId','metricId','year','value','documentId'],'Observação histórica');
+    const h=histories.get(r.universeId),key=r.universeId+'|'+r.metricId+'|'+r.year;
+    requireValue(h&&metrics.has(r.metricId)&&(h.kind==='APPLICATIONS'?['GROSS','APPROVED','UNIQUE'].includes(r.metricId):r.metricId==='OPTIONS')&&r.year!==null&&year(r.year)&&count(r.value)&&documents.has(r.documentId)&&!observations.has(key),'Observação histórica: universo, métrica, coorte, valor, fonte ou duplicidade inválida.');
+    observations.add(key);
+  }
+  return {mode:d.mode,schemaVersion:d.schemaVersion,institutions:institutions.size,processes:processes.size,offers:offers.size,documents:documents.size,links:links.size,unassignedOffers:d.offers.filter(r=>r.institutionId===null).length,missingVacancies:d.offers.filter(r=>r.vacancies===null).length,explicitZeroVacancies:d.offers.filter(r=>r.vacancies===0).length,quotaFrames:quotas.size,demandReports:demand.size,historyUniverses:histories.size,historyPoints:observations.size,publicationAuthorized:false};
 }
 if(require.main===module){
   try{if(process.argv.length!==3)throw new Error('Informe um arquivo JSON de demonstração.');console.log(JSON.stringify(validateDemoRelease(JSON.parse(fs.readFileSync(process.argv[2],'utf8'))),null,2))}
