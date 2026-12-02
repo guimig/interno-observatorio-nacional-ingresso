@@ -1,7 +1,7 @@
 'use strict';
 // Offline formal review. Evidence is supplied by the operator, not authenticated by this tool.
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
-const APP_VERSION='0.11.5-dev',SCHEMA='1.0-rc9';
+const APP_VERSION='0.11.6-dev',SCHEMA='1.0-rc9';
 const ENTITIES=['Documentos','Evidencias','Processos','Ofertas','Campi','Cursos','Cotas_modalidade','Demanda_modalidade'];
 const PHASES={PREFLIGHT:['SOURCE_CONTRACT','AUTH_CONFIG','MAIL_QUOTA','STAGING_CONFIG'],SMOKE:['BOOTSTRAP_READ','PROCESS_DETAIL',...ENTITIES.map(n=>'CURATION_READ_'+n),'VERSION_UNCHANGED'],METRICS:['METRIC_CATALOG','METRIC_OBSERVATIONS_Indicadores','METRIC_OBSERVATIONS_Trajetoria','VERSION_UNCHANGED'],QUANTITATIVE:['QUANT_VERSION','QUANT_OFFER','QUANT_HISTORY','VERSION_UNCHANGED'],PERFORMANCE:['BOOTSTRAP','OFFER_PAGE','RESEARCH_DASHBOARD','PROFILE','COMPARISON','SCOPE_CHOICES','VERSION_UNCHANGED']};
 const MANUAL=Array.from({length:12},(_,i)=>'H'+String(i+1).padStart(2,'0'));
@@ -11,7 +11,7 @@ const shape=(obj,keys)=>obj&&typeof obj==='object'&&!Array.isArray(obj)&&JSON.st
 const hex=x=>typeof x==='string'&&/^[a-f0-9]{32}$/.test(x);
 const iso=x=>typeof x==='string'&&/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z$/.test(x)&&Number.isFinite(Date.parse(x))&&new Date(x).toISOString()===x;
 const uint=x=>Number.isSafeInteger(x)&&x>=0;
-function reference(r){check(shape(r,['id','content','schema','environment','status','approval'])&&typeof r.id==='string'&&/^VS\d{3,10}$/.test(r.id)&&typeof r.content==='string'&&/^\d+(?:\.\d+){1,3}$/.test(r.content)&&r.schema===SCHEMA&&r.environment==='HOMOLOGACAO'&&[r.status,r.approval].every(x=>typeof x==='string'&&/^[A-Z_]{1,60}$/.test(x)),'REFERENCIA_INVALIDA');return [r.id,r.content,r.schema,r.environment,r.status,r.approval].join('|');}
+function reference(r){check(shape(r,['id','content','schema','environment','status','approval','checkpoint'])&&typeof r.id==='string'&&/^VS\d{3,10}$/.test(r.id)&&typeof r.content==='string'&&/^\d+(?:\.\d+){1,3}$/.test(r.content)&&typeof r.checkpoint==='string'&&/^VS\d{3,10}$/.test(r.checkpoint)&&r.schema===SCHEMA&&r.environment==='HOMOLOGACAO'&&[r.status,r.approval].every(x=>typeof x==='string'&&/^[A-Z_]{1,60}$/.test(x)),'REFERENCIA_INVALIDA');return [r.id,r.content,r.schema,r.environment,r.status,r.approval,r.checkpoint].join('|');}
 function newRound(){return {mode:'PILOT_ROUND_V1',app:APP_VERSION,roundId:crypto.randomBytes(16).toString('hex'),startedAt:new Date().toISOString(),tests:Object.fromEntries(MANUAL.map(id=>[id,{status:'PENDING',checkedAt:null,evidenceRef:null}]))};}
 function readJson(file){const s=fs.lstatSync(file);check(s.isFile()&&!s.isSymbolicLink()&&s.size>0&&s.size<=65536,'ARQUIVO_INVALIDO');return JSON.parse(fs.readFileSync(file,'utf8'));}
 function validateRound(r){

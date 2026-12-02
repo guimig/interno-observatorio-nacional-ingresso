@@ -550,6 +550,7 @@ function apiCurateList(session,query) {
   const rows=[...q.proposals.values()].filter(x=>(canReview||x.submission.actor===actor.email)&&(!query.status||x.status===query.status)).reverse().map(x=>({
     proposalId:x.submission.proposalId,at:x.submission.at,actor:x.submission.actor,status:x.status,proposal:x.submission.proposal,
     review:x.review?{actor:x.review.actor,at:x.review.at,reason:x.review.reason,decision:x.review.decision,baseToken:x.review.baseToken,warnings:x.review.warnings}:null,
+    submissionReference:referenceIdentity_(x.submission.proposal.baseToken),approvalReference:x.review?.decision==='APPROVED'?referenceIdentity_(x.review.baseToken):null,
     canReview:canReview&&x.status==='PENDING'&&x.submission.actor!==actor.email
   }));
   // Keep response bounded, with per-record detail included for comparison.

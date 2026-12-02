@@ -52,7 +52,7 @@ function pilotPreflight_() {
   const checks=[],p=authProps_();
   pilotCheck_(checks,'SOURCE_CONTRACT',pilotContractCheck_);
   pilotCheck_(checks,'AUTH_CONFIG',()=>{
-    authSecret_(p);const u=Object.values(roster_(p));return {registered:u.length,active:u.filter(x=>x.active).length,admins:u.filter(x=>x.active&&x.role==='ADMIN').length};
+    authSecret_(p);const u=Object.values(roster_(p)),admins=u.filter(x=>x.active&&x.role==='ADMIN').length;if(!admins)throw Error('Nenhum administrador ativo.');return {registered:u.length,active:u.filter(x=>x.active).length,admins};
   });
   pilotCheck_(checks,'MAIL_QUOTA',()=>{
     const remaining=MailApp.getRemainingDailyQuota();
@@ -188,7 +188,7 @@ function pilotEvidenceSpecs_(){return {
 function pilotEvidenceReference_(){
   const v=currentVersion_(batchRead_(['Versoes']).Versoes);
   if(!/^VS\d{3,10}$/.test(v.id)||!/^\d+(?:\.\d+){1,3}$/.test(v.content)||v.schema!==APP.schema||v.environment!==APP.environment||![v.status,v.approval].every(x=>typeof x==='string'&&/^[A-Z_]{1,60}$/.test(x)))throw Error('Referência de evidência não reconhecida.');
-  return {id:v.id,content:v.content,schema:v.schema,environment:v.environment,status:v.status,approval:v.approval};
+  return {id:v.id,content:v.content,schema:v.schema,environment:v.environment,status:v.status,approval:v.approval,checkpoint:v.checkpoint};
 }
 function pilotEvidenceRun_(phase){
   const phases=pilotEvidenceSpecs_();
