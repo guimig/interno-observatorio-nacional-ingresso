@@ -1,0 +1,75 @@
+<style>
+.quant-dialog{width:min(1100px,95vw)}.quant-meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0}.quant-meta .card{padding:12px;min-width:0}.quant-meta strong{display:block;font-size:1.3rem;overflow-wrap:anywhere;color:var(--accent)}.quant-section{margin-top:15px}.quant-section h3{margin:0 0 8px}.quant-table td{vertical-align:top}.quant-doc{max-width:240px;font-size:.82rem;overflow-wrap:anywhere}.quant-doc summary{font-weight:650;cursor:pointer}.quant-doc p{margin:5px 0}.quant-warn{font-size:.82rem;font-weight:650;color:var(--muted)}.quant-frame{margin:12px 0}.quant-pager{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:9px 0}.quant-pager span{flex:1;min-width:100px}.quant-pager button{min-height:38px}.quant-detail-region{overflow-wrap:anywhere}
+@media(max-width:740px){.quant-dialog{padding:12px}.quant-meta{grid-template-columns:1fr 1fr}.quant-meta strong{font-size:1.12rem}.quant-doc{max-width:190px}}
+</style>
+<dialog id="quantDetail" class="quant-dialog" aria-labelledby="quantTitle"><div class="rowtop"><h2 id="quantTitle">Registro quantitativo</h2><button id="quantClose" type="button">Fechar</button></div><p id="quantStatus" role="status" aria-live="polite" class="muted"></p><div id="quantBody" class="quant-detail-region" aria-busy="false"></div></dialog>
+<script>
+'use strict';
+const quantState={seq:0,kind:null,id:null,token:null,quotaPage:1,demandPage:1};
+function quantReset(){quantState.seq++;quantState.kind=null;quantState.id=null;quantState.token=null;quantState.quotaPage=quantState.demandPage=1;if($('quantDetail').open)$('quantDetail').close();$('quantBody').replaceChildren();$('quantBody').setAttribute('aria-busy','false');$('quantStatus').textContent='';$('quantTitle').textContent='Registro quantitativo'}
+function showQuantDetail(kind,id){
+  if(!state.token||!id)return;
+  quantReset();Object.assign(quantState,{kind,id,token:state.token});$('quantTitle').textContent=(kind==='offer'?'Oferta ':'Demanda histórica ')+id;$('quantDetail').showModal();quantRequest_();
+}
+const quantQualityText=x=>x.record.id_qualidade?x.record.id_qualidade+' · '+(x.quality?.situacao||'Código não localizado'):'Sem código de qualidade';
+function quantSource_(p,url,locator){
+  const d=el('details',undefined,'quant-doc'),caption=p.relation==='CANDIDATO_URL'?'Candidato por URL':p.relation==='VINCULO_REGISTRADO'?'Vínculo registrado':'Sem vínculo';
+  d.append(el('summary',p.id?p.id+' · '+caption:caption));if(p.document)d.append(el('p',[p.document.type,p.document.number,p.document.version].filter(Boolean).join(' · ')||'Documento localizado'),el('p','Leitura: '+value(p.document.reading)));
+  if(p.id&&!p.document)d.append(el('p','ID não localizado no catálogo.'));
+  if(locator)d.append(el('p','Localizador: '+locator));
+  safeLink(d,p.document?.url,'Documento do catálogo');if(p.document?.url&&url)d.append(el('div'));safeLink(d,url,'URL registrada na linha');
+  d.append(el('p',p.relation==='CANDIDATO_URL'?'Correspondência candidata, não confirmação documental.':'Vínculo não implica validação da evidência.'));
+  return d;
+}
+function quantCards_(parent,entries){const grid=el('div',undefined,'quant-meta');for(const [label,v] of entries){const c=el('div',undefined,'panel card');c.append(el('small',label),el('strong',value(v)));grid.append(c)}parent.append(grid)}
+function quantTable_(parent,title,headers,rows,empty){
+  const section=el('section',undefined,'quant-section');section.append(el('h3',title));if(rows.length){const root=el('div',undefined,'scroll');root.setAttribute('role','region');root.setAttribute('tabindex','0');root.setAttribute('aria-label',title);metricTable_(root,headers,rows);section.append(root)}else section.append(el('p',empty,'metric-empty'));parent.append(section);return section;
+}
+function quantPager_(section,result,kind){
+  if(result.pages<=1)return;
+  const bar=el('div',undefined,'quant-pager'),prev=el('button','Anterior'),next=el('button','Próxima'),label=el('span','Página '+result.page+' de '+result.pages+' · '+result.total+' registros');label.setAttribute('aria-live','polite');
+  prev.type=next.type='button';prev.disabled=result.page<=1;next.disabled=result.page>=result.pages;
+  prev.setAttribute('aria-label','Página anterior de '+kind);next.setAttribute('aria-label','Próxima página de '+kind);
+  const change=step=>{quantState[kind==='cotas'?'quotaPage':'demandPage']=result.page+step;quantRequest_()};prev.onclick=()=>change(-1);next.onclick=()=>change(1);bar.append(prev,label,next);section.append(bar);
+}
+const quantFlags={RECORTE_NAO_CONCILIADO:'Recorte não conciliado',RECORTE_DIVERGENTE:'Recorte divergente',INSTITUICAO_NAO_CONCILIADA:'Instituição não conciliada',INSTITUICAO_DIVERGENTE:'Instituição divergente'};
+function quantRender_(r){
+  const root=$('quantBody'),x=r.record,c=r.context,offer=r.kind==='offer';
+  root.replaceChildren(el('p',r.limitation,'note'));
+  root.append(el('p','Recorte: '+value(c.recorteId)+' · '+(c.recorteLocated?'localizado':'não localizado')+' · instituição: '+(c.institutionLabel||'não conciliada'),'muted'));
+  if(offer){
+    root.append(el('p',[x.campus_original,x.curso_original,x.turno_original,x.ano_ingresso].filter(Boolean).join(' · ')));
+    quantCards_(root,[['Vagas do registro (literal)',x.quantidade_vagas],['Linhas de cotas',r.quotas.total],['Linhas de demanda do alvo',r.demand.total],['Vínculos de evidência',r.evidenceTotal]]);
+  }else{
+    root.append(el('p',[x.sigla_if_original,x.nivel,x.campus_original||x.campus_unidade,x.curso_original,x.turno_original].filter(Boolean).join(' · ')));
+    quantCards_(root,[['Ano de ingresso exato',x.ano_ingresso_exato],['Coorte original',x.coorte_original],['Ano do relatório',x.ano_relatorio],['Nível do registro',x.nivel],['Vagas',x.vagas],['Inscritos',x.inscritos],['Homologados',x.homologados],['Matrículas acumuladas',x.matriculas_acumuladas]]);
+    const d=el('details',undefined,'panel'),grid=el('div',undefined,'metric-def');d.append(el('summary','Demais campos da observação histórica'));metricFields_(grid,x,[['id_historico','Recorte histórico'],['semestre_ingresso_exato','Semestre exato'],['mecanismo_aplicavel','Mecanismo'],['provas_realizadas','Provas realizadas'],['inscritos_relatorio_prova','Inscritos para prova'],['ausentes_prova','Ausentes'],['presentes_calculados','Presentes calculados na base'],['taxa_abstencao','Taxa de abstenção registrada'],['inscritos_por_vaga','Inscritos por vaga'],['homologados_por_vaga','Homologados por vaga'],['proporcao_homologacao','Proporção de homologação'],['proporcao_presenca','Proporção de presença'],['razao_cv_publicada','Razão publicada'],['pontuacao_max_classificados','Pontuação máxima'],['pontuacao_min_classificados','Pontuação mínima'],['id_documento_pontuacao','Documento de pontuação'],['localizador','Localizador'],['limite_interpretacao','Limite de interpretação'],['data_consulta','Consulta']]);d.append(grid);root.append(d);
+    root.append(el('p','O ano do relatório, a coorte textual e o ano de ingresso exato são dimensões distintas. Não somar níveis sobrepostos.','muted'));
+  }
+  const src=el('section',undefined,'quant-section');src.append(el('h3','Fonte do registro'),quantSource_(c.source,x.fonte_url,x.localizador));root.append(src);
+  if(offer){
+    const frame=el('section',undefined,'panel quant-frame');frame.append(el('h3','Quadro auxiliar de cotas'));
+    if(r.frame){const f=r.frame.record;frame.append(el('p','Totais e triagem registrados na visão horizontal, não uma nova apuração. Não adicionar ao detalhe vertical.','muted'));quantCards_(frame,[['Total do edital',f.total_edital],['Total calculado na base',f.total_calculado],['Diferença registrada',f.diferenca]]);frame.append(el('p','Triagem: '+value(f.triagem_aritmetica)),el('p','Ressalva: '+value(f.ressalva)));if(!r.frame.recorteCompatible)frame.append(el('p','Vínculo do quadro com o recorte não conciliado.','quant-warn'));frame.append(quantSource_(r.frame.provenance,f.fonte_url,f.localizador))}
+    else frame.append(el('p','Nenhum quadro auxiliar localizado.','muted'));root.append(frame);
+    const quotas=quantTable_(root,'Vagas por modalidade (fonte vertical)',['Modalidade','Quantidade literal','Qualidade','Vigência','Regra de agregação','Fonte'],r.quotas.rows.map(a=>[a.modality?.denominacao||a.record.id_modalidade,a.record.quantidade_vagas,quantQualityText(a),a.record.vigencia||a.modality?.vigencia,a.modality?.regra_agregacao,quantSource_(a.provenance,a.record.fonte_url,a.record.localizador_documental)]),'Nenhuma linha de cotas localizada para a oferta.');
+    quantPager_(quotas,r.quotas,'cotas');
+  }
+  const demand=quantTable_(root,'Demanda por modalidade',['Modalidade / rótulo','Vagas publicadas','Contagem publicada','Razão registrada','Universo','Qualidade','Vínculo / fonte'],r.demand.rows.map(a=>{
+    const x=a.record,cell=el('div');if(a.flags.length)cell.append(el('p',a.flags.map(k=>quantFlags[k]||k).join(' · '),'quant-warn'));cell.append(quantSource_(a.provenance,null,x.localizador));
+    return [[a.modality?.denominacao,x.rotulo_original].filter(Boolean).join(' · ')||x.id_modalidade,x.vagas_publicadas,x.candidatos_publicados,x.candidatos_por_vaga,x.universo_candidatos,quantQualityText(a),cell];
+  }),'Nenhuma linha de demanda localizada para este tipo de alvo.');
+  if(r.demand.otherTargetType)demand.prepend(el('p',r.demand.otherTargetType+' registros com o mesmo ID e tipo de alvo incompatível foram separados para conferência.','quant-warn'));quantPager_(demand,r.demand,'demanda');
+  const evidence=el('details',undefined,'panel quant-section');evidence.append(el('summary','Evidências vinculadas ao alvo ('+r.evidenceTotal+')'));
+  if(r.evidenceTotal>r.evidence.length)evidence.append(el('p','Exibindo '+r.evidence.length+' de '+r.evidenceTotal+' vínculos. Consulte o acervo para conferência integral.','muted'));
+  for(const a of r.evidence){const section=el('div',undefined,'detail');section.append(el('strong',value(a.link.campo_tecnico)+' · '+value(a.link.tipo_vinculo)),el('p',a.evidence?value(a.evidence.achado):'Evidência não localizada.'),el('p',value(a.link.limite)),quantSource_(a.provenance,a.evidence?.fonte_url,a.evidence?.localizador));evidence.append(section)}if(!r.evidenceTotal)evidence.append(el('p','Nenhum vínculo de evidência localizado para este alvo.','muted'));root.append(evidence);
+}
+async function quantRequest_(){
+  if(!quantState.id||quantState.token!==state.token||!$('quantDetail').open)return;
+  const seq=++quantState.seq,epoch=authEpoch,token=quantState.token,q={kind:quantState.kind,id:quantState.id,token,quotaPage:quantState.quotaPage,demandPage:quantState.demandPage};
+  $('quantBody').replaceChildren();$('quantStatus').textContent='Consultando o mesmo recorte na referência…';$('quantBody').setAttribute('aria-busy','true');
+  try{const r=await call('apiQuantitativeDetail',q);if(seq!==quantState.seq||epoch!==authEpoch||token!==state.token||!$('quantDetail').open)return;quantState.quotaPage=r.quotas?.page||1;quantState.demandPage=r.demand.page;quantRender_(r);$('quantStatus').textContent='Referência '+r.version.content+' · '+q.id+' · somente leitura.'}
+  catch(e){if(seq===quantState.seq&&epoch===authEpoch&&$('quantDetail').open)$('quantStatus').textContent=e.message||String(e)}
+  finally{if(seq===quantState.seq&&epoch===authEpoch)$('quantBody').setAttribute('aria-busy','false')}
+}
+$('quantClose').onclick=()=>$('quantDetail').close();$('quantDetail').addEventListener('close',()=>{if(!$('quantDetail').open)quantReset()});
+</script>

@@ -1,0 +1,101 @@
+<style>
+.metric-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}.metric-grid .panel{min-width:0}.metric-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0}.metric-summary .card{min-width:0;padding:12px}.metric-summary strong{display:block;font-size:1.55rem;color:var(--accent)}.metric-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));align-items:end;gap:10px;margin:12px 0}.metric-form label{display:grid;gap:4px;font-weight:650;font-size:.85rem;min-width:0}.metric-form select,.metric-form input{width:100%;min-width:0}.metric-def{display:grid;gap:8px;margin:12px 0}.metric-def>div{border-bottom:1px solid var(--line);padding:6px 0;overflow-wrap:anywhere}.metric-def strong{display:block;font-size:.82rem;color:var(--muted)}.metric-def span{white-space:pre-wrap}.metric-table td{white-space:normal;min-width:95px;max-width:360px;overflow-wrap:anywhere}.metric-table th{white-space:normal}.metric-table button{white-space:nowrap}.metric-source{font-size:.82rem;color:var(--muted)}.metric-catalog{max-height:440px;overflow:auto}.metric-catalog th{position:sticky;top:0}.metric-select-label{grid-column:1/-1}.metric-empty{padding:14px;color:var(--muted)}.metric-detail{width:min(850px,94vw)}.metric-filter-note{margin:4px 0;font-size:.85rem;color:var(--muted)}
+@media(max-width:740px){.metric-grid{grid-template-columns:1fr}.metric-summary{grid-template-columns:1fr 1fr}.metric-summary strong{font-size:1.3rem}.metric-form{grid-template-columns:1fr 1fr}.metric-form label:has(input){grid-column:1/-1}.metric-detail{padding:12px}}
+</style>
+<section id="metricsPanel" hidden>
+<div class="section-heading"><div><p class="eyebrow">Métodos e evidências</p><h2>Indicadores e trajetória</h2><p>Consulte as definições da referência vigente e examine observações por métrica, sem misturar universos.</p></div><button id="metricRefresh" type="button">Atualizar catálogo</button></div>
+<p id="metricStatus" role="status" aria-live="polite" class="muted"></p><div id="metricSummary" class="metric-summary"></div>
+<section class="panel"><h3>Catálogo metodológico</h3><form id="metricFilters" class="metric-form"><label>Dimensão<select id="metricDimension"><option value="">Todas</option></select></label><label>Operador<select id="metricOperator"><option value="">Todos</option></select></label><label>Buscar métrica<input id="metricSearch" type="search" maxlength="160" placeholder="ID, nome ou unidade"></label></form><p id="metricCatalogStatus" class="metric-filter-note" role="status"></p><div id="metricCatalog" class="scroll metric-catalog" role="region" tabindex="0" aria-label="Catálogo de métricas"></div></section>
+<section id="metricSelected" class="panel research-section" hidden><div class="rowtop"><h3 id="metricTitle">Métrica selecionada</h3><button id="metricClear" type="button">Fechar seleção</button></div><p id="metricSelectedInfo" class="muted"></p><details id="metricMethod"><summary>Definição, operador e limites de interpretação</summary><div id="metricDefinition" class="metric-def"></div></details>
+<form id="metricObservationForm" class="metric-form"><label>Fonte de registros<select id="metricSource"><option value="Indicadores">Indicadores</option><option value="Trajetoria">Trajetória e estudos</option></select></label><label>Busca na fonte<input id="metricRecordSearch" type="search" maxlength="160" placeholder="Alvo, ano, universo ou ID"></label><label>Por página<select id="metricLimit"><option value="10">10</option><option value="25" selected>25</option><option value="50">50</option></select></label><button class="primary" type="submit">Consultar</button></form>
+<p id="metricRecordStatus" role="status" aria-live="polite" class="muted"></p><div id="metricRecords" class="scroll" role="region" tabindex="0" aria-label="Observações da métrica" aria-busy="false"></div><div class="pager"><button id="metricPrev" type="button">Anterior</button><span id="metricPage" aria-live="polite"></span><button id="metricNext" type="button">Próxima</button></div></section>
+</section>
+<dialog id="metricDetail" class="metric-detail" aria-labelledby="metricDetailTitle"><div class="rowtop"><h2 id="metricDetailTitle">Observação e proveniência</h2><button id="metricDetailClose" type="button">Fechar</button></div><div id="metricDetailBody"></div></dialog>
+<script>
+'use strict';
+const metricState={seq:0,recordSeq:0,token:null,data:null,id:null,page:1,pages:1,applied:null};
+$('workspace').insertBefore($('metricsPanel'),$('explorePanel'));
+const metricOperatorLabels={SOMA_DISJUNTA:'Soma disjunta',EXIBIR_LITERAL:'Valor literal',RAZAO_SOMAS:'Razão dos somatórios',RAZAO_REGISTRO:'Razão por registro',MEDIANA_OFERTAS:'Mediana de ofertas',BLOQUEIO_FICHA_OFICIAL:'Ficha oficial pendente'};
+function metricTable_(parent,headers,rows){
+  const table=el('table',undefined,'metric-table'),head=el('thead'),hr=el('tr'),body=el('tbody');headers.forEach(x=>{const th=el('th',x);th.scope='col';hr.append(th)});head.append(hr);
+  rows.forEach(row=>{const tr=el('tr');row.forEach(x=>{const td=el('td');if(x instanceof Node)td.append(x);else td.textContent=value(x);tr.append(td)});body.append(tr)});table.append(head,body);parent.replaceChildren(table);
+}
+function metricPaging_(busy=false){$('metricPrev').disabled=busy||metricState.page<=1;$('metricNext').disabled=busy||metricState.page>=metricState.pages}
+function metricClear_(){
+  metricState.recordSeq++;metricState.id=null;metricState.applied=null;metricState.page=metricState.pages=1;
+  $('metricSelected').hidden=true;$('metricTitle').textContent='Métrica selecionada';$('metricSelectedInfo').textContent='';$('metricMethod').open=false;$('metricDefinition').replaceChildren();$('metricRecords').replaceChildren();$('metricRecordStatus').textContent='';$('metricPage').textContent='';$('metricRecordSearch').value='';$('metricSource').value='Indicadores';$('metricLimit').value='25';$('metricRecords').setAttribute('aria-busy','false');metricPaging_(true);
+  if($('metricDetail').open)$('metricDetail').close();$('metricDetailBody').replaceChildren();
+}
+function metricReset(){
+  metricState.seq++;metricState.token=null;metricState.data=null;metricClear_();$('metricRefresh').disabled=false;
+  $('metricSummary').replaceChildren();$('metricCatalog').replaceChildren();$('metricStatus').textContent='';$('metricCatalogStatus').textContent='';$('metricSearch').value='';options('metricDimension',[]);options('metricOperator',[]);
+}
+function metricSummary_(r){
+  const sums=r.metrics.reduce((a,m)=>[a[0]+m.counts.Indicadores,a[1]+m.counts.Trajetoria],[0,0]);
+  const root=$('metricSummary');root.replaceChildren();
+  for(const [label,n] of [['Métricas catalogadas',r.metrics.length],['Observações em Indicadores com métrica localizada',sums[0]],['Observações em Trajetória com métrica localizada',sums[1]]]){
+    const c=el('div',undefined,'panel card');c.append(el('small',label),el('strong',n.toLocaleString('pt-BR')));root.append(c);
+  }
+}
+function metricRenderCatalog_(){
+  if(!metricState.data)return;
+  const q=$('metricSearch').value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim(),dim=$('metricDimension').value,op=$('metricOperator').value;
+  const rows=metricState.data.metrics.filter(m=>(!dim||m.dimension===dim)&&(!op||m.operator===op)&&(!q||[m.id,m.name,m.unit,m.nature].map(v=>String(v??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()).some(v=>v.includes(q))));
+  const root=$('metricCatalog');$('metricCatalogStatus').textContent=rows.length+' / '+metricState.data.metrics.length+' métricas · contagens de registros por fonte.';
+  if(!rows.length){root.replaceChildren(el('p','Nenhuma métrica encontrada.','metric-empty'));return}
+  metricTable_(root,['Métrica','Unidade','Dimensão','Operador','Indicadores','Trajetória','Ação'],rows.map(m=>{
+    const b=el('button','Consultar');b.type='button';b.setAttribute('aria-label','Consultar '+m.id+' '+value(m.name));b.onclick=()=>metricSelect_(m);
+    return [m.id+' · '+value(m.name),m.unit,m.dimension,metricOperatorLabels[m.operator]||m.operator,m.counts.Indicadores,m.counts.Trajetoria,b];
+  }));
+}
+async function metricLoad(){
+  if(!state.token){$('metricStatus').textContent='Atualize a visão geral para obter a referência.';return}
+  const token=state.token,epoch=authEpoch,seq=++metricState.seq;metricClear_();metricState.data=null;metricState.token=null;
+  $('metricCatalog').replaceChildren();$('metricSummary').replaceChildren();$('metricCatalogStatus').textContent='';$('metricStatus').textContent='Consultando catálogo metodológico…';$('metricRefresh').disabled=true;
+  try{
+    const r=await call('apiMetricCatalog',token);if(seq!==metricState.seq||epoch!==authEpoch||token!==state.token)return;
+    metricState.data=r;metricState.token=token;metricSummary_(r);options('metricDimension',[...new Set(r.metrics.map(m=>m.dimension).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pt-BR')));options('metricOperator',[...new Set(r.metrics.map(m=>m.operator).filter(Boolean))].map(id=>({id,label:metricOperatorLabels[id]||id})));
+    const u=r.unmapped;const text='Referência '+r.version.content+' · sem ID/ID desconhecido: Indicadores '+u.Indicadores.missing+'/'+u.Indicadores.unknown+', Trajetória '+u.Trajetoria.missing+'/'+u.Trajetoria.unknown+'. ';
+    $('metricStatus').textContent=text+r.limitation;metricRenderCatalog_();
+  }catch(e){if(seq===metricState.seq&&epoch===authEpoch)$('metricStatus').textContent=e.message||String(e)}
+  finally{if(seq===metricState.seq&&epoch===authEpoch)$('metricRefresh').disabled=false}
+}
+function metricSelect_(m){
+  metricClear_();metricState.id=m.id;$('metricSelected').hidden=false;$('metricTitle').textContent=m.id+' · '+value(m.name);$('metricSelectedInfo').textContent='Unidade: '+value(m.unit)+' · '+(metricOperatorLabels[m.operator]||value(m.operator));$('metricSource').value=m.counts.Indicadores||!m.counts.Trajetoria?'Indicadores':'Trajetoria';
+  $('metricTitle').tabIndex=-1;$('metricTitle').focus();metricApply_();
+}
+function metricFields_(parent,obj,fields){parent.replaceChildren();for(const [key,label] of fields){const row=el('div');row.append(el('strong',label),el('span',value(obj[key])));parent.append(row)}}
+const metricMethodFields=[['definicao_metodologica','Definição'],['universo_unidade_analise','Universo / unidade de análise'],['unidade_contagem','Unidade de contagem'],['numerador','Numerador'],['denominador','Denominador'],['formula_conceitual','Fórmula conceitual'],['regra_agregacao','Regra de agregação'],['ponderacao','Ponderação'],['operador_analitico','Operador'],['requisito_denominador','Requisito de denominador'],['modo_escopo','Modo de escopo'],['chaves_compatibilidade','Compatibilidade'],['politica_ausencia','Ausências'],['politica_qualidade','Qualidade'],['natureza_referencia','Natureza'],['fonte_metodologica','Fonte metodológica'],['fonte_operacional','Fonte operacional'],['restricoes_comparabilidade','Restrições'],['limite_inferencia','Limite de inferência'],['situacao','Situação']];
+const metricObservationFields={Indicadores:[['id_indicador','ID'],['id_alvo','Alvo'],['unidade_analise','Unidade de análise'],['ano_ingresso','Ano de ingresso registrado'],['data_referencia','Data de referência'],['indicador_original','Indicador original'],['definicao_universo','Definição do universo'],['valor','Valor literal'],['unidade_original','Unidade original'],['numerador','Numerador'],['denominador','Denominador'],['natureza_valor','Natureza do valor'],['qualidade_limite','Qualidade / limite'],['id_documento_url_candidato','Documento candidato'],['ids_documentos_url_ambiguos','Candidatos ambíguos'],['status_correspondencia_url','Correspondência URL']],Trajetoria:[['id_trajetoria','ID'],['id_instituicao','Instituição registrada'],['sigla_if_universo_original','Instituição / universo original'],['unidade_escopo','Unidade / escopo'],['curso_original','Curso'],['ano_periodo_original','Ano / período original'],['coorte_original','Coorte original'],['grupo','Grupo'],['mecanismo_original','Mecanismo'],['tipo_dado','Tipo de dado'],['indicador_original','Indicador original'],['valor','Valor literal'],['unidade_original','Unidade original'],['numerador','Numerador'],['denominador','Denominador'],['natureza_valor','Natureza do valor'],['id_documento','Documento registrado'],['localizador','Localizador'],['limite_interpretacao','Limite de interpretação'],['data_consulta','Data de consulta']]};
+function metricShowRecord_(item,source){
+  const box=$('metricDetailBody'),r=item.record,p=item.provenance,grid=el('div',undefined,'metric-def');metricFields_(grid,r,metricObservationFields[source]);box.replaceChildren(grid,el('h3','Proveniência documental'));
+  const text=p.relation==='CANDIDATO_URL'?'Documento candidato por correspondência de URL; não é confirmação documental.':p.relation==='VINCULO_REGISTRADO'?'Vínculo registrado; não comprova leitura ou validação do achado.':'Sem vínculo documental registrado nesta projeção.';
+  box.append(el('p',text),el('p',p.id?('Documento '+p.id+(p.document?' · '+value(p.document.type)+' · '+value(p.document.number)+' · '+value(p.document.version):' · não localizado no catálogo')):'Sem ID de documento.'));
+  if(p.document){box.append(el('p','Leitura registrada: '+value(p.document.reading)));safeLink(box,p.document.url,'Consultar documento do catálogo')}
+  box.append(el('h3','Fonte informada no registro'));safeLink(box,r.fonte_url,'Abrir fonte original');if(!r.fonte_url)box.append(el('p','Sem URL registrada.'));$('metricDetail').showModal();
+}
+function metricApply_(){if(!metricState.id)return;metricState.applied={source:$('metricSource').value,search:$('metricRecordSearch').value,limit:Number($('metricLimit').value)};metricQuery_(1)}
+async function metricQuery_(page){
+  if(!metricState.id||!metricState.applied||metricState.token!==state.token)return;
+  const id=metricState.id,token=state.token,epoch=authEpoch,seq=++metricState.recordSeq,query={metricId:id,token,page,...metricState.applied};
+  $('metricRecords').replaceChildren();$('metricPage').textContent='';$('metricRecordStatus').textContent='Consultando observações…';$('metricRecords').setAttribute('aria-busy','true');metricPaging_(true);
+  try{
+    const r=await call('apiMetricObservations',query);if(seq!==metricState.recordSeq||epoch!==authEpoch||token!==state.token||id!==metricState.id)return;
+    metricFields_($('metricDefinition'),r.metric,metricMethodFields);
+    const source=r.source,fields=source==='Indicadores'?['id_indicador','id_alvo','ano_ingresso','unidade_analise']:['id_trajetoria','sigla_if_universo_original','coorte_original','unidade_escopo'];
+    if(r.rows.length)metricTable_($('metricRecords'),['Registro','Alvo / universo','Ingresso / coorte original','Escopo','Valor literal','Unidade original','Numerador','Denominador','Natureza','Proveniência'],r.rows.map(item=>{
+      const x=item.record,p=item.provenance,b=el('button','Ver registro');b.type='button';b.setAttribute('aria-label','Ver registro '+value(x[fields[0]]));b.onclick=()=>metricShowRecord_(item,source);
+      const provenance=el('div');provenance.append(el('small',p.relation==='CANDIDATO_URL'?'Candidato por URL':p.relation==='VINCULO_REGISTRADO'?'Vínculo registrado':'Sem vínculo','metric-source'),el('div'),b);
+      return [...fields.map(k=>x[k]),x.valor,x.unidade_original,x.numerador,x.denominador,x.natureza_valor,provenance];
+    }));else $('metricRecords').replaceChildren(el('p','Nenhum registro localizado nesta fonte e filtro.','metric-empty'));
+    metricState.page=r.page;metricState.pages=r.pages;$('metricPage').textContent='Página '+r.page+' de '+r.pages;
+    $('metricRecordStatus').textContent=r.total+' / '+r.registered+' observações na fonte. '+r.limitation;metricPaging_();
+  }catch(e){if(seq===metricState.recordSeq&&epoch===authEpoch)$('metricRecordStatus').textContent=e.message||String(e)}
+  finally{if(seq===metricState.recordSeq&&epoch===authEpoch)$('metricRecords').setAttribute('aria-busy','false')}
+}
+$('navMetrics').onclick=()=>{showView('metrics');if(!metricState.data||metricState.token!==state.token)metricLoad()};
+$('metricRefresh').onclick=()=>{$('metricRefresh').disabled=false;metricLoad()};$('metricFilters').onsubmit=e=>{e.preventDefault();metricRenderCatalog_()};
+for(const k of ['metricDimension','metricOperator','metricSearch'])$(k).oninput=metricRenderCatalog_;
+$('metricObservationForm').onsubmit=e=>{e.preventDefault();metricApply_()};$('metricSource').onchange=metricApply_;$('metricLimit').onchange=metricApply_;$('metricClear').onclick=()=>{metricClear_();$('metricCatalog').focus()};$('metricPrev').onclick=()=>metricQuery_(metricState.page-1);$('metricNext').onclick=()=>metricQuery_(metricState.page+1);
+$('metricDetailClose').onclick=()=>$('metricDetail').close();$('metricDetail').addEventListener('close',()=>{if(!$('metricDetail').open)$('metricDetailBody').replaceChildren()});
+</script>

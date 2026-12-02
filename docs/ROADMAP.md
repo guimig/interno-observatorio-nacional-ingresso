@@ -89,3 +89,13 @@ Refinamento de navegação por teclado, títulos acessíveis de diálogos, limpe
 ## Checkpoint E10-C.2 — 02/12/2026
 
 PRs #12–#15 integrados com CI aprovada; versão interna 0.10.3-dev. Nova frente: contrato sintético 0.2.0-draft (SIM-R02) com pacote único para painel e análises, cinco métricas, cotas, demanda e história normalizadas. Validar testes de integridade, build determinístico e Chromium; integrar após CI. Próximas etapas: revisão crítica pré-implantação, matriz de campos e metodologia de exportação (referência científica vigente), piloto H00–H12 e ensaio de aplicação em cópia distinta. Sem mudança de fonte, publicação, cache persistente ou implantação. Não usar o contrato sintético como portão de release científico.
+
+
+## Checkpoint interno I1 — 02/12/2026
+
+PRs #18 e #19 integrados com 12 verificações de matriz e 14 simulações aprovadas. Diretriz do usuário: por enquanto somente Google Apps Script; suspender avanço na face pública. I1 v0.11.0-dev: catálogo vivo Metricas e observações de Indicadores/Trajetoria; definições, filtros, contagens por fonte, valores literais, proveniência e isolamento da sessão. Testes e pacote restrito. Próximos passos I2 (detalhe quantitativo de oferta), I3 (demanda histórica), I4 (UX, desempenho e preparação H00–H12). Nenhuma mudança científica, deploy ou publicação. Integrar somente após CI.
+
+
+## Checkpoint interno I2–I3 — 02/12/2026
+
+v0.11.1-dev, dependente de I1 (#20). Detalhe de oferta, cotas verticais e quadro auxiliar, demanda por modalidade, vínculos documentais e evidências; nova aba de demanda histórica por instituição, nível e ano de ingresso exato. Leituras recortadas de tabelas quantitativas, páginas separadas, valores literais, nenhum cálculo ou escrita. Próxima prioridade I4 (revisão UX, desempenho e piloto H00–H12), I5 (ensaio em cópia isolada). Integrar após CI e revisar o contrato na referência científica vigente. Não avançar na face pública nem implantar.

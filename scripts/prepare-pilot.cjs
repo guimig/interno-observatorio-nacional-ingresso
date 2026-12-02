@@ -1,7 +1,7 @@
 'use strict';
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto'),vm=require('node:vm');
 const ROOT=path.resolve(__dirname,'..'),SOURCE=path.join(ROOT,'src'),DIST=path.join(ROOT,'dist'),OUT=path.join(DIST,'pilot');
-const EXPECTED=['Auth.gs','Config.gs','Curadoria.gs','Curadoria.html','CuradoriaAuditoria.gs','CuradoriaLote.gs','CuradoriaLote.html','CuradoriaPlano.gs','CuradoriaPlano.html','Index.html','Piloto.gs','Pesquisa.gs','Pesquisa.html','Repository.gs','Services.gs','appsscript.json'].sort();
+const EXPECTED=['Auth.gs','Config.gs','Curadoria.gs','Curadoria.html','CuradoriaAuditoria.gs','CuradoriaLote.gs','CuradoriaLote.html','CuradoriaPlano.gs','CuradoriaPlano.html','Index.html','Indicadores.gs','Indicadores.html','Piloto.gs','Pesquisa.gs','Pesquisa.html','Quantitativos.gs','Quantitativos.html','Repository.gs','Services.gs','appsscript.json'].sort();
 const entries=fs.readdirSync(SOURCE,{withFileTypes:true});
 if(entries.some(e=>!e.isFile())||JSON.stringify(entries.map(e=>e.name).sort())!==JSON.stringify(EXPECTED))throw Error('Conteúdo de src mudou: revise a lista explícita de empacotamento.');
 const sha=b=>crypto.createHash('sha256').update(b).digest('hex');

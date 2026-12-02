@@ -40,9 +40,12 @@ function versionKey_(version) { return [version.id,version.content,version.schem
 function colA1_(n) {
   let out='';for(let k=n;k>0;k=Math.floor((k-1)/26))out=String.fromCharCode(65+(k-1)%26)+out;return out;
 }
-function scopedRead_(scope) {
+function validateScope_(scope) {
   const allowed={Cotas_modalidade:'id_oferta',Demanda_modalidade:'id_alvo'};
-  if(!scope||!Object.prototype.hasOwnProperty.call(allowed,scope.name)||scope.field!==allowed[scope.name]||typeof scope.value!=='string'||! /^(?:OF|DH)\d+$/.test(scope.value))throw new Error('Recorte de leitura inválido.');
+  if(!scope||!Object.prototype.hasOwnProperty.call(allowed,scope.name)||scope.field!==allowed[scope.name]||typeof scope.value!=='string'||!(scope.name==='Cotas_modalidade'?/^OF\d+$/:/^(?:OF|DH)\d+$/).test(scope.value))throw new Error('Recorte de leitura inválido.');
+}
+function scopedRead_(scope) {
+  validateScope_(scope);
   const prefix="'"+scope.name+"'!";
   const get=ranges=>{
     const r=Sheets.Spreadsheets.Values.batchGet(APP.spreadsheetId,{ranges,majorDimension:'ROWS',valueRenderOption:'FORMATTED_VALUE'});
@@ -72,13 +75,16 @@ function scopedRead_(scope) {
 }
 function snapshot_(requested, expected, scope) {
   const names = [...new Set(['Versoes','Catalogo_tabelas','Dicionario',...requested])];
-  if(scope&&!requested.includes(scope.name))throw new Error('Recorte fora da consulta.');
-  const raw = batchRead_(scope?names.filter(n=>n!==scope.name):names);
-  if(scope)raw[scope.name]=scopedRead_(scope);
+  const scopes=scope?(Array.isArray(scope)?scope:[scope]):[];
+  scopes.forEach(validateScope_);
+  const scopedNames=new Set(scopes.map(x=>x.name));
+  if(scopedNames.size!==scopes.length||scopes.some(x=>!requested.includes(x.name)))throw new Error('Recorte fora da consulta ou repetido.');
+  const raw=batchRead_(names.filter(n=>!scopedNames.has(n)));
   const version = currentVersion_(raw.Versoes);
   const token = versionKey_(version);
   if (expected && token !== expected) throw new Error('A versão da base mudou. Recarregue a página.');
   const contract = readContract_(raw);
+  for(const x of scopes){projectionKey_(contract,x.name);raw[x.name]=scopedRead_(x);}
   const tables = Object.create(null);
   requested.forEach(name => {
     const key = projectionKey_(contract,name);

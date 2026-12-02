@@ -60,3 +60,7 @@ Não foi encontrado projeto Apps Script correspondente na busca por Observatóri
 Complemento: para H11, executar pilotPerformance_ depois do pré-diagnóstico H00 e registrar exclusivamente resultados agregados. Não interpretar medições simuladas como latência real.
 
 Revisar também [PRE_IMPLANTACAO.md](PRE_IMPLANTACAO.md), com os riscos residuais de OTP, permissões, concorrência e aceite adicional.
+
+Complemento v0.11.0-dev: o pacote inclui Indicadores.gs e Indicadores.html. H00 verifica 22 tabelas/263 campos e 19 projeções de chaves; executar também pilotMetricsRead_ após H00. A verificação de 19 tabelas/198 campos acima é uma fotografia histórica, não resultado real da nova versão.
+
+Complemento v0.11.1-dev: pacote inclui Quantitativos.gs e Quantitativos.html. H00 prevê 23 tabelas, 297 campos e 20 projeções de chaves. Após H00 executar pilotMetricsRead_ e pilotQuantitativeRead_. Os números de testes simulados não substituem verificação no Google.
