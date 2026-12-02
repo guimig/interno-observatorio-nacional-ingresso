@@ -178,6 +178,15 @@ function dateCur_(v) {
   const d=new Date(Date.UTC(Number(m[3]),Number(m[2])-1,Number(m[1])));
   return Number(m[3])>=1900&&d.getUTCFullYear()===Number(m[3])&&d.getUTCMonth()===Number(m[2])-1&&d.getUTCDate()===Number(m[1]);
 }
+// The base is pt_BR and is read as formatted text. Do not interpret a
+// thousands separator as a decimal point or coerce missing values to zero.
+function countCur_(value) {
+  if(value===null||value===undefined||value==='')return null;
+  const text=String(value).trim();
+  if(!/^(?:\d+|\d{1,3}(?:\.\d{3})+)(?:,0+)?$/.test(text))return NaN;
+  const n=Number(text.split(',')[0].replace(/\./g,''));
+  return Number.isSafeInteger(n)&&n>=0?n:NaN;
+}
 function fieldCur_(field,value,existing) {
   if(value===null||value==='')return null;
   if(typeof value!=='string')throw new Error('Valor inválido para '+field[1]+'.');
@@ -338,7 +347,7 @@ function validateProposalCur_(s, input) {
     const isQuota=input.entity==='Cotas_modalidade';
     const numericKeys=isQuota?['quantidade_vagas']:['vagas_publicadas','candidatos_publicados'];
     const absent=['QD02','QD03','QD04','QD05','QD12'].includes(effective.id_qualidade);
-    const values=numericKeys.map(k=>effective[k]===null||effective[k]===undefined||effective[k]===''?null:Number(String(effective[k]).replace(',','.')));
+    const values=numericKeys.map(k=>countCur_(effective[k]));
     if(values.some(v=>v!==null&&(!Number.isFinite(v)||!Number.isInteger(v)||v<0)))throw new Error('Valor numérico incompatível com contagem não negativa.');
     if(absent&&values.some(v=>v!==null))throw new Error('Qualidade de ausência exige valor vazio, não zero.');
     if(effective.id_qualidade==='QD01'&&values.some(v=>v===null))throw new Error('Valor confirmado requer as contagens previstas no formulário.');
@@ -349,7 +358,8 @@ function validateProposalCur_(s, input) {
       if(s.tables.Cotas_modalidade.some(r=>r.id_registro_cota!==input.target&&r.id_oferta===effective.id_oferta&&r.id_modalidade===effective.id_modalidade))throw new Error('Par oferta–modalidade já existente; altere o registro, inclusive se o valor estiver vazio.');
       if(old&&old.id_registro_cota!==effective.id_oferta+'|'+effective.id_modalidade)throw new Error('Identidade da cota divergente; reconciliar antes de editar.');
       const offer=s.tables.Ofertas.find(r=>r.id_oferta===scoped);
-      const total=offer?.quantidade_vagas==null?null:Number(offer.quantidade_vagas);
+      const total=countCur_(offer?.quantidade_vagas);
+      if(Number.isNaN(total))warnings.push('Total de vagas da oferta não interpretável como contagem; confira a fonte.');
       if(values[0]!==null&&total!==null&&Number.isFinite(total)&&values[0]>total)warnings.push('Vagas da modalidade superiores ao total registrado da oferta. Conferir universo e documento.');
       warnings.push('Não somar categorias sem verificar exclusividade e vigência. Quadro horizontal, total e conciliação serão revalidados na aplicação.');
       if(['QD06','QD07','QD08','QD09','QD10','QD11','QD12'].includes(effective.id_qualidade)&&!effective.observacoes)warnings.push('Registre a ressalva sobre a qualidade antes da aplicação.');
