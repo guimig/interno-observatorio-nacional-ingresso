@@ -18,7 +18,7 @@
 
 ## Ponto de retomada
 
-2026-12-02: v0.3.0-dev, E10-A.3. PR #1 integrado após CI verde. Contrato real consultado: conteúdo v0.72, esquema rc9; Documentos, Evidencias e Qualidade_dados conferidos. Fila separada, propostas de inclusão/alteração e revisão independente preparadas. Nenhum acesso direto à planilha para pesquisadores, nenhum write científico, nenhuma implantação. PL007/PL008 e base de homologação não alterados.
+2026-12-02: v0.4.0-dev, E10-A.4/A.5. PR #2 integrado com CI verde. PR #1 integrado após CI verde. Contrato real consultado: conteúdo v0.72, esquema rc9; Documentos, Evidencias e Qualidade_dados conferidos. Fila separada, propostas de inclusão/alteração e revisão independente para Documentos, Evidencias, Processos, Ofertas, Campi e Cursos preparadas. Nenhum acesso direto à planilha para pesquisadores, nenhum write científico, nenhuma implantação. PL007/PL008 e base de homologação não alterados.
 
 ## A.3 — critérios de homologação e próxima entrega
 
@@ -26,4 +26,10 @@
 - Simular dois pesquisadores de organizações diferentes e um revisor; submeter documento/evidência, observar antes/depois, confirmar visibilidade e proibir autoaprovação.
 - Testar envio repetido, erro de transporte, alteração de versão, conflito de registro, FK ausente, capacidade, configuração errada e revogação de sessão. Verificar que a base documental não recebeu nenhuma gravação.
 - Fazer ensaio de aplicação em cópia isolada com contrato de eventos, chaves estáveis, relações, log, versão, aprovação e checkpoint. Não promover automaticamente; definir tratamento de duas propostas conflitantes antes de escrita real.
-- Próximo módulo de formulários: Processos; depois Ofertas e suas dependências; reaproveitar motor de propostas. Atribuir IDs definitivos somente no fluxo de aplicação validado.
+- A.4/A.5: formulários de Processos, Ofertas, Campi e Cursos adicionados; validação de FKs, domínios, números e alertas de sobreposição. Atribuir IDs definitivos somente no fluxo de aplicação validado.
+
+## A.4/A.5 — aceite e sequência
+
+- Testar perfis reais, referência de cada entidade, edição parcial, taxas e quantidades nulas/zero, domínio de tipos, vínculo campus–instituição–processo, grupo lógico e conflitos após revisão.
+- Testar edição de campi/cursos sem alterar referências territoriais ou presumir identidade. Verificar aplicação de alerta de duplicidade e não agregação de remanescentes.
+- Pendências: A.6 cotas e demanda (contrato científico, modalidades e distinção de unidades), A.7 importação em lote, A.8 revisão/aplicação controlada em cópia de testes, A.9 recuperação/versões e A.10 exportação homologada. Priorizar contrato de aplicação e ensaio de recuperação antes de qualquer write científico. Não habilitar implantação externa sem piloto A.2–A.5.
