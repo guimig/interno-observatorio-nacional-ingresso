@@ -1,0 +1,20 @@
+OK bootstrap com contagens de registros
+OK filtro institucional e mecanismo
+OK participante de processo conjunto
+OK busca sem acentos
+OK ausencia distinta de zero
+OK paginacao
+OK limite de pagina
+OK tabela arbitraria bloqueada
+OK versao antiga rejeitada
+OK mudanca durante consulta detectada
+OK esquema divergente rejeitado
+OK reordenacao de colunas e adicao opcional toleradas
+OK chave duplicada rejeitada
+OK campo removido rejeitado
+OK campo sem dicionario rejeitado
+OK proveniencia com documentos e evidencias
+OK documento ausente nao inventado
+OK manifesto somente leitura
+OK sintaxe JavaScript da interface
+19 verificacoes passaram.
