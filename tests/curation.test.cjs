@@ -1,6 +1,6 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),crypto=require('node:crypto');
 const root=path.join(__dirname,'../src');
-const source=['Auth.gs','Config.gs','Repository.gs','Services.gs','Curadoria.gs','CuradoriaLote.gs','CuradoriaPlano.gs','CuradoriaAuditoria.gs','Piloto.gs'.map(f=>fs.readFileSync(path.join(root,f),'utf8')).join('\n');
+const source=['Auth.gs','Config.gs','Repository.gs','Services.gs','Curadoria.gs','CuradoriaLote.gs','CuradoriaPlano.gs','CuradoriaAuditoria.gs','Piloto.gs'].map(f=>fs.readFileSync(path.join(root,f),'utf8')).join('\n');
 const stage='isolated_test_spreadsheet_abcdef',secret='b'.repeat(64),marker='stage-marker',base='1Y7r1Ctbwo3wAeLEakke6L4p-tT8Z0tM7SDTK2HUeOag';
 let props,rows,fixture,lock,rawCalls,stageWrites,sourceWrites,writeCalls,corrupt,now,uid,backups,backupWrites;
 const users={'research@other.edu':{role:'RESEARCHER',active:true},'second@other.edu':{role:'RESEARCHER',active:true},'review@example.org':{role:'REVIEWER',active:true},'admin@example.org':{role:'ADMIN',active:true},'reader@example.org':{role:'READER',active:true}};
