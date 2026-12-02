@@ -73,3 +73,7 @@ Antes de usar o pacote, conferir CI integral aprovada para o commit de origem. V
 ## Complemento I8 — evidências da homologação
 
 Para a versão 0.11.5-dev, seguir também [EVIDENCIAS_HOMOLOGACAO.md](EVIDENCIAS_HOMOLOGACAO.md) e gerar uma rodada privada antes de executar os cinco resumos no editor. O manifesto e os 21 arquivos de src continuam restritos. Não copiar scripts Node ou evidências para o projeto Apps Script. A análise dos JSONs é formal, não prova execução real nem autoriza implantação ou escrita.
+
+## Complemento I9–I10.A
+
+A candidata 0.11.7-dev inclui checkpoint na referência (23 abas/298 campos) e Qualidade.gs/Qualidade.html (23 arquivos no pacote). A área Qualidade é exclusivamente diagnóstica; verificar os seis grupos durante o piloto e registrar tempos/limitações. Não editar metadados para forçar aprovação. Ver REFERENCIA_CIENTIFICA.md e AUDITORIA_QUALIDADE_INTERNA.md.

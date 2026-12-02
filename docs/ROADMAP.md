@@ -128,3 +128,7 @@ Main 0.11.4-dev consolidada no PR #24 (d03f8bd1e9482b65524e4a8e9f04334e87fe0eed)
 ## Checkpoint I9 — 02/12/2026
 
 PR #25 integrado (0.11.5-dev, aa5ec65e55e52eca5812b6c4c43d41cf68bbb8a9). Candidata 0.11.6-dev: referência com checkpoint, evidência vinculada, aprovação antiga sinalizada/bloqueada no ensaio, atualização explícita e administrador ativo em H00. Ver REFERENCIA_CIENTIFICA.md. CI integral pendente. Próximo: I10 auditor de qualidade somente leitura. H00–H12 e aplicação científica continuam pendentes; face pública congelada.
+
+## Checkpoint I10.A — 02/12/2026
+
+Candidata 0.11.7-dev dependente de I9 (#26): auditoria somente leitura em seis grupos, painel autenticado, filtros, paginação, sinais com tabela/ID/linha/campo e escopo explícito. Dicionário e QD conferidos na base 0.92/VS056; MC001 permanece sem correção. CI integral pendente. Próximo I10.B: leitura de Validacao/Auditoria_integridade como registros históricos e ampliar regras conforme contrato, depois H00–H12. Sem escrita, deploy ou publicação.
