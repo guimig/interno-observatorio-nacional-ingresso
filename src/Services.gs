@@ -7,13 +7,13 @@ function page_(rows, page, limit) {
   const current = Math.min(page,pages);
   return {total:rows.length,page:current,pages,rows:rows.slice((current-1)*limit,current*limit)};
 }
-function apiBootstrap() {
+function bootstrap_() {
   const s = snapshot_(['Instituicoes','Processos','Ofertas','Mecanismos']);
   const t = s.tables;
   return {version:s.version, token:s.token, counts:{instituicoes:t.Instituicoes.length,processos:t.Processos.length,ofertas:t.Ofertas.length},
     filters:{institutions:t.Instituicoes.map(i=>({id:i.id_instituicao,label:i.sigla})).sort((a,b)=>a.label.localeCompare(b.label)), years:[...new Set(distinct_(t.Processos,'ano_ingresso').concat(distinct_(t.Ofertas,'ano_ingresso')))].sort(), types:distinct_(t.Processos,'tipo_selecao'), mechanisms:t.Mecanismos.map(m=>({id:m.id_mecanismo,label:m.modalidade_especifica||m.familia}))}};
 }
-function apiExplore(q) {
+function explore_(q) {
   if (!q || !APP.explore.includes(q.table) || typeof q.token !== 'string' || !q.token) throw new Error('Consulta inválida.');
   const fields = ['institution','year','type','mechanism','search'];
   fields.forEach(k=> { if (q[k] != null && (typeof q[k] !== 'string' || q[k].length > 160)) throw new Error('Filtro inválido.'); });
@@ -35,7 +35,7 @@ function apiExplore(q) {
   rows.sort((a,b)=>a[key].localeCompare(b[key],'pt-BR',{numeric:true}));
   return page_(rows,q.page,q.limit);
 }
-function apiProcessDetail(id, token) {
+function processDetail_(id, token) {
   if (typeof id!=='string'||!/^PS\d+$/.test(id)||typeof token!=='string'||!token) throw new Error('Processo inválido.');
   const s = snapshot_(['Processos','Processo_documento','Documentos','Evidencias','Evidencia_alvo'],token);
   const t = s.tables;
@@ -49,4 +49,9 @@ function apiProcessDetail(id, token) {
   const fieldLinks=t.Evidencia_alvo.filter(l=>ids.has(l.id_evidencia)&&l.tabela_alvo==='Processos'&&l.id_alvo===id);
   return {process,documents,evidence,fieldLinks};
 }
-function doGet() { return HtmlService.createHtmlOutputFromFile('Index').setTitle('Ingresso EMI | Homologação'); }
+function doGet() { return HtmlService.createHtmlOutputFromFile('Index').setTitle('Observatório Nacional do Ingresso | Pesquisa'); }
+
+// Every data endpoint validates the application session before touching Sheets.
+function apiBootstrap(session) { authenticated_(session); return bootstrap_(); }
+function apiExplore(session,q) { authenticated_(session); return explore_(q); }
+function apiProcessDetail(session,id,token) { authenticated_(session); return processDetail_(id,token); }
