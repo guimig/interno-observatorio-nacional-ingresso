@@ -1,0 +1,9 @@
+# E10-C.4 — protótipo de operadores, somente simulação
+
+A rotina simulate.cjs consulta o catálogo metodológico pelo ID real, mas **aceita somente observações sintéticas** e nunca retorna autorização de divulgação. Implementa casos de sete métricas: MT003/MT004 (inscrições brutas/homologadas, soma disjunta), MT023 (vagas por modalidade, soma disjunta), MT024 (mediana descritiva), MT031 (razão dos somatórios), MT032 (literal sem agregação), MT067 (razão por registro).
+
+Os campos de compatibilidade são exigidos pelo catálogo; a prova simulada é igualdade de rótulos sintéticos e partições disjuntas explicitamente enumeradas, não evidência real. Universo esperado explícito, cobertura insuficiente, qualidade provisória, não comparável, exclusão, ausência, denominador zero, incompatibilidade e sobreposição impedem agregação. Preserva zero explícito e razão literal separada; discrepância entre literal e cálculo bloqueia para revisão, inclusive possíveis arredondamentos. A rotina não resolve limites de cobertura reais, equivalência semântica, data de corte, pertencimento a grupos, partição, publicação ou fontes documentais.
+
+**Não é o motor científico homologado**: nenhuma leitura de registros, nenhuma agregação real, nenhuma configuração Apps Script, nenhuma exportação. Os demais IDs permanecem bloqueados no simulador. MT001/MT002 dependem da revisão MC001; MT026–MT030 dependem da ficha oficial da PNP; métricas futuras dependem de fonte operacional. Testes com fixtures sintéticas: node scientific-contract/simulate.test.cjs.
+
+Retomada: integrar PR #18 e a simulação somente após CI; definir adaptadores privados e protocolo de comprovação de compatibilidade por campo, regras de cobertura e revisão de arredondamentos. Conferir referência vigente. Projeção agregada real e supressão complementar ainda exigem aprovação independente (GV017/PL012).

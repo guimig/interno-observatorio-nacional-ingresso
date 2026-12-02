@@ -22,4 +22,5 @@ jobs:
         with:
           node-version: '22'
       - run: node scientific-contract/test.cjs
+      - run: node scientific-contract/simulate.test.cjs
       - run: node scientific-contract/audit.cjs
