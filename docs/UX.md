@@ -15,3 +15,7 @@ CI testa desktop e celular em Chromium com RPC simulada, erros JS, navegação e
 ## Retomada
 
 Revisar capturas e priorizar UX2: busca incremental/paginação de referências no servidor; formulário por grupos e rascunhos somente em memória, confirmação de saída com alterações não salvas; fluxos de revisão por estado e acessibilidade com teclado/leitor de tela. Face pública: contrato de dados de release explícito, agregações metodológicas, perfis institucionais, fontes, histórico e exportação; repo/site público independente somente após aprovação. Não conectar diretamente à planilha interna.
+
+## UX2 — refinamento após inspeção das capturas UX1
+
+A tela de curadoria longa foi desmembrada em três subabas por tarefa. Formulário e fila não competem por espaço; importação usa apenas o contexto da entidade/recorte. Rascunhos permanecem em memória durante a navegação; confirmação inline impede perda acidental ao alterar referências ou limpar. Nenhum rascunho persiste após logout/reload, e não há garantia de restauração se a aba fechar. Testes de navegador abrangem troca de subabas, preservação, cancelamento e descarte confirmado. Próximas melhorias: busca incremental server-side e testes de acessibilidade com leitores de tela; contrato de release público. Não habilitar escrita científica nem publicar Pages.

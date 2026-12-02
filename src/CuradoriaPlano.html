@@ -12,7 +12,7 @@
 <script>
 'use strict';
 const planState={selected:new Set(),seq:0,auditSeq:0,result:null};
-$('curationPanel').insertBefore($('curPlanPanel'),$('curListStatus'));
+$('curQueuePanel').insertBefore($('curPlanPanel'),$('curListStatus'));
 function planMsg(message,error=false){$('planStatus').textContent=message;$('planStatus').className=error?'error':'muted'}
 function planButtons(){$('planCount').textContent=planState.selected.size+' selecionadas';$('planGenerate').disabled=planState.selected.size===0;}
 function planReset(){planState.seq++;planState.auditSeq++;planState.selected.clear();planState.result=null;$('curPlanPanel').hidden=true;$('curAuditPanel').hidden=true;$('curPlanBody').replaceChildren();$('auditResult').replaceChildren();$('planExport').disabled=true;planMsg('');planButtons();if($('curPlanDialog').open)$('curPlanDialog').close()}
