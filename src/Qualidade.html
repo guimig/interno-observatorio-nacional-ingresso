@@ -1,0 +1,63 @@
+<style>
+.quality-group{margin-top:14px}.quality-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0}.quality-summary .card{min-width:0;padding:14px}.quality-summary strong{display:block;font-size:1.5rem;color:var(--accent)}.quality-summary small{display:block}.quality-filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:10px;align-items:end;margin:12px 0}.quality-filters label{display:grid;gap:5px;font-size:.85rem;font-weight:650;min-width:0}.quality-filters select{width:100%;min-width:0}.quality-limits{font-size:.84rem;color:var(--muted);overflow-wrap:anywhere}.quality-table{margin:10px 0}.quality-action{margin-top:7px}.quality-count{font-variant-numeric:tabular-nums}
+@media(max-width:740px){.quality-summary{grid-template-columns:1fr 1fr}.quality-summary .card:last-child{grid-column:1/-1}.quality-filters{grid-template-columns:1fr 1fr}.quality-filters label:first-child{grid-column:1/-1}.quality-filters button{min-height:44px}}@media(max-width:360px){.quality-summary,.quality-filters{grid-template-columns:1fr}.quality-summary .card:last-child,.quality-filters label:first-child{grid-column:auto}}
+</style>
+<section id="qualityPanel" hidden>
+<div class="section-heading"><div><p class="eyebrow">Integridade científica</p><h2>Qualidade da base</h2><p>Examine problemas estruturais e condições que exigem conferência, por regra e por registro.</p></div></div>
+<details class="panel"><summary>O que estes sinais significam?</summary><p>Inconsistências são violações das regras explicitamente examinadas. Conferências são condições que exigem interpretação. Ausências opcionais e escopos não avaliados não são tratados como erros. Um registro pode produzir diversos sinais. Não se trata de uma nota de qualidade, completude da coleta, validação da evidência ou autorização de correção.</p></details>
+<form class="quality-filters" id="qualityForm"><label>Grupo de verificação<select id="qualityGroup"><option value="CATALOGO">Catálogo e dicionário</option><option value="CADASTRO">Cadastros e vínculos</option><option value="DOCUMENTAL">Documentos e evidências</option><option value="METRICAS">Indicadores e histórico</option><option value="COTAS">Cotas e quadro auxiliar</option><option value="DEMANDA">Demanda por modalidade</option></select></label><label>Tipo de sinal<select id="qualityLevel"><option value="">Todos</option><option value="INCONSISTENCIA">Inconsistência</option><option value="CONFERENCIA">Conferência</option></select></label><label>Regra<select id="qualityCode"><option value="">Todas</option></select></label><label>Por página<select id="qualityLimit"><option value="10">10</option><option value="25" selected>25</option><option value="50">50</option></select></label><button class="primary" type="submit">Executar diagnóstico</button></form>
+<p id="qualityStatus" role="status" aria-live="polite" class="muted"></p><div id="qualitySummary" class="quality-summary"></div>
+<details id="qualityScope" class="panel" hidden><summary>Escopo e limitações da verificação</summary><div id="qualityScopeBody"></div></details>
+<div id="qualityResults" class="scroll quality-table" role="region" tabindex="0" aria-label="Sinais de qualidade" aria-busy="false"></div>
+<div class="pager"><button id="qualityPrev" type="button" disabled>Anterior</button><span id="qualityPage" aria-live="polite"></span><button id="qualityNext" type="button" disabled>Próxima</button></div>
+</section>
+<script>
+'use strict';
+const qualityState={seq:0,token:null,applied:null,page:1,pages:1};
+$('workspace').insertBefore($('qualityPanel'),$('explorePanel'));
+function qualityReset(preserve=false){
+  qualityState.seq++;qualityState.token=null;qualityState.applied=null;qualityState.page=qualityState.pages=1;
+  for(const id of ['qualitySummary','qualityScopeBody','qualityResults'])$(id).replaceChildren();
+  for(const id of ['qualityPage','qualityStatus'])$(id).textContent='';
+  $('qualityScope').hidden=true;$('qualityScope').open=false;$('qualityResults').setAttribute('aria-busy','false');
+  $('qualityPrev').disabled=$('qualityNext').disabled=true;
+  if(!preserve){$('qualityGroup').value='CATALOGO';$('qualityLevel').value='';$('qualityLimit').value='25';options('qualityCode',[]);}
+}
+function qualityCard_(label,value,sub){const c=el('div',undefined,'panel card');c.append(el('small',label),el('strong',value.toLocaleString('pt-BR'),'quality-count'),el('small',sub,'muted'));return c}
+function qualityCodeLabel_(code){return code.toLowerCase().replace(/_/g,' ').replace(/^./,x=>x.toUpperCase())}
+function qualityAction_(item){
+  if(!item.id||['CHAVE_DUPLICADA','CHAVE_AUSENTE'].includes(item.code))return '—';
+  const b=el('button','Conferir');b.type='button';b.className='quality-action';
+  if(item.table==='Ofertas'&&/^OF\d+$/.test(item.id))b.onclick=()=>showQuantDetail('offer',item.id);
+  else if(item.table==='Processos'&&/^PS\d+$/.test(item.id))b.onclick=()=>showDetail(item.id);
+  else if(item.table==='Demanda_historica'&&/^DH\d+$/.test(item.id))b.onclick=()=>showQuantDetail('history',item.id);
+  else return '—';
+  b.setAttribute('aria-label','Conferir '+item.id);return b;
+}
+function qualityRender_(r){
+  const n=r.notEvaluated,stats=r.tableStats;
+  $('qualitySummary').replaceChildren(qualityCard_('Inconsistências',r.totals.INCONSISTENCIA,'Sinais, não registros distintos'),qualityCard_('Conferências',r.totals.CONFERENCIA,'Interpretação necessária'),qualityCard_('Tabelas examinadas',stats.length,'Escopo do grupo selecionado'));
+  const codes=r.byCode.map(x=>({id:x.code,label:qualityCodeLabel_(x.code)+' ('+x.count+')'})),selected=qualityState.applied.code;
+  if(selected&&!codes.some(x=>x.id===selected))codes.push({id:selected,label:qualityCodeLabel_(selected)+' (0)'});
+  options('qualityCode',codes);$('qualityCode').value=selected;
+  const scope=$('qualityScopeBody');scope.replaceChildren(el('p',r.limitation,'quality-limits'),el('p','Ausências opcionais não sinalizadas: '+n.optionalAbsent+' · alvos fora do domínio examinado: '+n.unsupportedTarget+' · regras não confirmadas: '+n.unsupportedRule+'.','quality-limits'));
+  const table=el('div',undefined,'scroll');table.setAttribute('role','region');table.setAttribute('aria-label','Tabelas e campos examinados');table.tabIndex=0;metricTable_(table,['Tabela','Linhas examinadas','Campos','Leitura'],stats.map(x=>[x.table,x.rows,x.fields,x.compact?'Projeção parcial':'Campos projetados']));scope.append(table);$('qualityScope').hidden=false;
+  const root=$('qualityResults');
+  if(!r.rows.length)root.replaceChildren(el('p','Nenhum sinal localizado neste grupo e filtro. Isso não certifica a qualidade integral.','metric-empty'));
+  else metricTable_(root,['Tipo','Regra','Tabela','Registro','Linha na referência','Campo','Interpretação','Ação'],r.rows.map(x=>[x.level==='INCONSISTENCIA'?'Inconsistência':'Conferência',qualityCodeLabel_(x.code),x.table,x.id,x.row,x.field,x.detail,qualityAction_(x)]));
+  qualityState.page=r.page;qualityState.pages=r.pages;$('qualityPage').textContent='Página '+r.page+' de '+r.pages+' · '+r.total+' sinais filtrados';$('qualityPrev').disabled=r.page<=1;$('qualityNext').disabled=r.page>=r.pages;
+}
+async function qualityQuery_(page){
+  const token=state.token,epoch=authEpoch,seq=++qualityState.seq,applied=qualityState.applied;
+  if(!token||!applied){$('qualityStatus').textContent='Atualize a referência antes de executar o diagnóstico.';return;}
+  $('qualityResults').replaceChildren();$('qualitySummary').replaceChildren();$('qualityScope').hidden=true;$('qualityPage').textContent='';$('qualityResults').setAttribute('aria-busy','true');$('qualityPrev').disabled=$('qualityNext').disabled=true;$('qualityStatus').textContent='Examinando regras e registros da referência…';
+  try{const r=await call('apiQualityAudit',{token,page,...applied});if(seq!==qualityState.seq||epoch!==authEpoch||token!==state.token)return;if(r.token!==token||r.group!==applied.group)throw Error('Resposta de auditoria incompatível.');qualityState.token=token;qualityRender_(r);$('qualityStatus').textContent='Referência '+r.version.content+(r.version.checkpoint?' · '+r.version.checkpoint:'')+' · diagnóstico somente leitura.';}
+  catch(e){if(seq===qualityState.seq&&epoch===authEpoch)$('qualityStatus').textContent=e.message||String(e);}
+  finally{if(seq===qualityState.seq&&epoch===authEpoch)$('qualityResults').setAttribute('aria-busy','false');}
+}
+function qualityApply_(){qualityState.applied={group:$('qualityGroup').value,level:$('qualityLevel').value,code:$('qualityCode').value,limit:Number($('qualityLimit').value)};qualityQuery_(1)}
+$('navQuality').onclick=()=>{showView('quality');if(!qualityState.token||qualityState.token!==state.token)qualityApply_()};
+$('qualityForm').onsubmit=e=>{e.preventDefault();qualityApply_()};
+$('qualityGroup').onchange=()=>{options('qualityCode',[]);qualityApply_()};
+$('qualityPrev').onclick=()=>qualityQuery_(qualityState.page-1);$('qualityNext').onclick=()=>qualityQuery_(qualityState.page+1);
+</script>
