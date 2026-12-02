@@ -2,7 +2,7 @@ name: Testes internos
 on:
   pull_request:
   push:
-    branches: [main, feat/appscript-homologacao-evidencias]
+    branches: [main, feat/i9-referencia-checkpoint]
 permissions:
   contents: read
 jobs:

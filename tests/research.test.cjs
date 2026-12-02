@@ -10,11 +10,11 @@ function batch(id,q){assert.equal(id,config.spreadsheetId);reads++;return {value
 })}}
 const ctx=vm.createContext({Sheets:{Spreadsheets:{Values:{batchGet:batch}}}});vm.runInContext(source,ctx);
 const call=(name,...args)=>vm.runInContext(name+'('+args.map(x=>JSON.stringify(x)).join(',')+')',ctx);
-const config=JSON.parse(vm.runInContext('JSON.stringify(APP)',ctx)),token='VS004|0.75|1.0-rc9|HOMOLOGACAO|EM_HOMOLOGACAO|NAO_SUBMETIDA';
+const config=JSON.parse(vm.runInContext('JSON.stringify(APP)',ctx)),token='VS004|0.75|1.0-rc9|HOMOLOGACAO|EM_HOMOLOGACAO|NAO_SUBMETIDA|VS056';
 const table=(name,rows)=>[config.tables[name],...rows.map(r=>config.tables[name].map(k=>r[k]??''))];
 function reset(){
  reads=0;mutate=false;fixture={
-  Versoes:table('Versoes',[{id_versao:'VS004',ambiente:'HOMOLOGACAO',papel_registro:'ATUAL',versao_conteudo:'0.75',versao_esquema:'1.0-rc9',id_arquivo:config.spreadsheetId,situacao:'EM_HOMOLOGACAO',situacao_aprovacao:'NAO_SUBMETIDA'}]),
+  Versoes:table('Versoes',[{id_versao:'VS004',ambiente:'HOMOLOGACAO',papel_registro:'ATUAL',versao_conteudo:'0.75',versao_esquema:'1.0-rc9',id_arquivo:config.spreadsheetId,situacao:'EM_HOMOLOGACAO',situacao_aprovacao:'NAO_SUBMETIDA',id_checkpoint_reversao:'VS056'}]),
   Catalogo_tabelas:table('Catalogo_tabelas',Object.entries(config.primaryKeys).map(([nome_aba,chave_primaria])=>({nome_aba,chave_primaria}))),
   Dicionario:table('Dicionario',Object.keys(config.primaryKeys).flatMap(t=>config.tables[t].map(f=>({tabela:t,cabecalho_atual:f,nome_tecnico:f,tipo_dado:'texto'})))),
   Instituicoes:table('Instituicoes',[{id_instituicao:'IF001',sigla:'IFA',uf:'SC',evidencia_regular:'Oficial do ciclo'},{id_instituicao:'IF002',sigla:'IFB'},{id_instituicao:'IF003',sigla:'IFC'}]),

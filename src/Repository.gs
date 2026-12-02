@@ -32,9 +32,21 @@ function currentVersion_(matrix) {
   if (current.length !== 1 || current[0].id_arquivo !== APP.spreadsheetId) throw new Error('Ambiente de homologação não confirmado.');
   const row = current[0];
   if (row.versao_esquema !== APP.schema || !row.versao_conteudo) throw new Error('Esquema incompatível; revisão técnica necessária.');
-  return {id:row.id_versao, content:row.versao_conteudo, schema:row.versao_esquema, environment:row.ambiente, status:row.situacao, approval:row.situacao_aprovacao, app:APP.version};
+  if(typeof row.id_checkpoint_reversao!=='string'||!/^VS\d{3,10}$/.test(row.id_checkpoint_reversao))throw new Error('Checkpoint da referência ausente ou inválido.');
+  return {id:row.id_versao, content:row.versao_conteudo, schema:row.versao_esquema, environment:row.ambiente, status:row.situacao, approval:row.situacao_aprovacao, checkpoint:row.id_checkpoint_reversao, app:APP.version};
 }
-function versionKey_(version) { return [version.id,version.content,version.schema,version.environment,version.status,version.approval].join('|'); }
+function versionKey_(version) {
+  const fields=[version.id,version.content,version.schema,version.environment,version.status,version.approval,version.checkpoint];
+  if(fields.some(x=>typeof x!=='string'||!x||x.includes('|'))||!/^VS\d{3,10}$/.test(version.checkpoint))throw new Error('Identidade da referência inválida.');
+  return fields.join('|');
+}
+// Historical identities remain immutable. Six components never imply a checkpoint.
+function referenceIdentity_(token){
+  if(typeof token!=='string'||token.length>300)return 'INVALID';
+  const p=token.split('|');
+  if(![6,7].includes(p.length)||p.some(x=>!x)||!/^VS\d{3,10}$/.test(p[0]))return 'INVALID';
+  return p.length===6?'LEGACY_WITHOUT_CHECKPOINT':/^VS\d{3,10}$/.test(p[6])?'CHECKPOINT_RECORDED':'INVALID';
+}
 // Quantitative tables are queried by one documented target. The browser cannot
 // choose arbitrary spreadsheet ranges or supply A1 notation.
 function colA1_(n) {

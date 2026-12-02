@@ -53,6 +53,7 @@ function refsPlanCur_(entity,row) {
 }
 function applicationItemCur_(q,item,s) {
   const e=item.submission,p=e.proposal,def=entityCur_(p.entity);
+  if(referenceIdentity_(item.review.baseToken)!=='CHECKPOINT_RECORDED')throw new Error('Aprovação anterior sem checkpoint verificável. Requer reconciliação independente; não atribuir checkpoint retroativamente.');
   const old=p.operation==='UPDATE'?recordCur_(s,p.entity,p.target):null;
   assertNoConflictCur_(q,p,e.proposalId,true);
   const checked=validateProposalCur_(s,{entity:p.entity,operation:p.operation,target:p.target,beforeHash:p.beforeHash,scope:p.scope,data:p.patch});
