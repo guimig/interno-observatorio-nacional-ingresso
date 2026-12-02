@@ -1,0 +1,2266 @@
+{
+  "reference": {
+    "contentVersion": "0.84",
+    "schemaVersion": "1.0-rc9",
+    "checkpoint": "VS048"
+  },
+  "mode": "PLANEJAMENTO_PRIVADO",
+  "publicReleaseAuthorized": false,
+  "policy": "GV017",
+  "groups": [
+    {
+      "id": "IDENTITY",
+      "grain": "Instituição/campus/curso/mecanismo",
+      "metricIds": [],
+      "sources": {
+        "Instituicoes": [
+          "id_instituicao",
+          "sigla",
+          "uf",
+          "regiao",
+          "denominacao"
+        ],
+        "Campi": [
+          "id_campus",
+          "id_instituicao",
+          "nome_observado",
+          "nome_oficial",
+          "inicio_vigencia",
+          "fim_vigencia",
+          "situacao_validacao"
+        ],
+        "Cursos": [
+          "id_curso",
+          "denominacao_observada",
+          "denominacao_padronizada",
+          "situacao_correspondencia",
+          "versao_cnct"
+        ],
+        "Mecanismos": [
+          "id_mecanismo",
+          "familia",
+          "modalidade_especifica",
+          "situacao_confirmacao"
+        ]
+      },
+      "requirements": [
+        "Verificar identidade e vigência; não fundir por rótulo ou sigla isolados.",
+        "Somente dimensões autorizadas de recortes agregados, nunca exportar cadastros brutos."
+      ],
+      "publicState": "BLOCKED_PENDING_APPROVAL"
+    },
+    {
+      "id": "PROCESS_SCOPE",
+      "grain": "Processo/recorte, distinto de edital e grupo",
+      "metricIds": [],
+      "sources": {
+        "Processos": [
+          "id_processo",
+          "id_processo_grupo",
+          "tipo_recorte",
+          "id_instituicao",
+          "id_instituicao_participante",
+          "ano_ingresso",
+          "semestre_ingresso",
+          "ano_edital_confirmado",
+          "tipo_selecao",
+          "natureza_vagas",
+          "id_mecanismo",
+          "nivel_documental",
+          "grau_evidencia",
+          "id_documento_principal"
+        ],
+        "Instituicoes": [
+          "id_instituicao",
+          "evidencia_regular",
+          "nivel_documental_maximo_regular",
+          "cobertura_integral_ofertas"
+        ]
+      },
+      "requirements": [
+        "Deduplicar por ID; separar recortes próprios e participação.",
+        "Contagem de recortes não equivale a editais, vagas, pessoas ou censo.",
+        "Não imputar coorte pelo ano do edital."
+      ],
+      "publicState": "BLOCKED_PENDING_APPROVAL"
+    },
+    {
+      "id": "OFFER_VACANCIES",
+      "grain": "Oferta com campus/processo conciliados",
+      "metricIds": [
+        "MT001",
+        "MT002"
+      ],
+      "sources": {
+        "Ofertas": [
+          "id_oferta",
+          "id_processo",
+          "id_campus",
+          "id_curso",
+          "ano_ingresso",
+          "turno_original",
+          "quantidade_vagas",
+          "situacao",
+          "id_documento_url_candidato",
+          "status_correspondencia_url"
+        ],
+        "Campi": [
+          "id_campus",
+          "id_instituicao",
+          "situacao_validacao"
+        ],
+        "Processos": [
+          "id_processo",
+          "id_instituicao",
+          "id_instituicao_participante",
+          "id_processo_grupo",
+          "tipo_recorte",
+          "natureza_vagas",
+          "ano_ingresso",
+          "semestre_ingresso",
+          "quantidade_vagas_emi_escopo"
+        ]
+      },
+      "requirements": [
+        "MT001: iniciais de ofertas distintas; suplementares só com adicionalidade comprovada.",
+        "MT002: remanescentes separados; total de processo alternativo ao detalhe, jamais aditivo.",
+        "Resolver erro de unidade em Ofertas.quantidade_vagas (anos).",
+        "Vínculo candidato por URL não é fonte confirmada; não imputar instituição."
+      ],
+      "publicState": "BLOCKED_PENDING_APPROVAL"
+    },
+    {
+      "id": "PROVENANCE",
+      "grain": "Documento/vínculo/evidência localizada",
+      "metricIds": [],
+      "sources": {
+        "Documentos": [
+          "id_documento",
+          "id_instituicao",
+          "tipo_documental",
+          "numero_ato",
+          "versao",
+          "fonte_url",
+          "data_ato_publicacao_exata",
+          "precisao_data",
+          "acesso_leitura"
+        ],
+        "Processo_documento": [
+          "id_vinculo",
+          "id_processo",
+          "id_documento",
+          "origem_vinculo",
+          "limite"
+        ],
+        "Evidencias": [
+          "id_evidencia",
+          "id_documento",
+          "id_processo",
+          "localizador",
+          "id_qualidade",
+          "nivel_documental_achado"
+        ],
+        "Evidencia_alvo": [
+          "id_vinculo",
+          "id_evidencia",
+          "tabela_alvo",
+          "id_alvo",
+          "campo_tecnico",
+          "tipo_vinculo",
+          "limite"
+        ]
+      },
+      "requirements": [
+        "Verificar pertinência, leitura, versão e localizador; vínculo não comprova achado.",
+        "Somente fontes e URLs expressamente aprovadas podem acompanhar agregados; excluir observações internas, logs e links restritos."
+      ],
+      "publicState": "BLOCKED_PENDING_APPROVAL"
+    },
+    {
+      "id": "QUOTA_FRAME",
+      "grain": "Oferta × modalidade × fonte/versão",
+      "metricIds": [
+        "MT023"
+      ],
+      "sources": {
+        "Cotas_modalidade": [
+          "id_registro_cota",
+          "id_oferta",
+          "id_modalidade",
+          "quantidade_vagas",
+          "id_qualidade",
+          "id_documento",
+          "localizador_documental",
+          "vigencia"
+        ],
+        "Modalidades_cotas": [
+          "id_modalidade",
+          "codigo_padrao",
+          "denominacao",
+          "elegibilidade",
+          "natureza",
+          "fundamento_normativo",
+          "vigencia",
+          "regra_agregacao"
+        ],
+        "Cotas_oferta": [
+          "id_oferta",
+          "total_edital",
+          "id_documento",
+          "triagem_aritmetica",
+          "ressalva"
+        ],
+        "Ofertas": [
+          "id_oferta",
+          "quantidade_vagas",
+          "id_processo"
+        ]
+      },
+      "requirements": [
+        "Cotas_modalidade é primária; total_edital é referência documental de reconciliação.",
+        "Completude documental, exclusividade, vigência e reconciliação são condições distintas.",
+        "Não equiparar rótulos, não somar projeção horizontal e vertical; exigir QD e documento."
+      ],
+      "publicState": "BLOCKED_PENDING_APPROVAL"
+    },
+    {
+      "id": "MODALITY_DEMAND",
+      "grain": "Alvo tipado × modalidade × universo × documento",
+      "metricIds": [
+        "MT067"
+      ],
+      "sources": {
+        "Demanda_modalidade": [
+          "id_demanda_modalidade",
+          "id_alvo",
+          "tipo_alvo",
+          "id_recorte",
+          "id_instituicao",
+          "coorte",
+          "id_modalidade",
+          "rotulo_original",
+          "vagas_publicadas",
+          "candidatos_publicados",
+          "candidatos_por_vaga",
+          "universo_candidatos",
+          "id_documento",
+          "localizador",
+          "id_qualidade",
+          "data_consulta"
+        ],
+        "Modalidades_cotas": [
+          "id_modalidade",
+          "vigencia",
+          "regra_agregacao"
+        ],
+        "Ofertas": [
+          "id_oferta",
+          "id_processo"
+        ],
+        "Demanda_historica": [
+          "id_demanda_historica",
+          "id_instituicao",
+          "ano_ingresso_exato"
+        ]
+      },
+      "requirements": [
+        "Validar tipo_alvo, não prefixo isolado.",
+        "MT067: N e D da mesma observação, D>0; literal separado, sem reconstruir contagem.",
+        "Opções/elegibilidades não são pessoas únicas; não somar sobreposição ou duplicar vagas com Cotas_modalidade."
+      ],
+      "publicState": "BLOCKED_PENDING_APPROVAL"
+    },
+    {
+      "id": "HISTORICAL_DEMAND",
+      "grain": "Universo × nível × coorte exata",
+      "metricIds": [
+        "MT003",
+        "MT004",
+        "MT009",
+        "MT010",
+        "MT013",
+        "MT015",
+        "MT016",
+        "MT017",
+        "MT018",
+        "MT038"
+      ],
+      "sources": {
+        "Demanda_historica": [
+          "id_demanda_historica",
+          "id_instituicao",
+          "ano_relatorio",
+          "coorte_original",
+          "nivel",
+          "ano_ingresso_exato",
+          "semestre_ingresso_exato",
+          "campus_original",
+          "curso_original",
+          "turno_original",
+          "vagas",
+          "inscritos",
+          "homologados",
+          "provas_realizadas",
+          "matriculas_acumuladas",
+          "inscritos_por_vaga",
+          "homologados_por_vaga",
+          "proporcao_homologacao",
+          "proporcao_presenca",
+          "razao_cv_publicada",
+          "inscritos_relatorio_prova",
+          "ausentes_prova",
+          "taxa_abstencao",
+          "presentes_calculados",
+          "id_documento",
+          "localizador",
+          "limite_interpretacao",
+          "status_correspondencia_url",
+          "id_documento_url_candidato"
+        ]
+      },
+      "requirements": [
+        "Não fundir níveis instituição/campus/oferta nem ano-relatório com ano-ingresso.",
+        "MT005 pessoas únicas não tem mapeamento direto; exige relatório deduplicado.",
+        "Distinguir presença, abstenções, dispensas e denominadores.",
+        "Mesma definição e universo; ausência não é zero."
+      ],
+      "publicState": "BLOCKED_PENDING_APPROVAL"
+    },
+    {
+      "id": "INDICATORS",
+      "grain": "Alvo tipado × métrica × definição × referência",
+      "metricIds": [
+        "MT024",
+        "MT025",
+        "MT031",
+        "MT032",
+        "MT033",
+        "MT034",
+        "MT035",
+        "MT036",
+        "MT037",
+        "MT038",
+        "MT039",
+        "MT040",
+        "MT041"
+      ],
+      "sources": {
+        "Indicadores": [
+          "id_indicador",
+          "id_alvo",
+          "id_metrica",
+          "ano_ingresso",
+          "data_referencia",
+          "numerador",
+          "denominador",
+          "valor",
+          "unidade_original",
+          "definicao_universo",
+          "natureza_valor",
+          "unidade_analise",
+          "fonte_url",
+          "qualidade_limite",
+          "id_documento_url_candidato",
+          "status_correspondencia_url"
+        ],
+        "Demanda_resumo": [
+          "id_resumo",
+          "id_processo",
+          "escopo",
+          "tipo_inscricao_escopo",
+          "vagas_conhecidas",
+          "inscricoes_contabilizadas",
+          "razao_geral",
+          "mediana_ofertas",
+          "limite",
+          "status_correspondencia_url"
+        ]
+      },
+      "requirements": [
+        "Resolver por id_metrica e unidade_analise; não nome.",
+        "MT031 razão dos somatórios apenas com universos compatíveis; MT032 literal separado.",
+        "MT024 mediana não é razão geral; resumo alternativo, não aditivo.",
+        "Vínculos candidatos exigem confirmação."
+      ],
+      "publicState": "BLOCKED_PENDING_APPROVAL"
+    },
+    {
+      "id": "TRAJECTORY",
+      "grain": "Observação × estudo/população × coorte/horizonte",
+      "metricIds": [
+        "MT042",
+        "MT043",
+        "MT044",
+        "MT045",
+        "MT046",
+        "MT047",
+        "MT048",
+        "MT049",
+        "MT050",
+        "MT051",
+        "MT052",
+        "MT053",
+        "MT054",
+        "MT055",
+        "MT056",
+        "MT057",
+        "MT058",
+        "MT059",
+        "MT060",
+        "MT061",
+        "MT062",
+        "MT063",
+        "MT064",
+        "MT065",
+        "MT066",
+        "MT072"
+      ],
+      "sources": {
+        "Trajetoria": [
+          "id_trajetoria",
+          "id_instituicao",
+          "unidade_escopo",
+          "curso_original",
+          "ano_periodo_original",
+          "coorte_original",
+          "grupo",
+          "mecanismo_original",
+          "tipo_dado",
+          "id_metrica",
+          "numerador",
+          "denominador",
+          "valor",
+          "unidade_original",
+          "id_documento",
+          "localizador",
+          "limite_interpretacao",
+          "natureza_valor"
+        ]
+      },
+      "requirements": [
+        "Separar publicação, estudo secundário e análise própria; não fundir nomes iguais.",
+        "Coorte/horizonte comprovados; distinguir estoque, fluxo e coorte.",
+        "MT072 depende de dados futuros; não inferir causalidade."
+      ],
+      "publicState": "BLOCKED_PENDING_APPROVAL"
+    },
+    {
+      "id": "PNP",
+      "grain": "Edição × ano-base × ficha × universo",
+      "metricIds": [
+        "MT026",
+        "MT027",
+        "MT028",
+        "MT029",
+        "MT030"
+      ],
+      "sources": {},
+      "requirements": [
+        "BLOQUEIO_FICHA_OFICIAL: fonte separada, ficha e ano-base a conferir; não usar estudos como indicador oficial.",
+        "Não cruzar por sigla/ano isolados."
+      ],
+      "publicState": "BLOCKED_PENDING_APPROVAL"
+    },
+    {
+      "id": "FUTURE_METRICS",
+      "grain": "Definição/evidência a completar",
+      "metricIds": [
+        "MT005",
+        "MT006",
+        "MT007",
+        "MT008",
+        "MT011",
+        "MT012",
+        "MT014",
+        "MT019",
+        "MT020",
+        "MT021",
+        "MT022",
+        "MT068",
+        "MT069",
+        "MT070",
+        "MT071",
+        "MT073"
+      ],
+      "sources": {},
+      "requirements": [
+        "Sem adaptador nesta etapa; consultar fonte operacional no catálogo.",
+        "Revisar privacidade de grupos e supressão complementar; não inferir pessoas únicas."
+      ],
+      "publicState": "BLOCKED_PENDING_APPROVAL"
+    }
+  ],
+  "tables": [
+    {
+      "name": "Instituicoes",
+      "primaryKey": "id_instituicao"
+    },
+    {
+      "name": "Campi",
+      "primaryKey": "id_campus"
+    },
+    {
+      "name": "Cursos",
+      "primaryKey": "id_curso"
+    },
+    {
+      "name": "Mecanismos",
+      "primaryKey": "id_mecanismo"
+    },
+    {
+      "name": "Processos",
+      "primaryKey": "id_processo"
+    },
+    {
+      "name": "Ofertas",
+      "primaryKey": "id_oferta"
+    },
+    {
+      "name": "Documentos",
+      "primaryKey": "id_documento"
+    },
+    {
+      "name": "Processo_documento",
+      "primaryKey": "id_vinculo"
+    },
+    {
+      "name": "Evidencias",
+      "primaryKey": "id_evidencia"
+    },
+    {
+      "name": "Evidencia_alvo",
+      "primaryKey": "id_vinculo"
+    },
+    {
+      "name": "Cotas_modalidade",
+      "primaryKey": "id_registro_cota"
+    },
+    {
+      "name": "Modalidades_cotas",
+      "primaryKey": "id_modalidade"
+    },
+    {
+      "name": "Cotas_oferta",
+      "primaryKey": "id_oferta"
+    },
+    {
+      "name": "Demanda_modalidade",
+      "primaryKey": "id_demanda_modalidade"
+    },
+    {
+      "name": "Demanda_historica",
+      "primaryKey": "id_demanda_historica"
+    },
+    {
+      "name": "Indicadores",
+      "primaryKey": "id_indicador"
+    },
+    {
+      "name": "Demanda_resumo",
+      "primaryKey": "id_resumo"
+    },
+    {
+      "name": "Trajetoria",
+      "primaryKey": "id_trajetoria"
+    }
+  ],
+  "fields": [
+    {
+      "table": "Instituicoes",
+      "field": "id_instituicao",
+      "dictionaryId": "Instituicoes|id_instituicao",
+      "type": "identificador",
+      "unit": null,
+      "publication": "Dados institucionais/agregados; vedados dados pessoais identificáveis",
+      "metric": null
+    },
+    {
+      "table": "Instituicoes",
+      "field": "sigla",
+      "dictionaryId": "Instituicoes|sigla",
+      "type": "texto",
+      "unit": null,
+      "publication": "Dados institucionais/agregados; vedados dados pessoais identificáveis",
+      "metric": null
+    },
+    {
+      "table": "Instituicoes",
+      "field": "uf",
+      "dictionaryId": "Instituicoes|uf",
+      "type": "texto",
+      "unit": null,
+      "publication": "Dados institucionais/agregados; vedados dados pessoais identificáveis",
+      "metric": null
+    },
+    {
+      "table": "Instituicoes",
+      "field": "regiao",
+      "dictionaryId": "Instituicoes|regiao",
+      "type": "texto",
+      "unit": null,
+      "publication": "Dados institucionais/agregados; vedados dados pessoais identificáveis",
+      "metric": null
+    },
+    {
+      "table": "Instituicoes",
+      "field": "denominacao",
+      "dictionaryId": "Instituicoes|denominacao",
+      "type": "texto",
+      "unit": null,
+      "publication": "Dados institucionais/agregados; vedados dados pessoais identificáveis",
+      "metric": null
+    },
+    {
+      "table": "Campi",
+      "field": "id_campus",
+      "dictionaryId": "Campi|id_campus",
+      "type": "identificador",
+      "unit": null,
+      "publication": "Dados institucionais/agregados; vedados dados pessoais identificáveis",
+      "metric": null
+    },
+    {
+      "table": "Campi",
+      "field": "id_instituicao",
+      "dictionaryId": "Campi|id_instituicao",
+      "type": "identificador",
+      "unit": null,
+      "publication": "Dados institucionais/agregados; vedados dados pessoais identificáveis",
+      "metric": null
+    },
+    {
+      "table": "Campi",
+      "field": "nome_observado",
+      "dictionaryId": "Campi|nome_observado",
+      "type": "texto",
+      "unit": null,
+      "publication": "Dados institucionais/agregados; vedados dados pessoais identificáveis",
+      "metric": null
+    },
+    {
+      "table": "Campi",
+      "field": "nome_oficial",
+      "dictionaryId": "Campi|nome_oficial",
+      "type": "texto",
+      "unit": null,
+      "publication": "Dados institucionais/agregados; vedados dados pessoais identificáveis",
+      "metric": null
+    },
+    {
+      "table": "Campi",
+      "field": "inicio_vigencia",
+      "dictionaryId": "Campi|inicio_vigencia",
+      "type": "data",
+      "unit": null,
+      "publication": "Dados institucionais/agregados; vedados dados pessoais identificáveis",
+      "metric": null
+    },
+    {
+      "table": "Campi",
+      "field": "fim_vigencia",
+      "dictionaryId": "Campi|fim_vigencia",
+      "type": "data",
+      "unit": null,
+      "publication": "Dados institucionais/agregados; vedados dados pessoais identificáveis",
+      "metric": null
+    },
+    {
+      "table": "Campi",
+      "field": "situacao_validacao",
+      "dictionaryId": "Campi|situacao_validacao",
+      "type": "texto",
+      "unit": null,
+      "publication": "Dados institucionais/agregados; vedados dados pessoais identificáveis",
+      "metric": null
+    },
+    {
+      "table": "Cursos",
+      "field": "id_curso",
+      "dictionaryId": "Cursos|id_curso",
+      "type": "identificador",
+      "unit": null,
+      "publication": "Dados institucionais/agregados; vedados dados pessoais identificáveis",
+      "metric": null
+    },
+    {
+      "table": "Cursos",
+      "field": "denominacao_observada",
+      "dictionaryId": "Cursos|denominacao_observada",
+      "type": "texto",
+      "unit": null,
+      "publication": "Dados institucionais/agregados; vedados dados pessoais identificáveis",
+      "metric": null
+    },
+    {
+      "table": "Cursos",
+      "field": "denominacao_padronizada",
+      "dictionaryId": "Cursos|denominacao_padronizada",
+      "type": "texto",
+      "unit": null,
+      "publication": "Dados institucionais/agregados; vedados dados pessoais identificáveis",
+      "metric": null
+    },
+    {
+      "table": "Cursos",
+      "field": "situacao_correspondencia",
+      "dictionaryId": "Cursos|situacao_correspondencia",
+      "type": "texto",
+      "unit": null,
+      "publication": "Dados institucionais/agregados; vedados dados pessoais identificáveis",
+      "metric": null
+    },
+    {
+      "table": "Cursos",
+      "field": "versao_cnct",
+      "dictionaryId": "Cursos|versao_cnct",
+      "type": "texto",
+      "unit": null,
+      "publication": "Dados institucionais/agregados; vedados dados pessoais identificáveis",
+      "metric": null
+    },
+    {
+      "table": "Mecanismos",
+      "field": "id_mecanismo",
+      "dictionaryId": "Mecanismos|id_mecanismo",
+      "type": "identificador",
+      "unit": null,
+      "publication": "Dados institucionais/agregados; vedados dados pessoais identificáveis",
+      "metric": null
+    },
+    {
+      "table": "Mecanismos",
+      "field": "familia",
+      "dictionaryId": "Mecanismos|familia",
+      "type": "texto",
+      "unit": null,
+      "publication": "Dados institucionais/agregados; vedados dados pessoais identificáveis",
+      "metric": null
+    },
+    {
+      "table": "Mecanismos",
+      "field": "modalidade_especifica",
+      "dictionaryId": "Mecanismos|modalidade_especifica",
+      "type": "texto",
+      "unit": null,
+      "publication": "Dados institucionais/agregados; vedados dados pessoais identificáveis",
+      "metric": null
+    },
+    {
+      "table": "Mecanismos",
+      "field": "situacao_confirmacao",
+      "dictionaryId": "Mecanismos|situacao_confirmacao",
+      "type": "texto",
+      "unit": null,
+      "publication": "Dados institucionais/agregados; vedados dados pessoais identificáveis",
+      "metric": null
+    },
+    {
+      "table": "Processos",
+      "field": "id_processo",
+      "dictionaryId": "Processos|id_processo",
+      "type": "identificador",
+      "unit": null,
+      "publication": "Dados institucionais/agregados; vedados dados pessoais identificáveis",
+      "metric": null
+    },
+    {
+      "table": "Processos",
+      "field": "id_processo_grupo",
+      "dictionaryId": "Processos|id_processo_grupo",
+      "type": "identificador",
+      "unit": null,
+      "publication": "Dados institucionais/agregados; vedados dados pessoais identificáveis",
+      "metric": null
+    },
+    {
+      "table": "Processos",
+      "field": "tipo_recorte",
+      "dictionaryId": "Processos|tipo_recorte",
+      "type": "texto",
+      "unit": null,
+      "publication": "Dados institucionais/agregados; vedados dados pessoais identificáveis",
+      "metric": null
+    },
+    {
+      "table": "Processos",
+      "field": "id_instituicao",
+      "dictionaryId": "Processos|id_instituicao",
+      "type": "identificador",
+      "unit": null,
+      "publication": "Dados institucionais/agregados; vedados dados pessoais identificáveis",
+      "metric": null
+    },
+    {
+      "table": "Processos",
+      "field": "id_instituicao_participante",
+      "dictionaryId": "Processos|id_instituicao_participante",
+      "type": "identificador",
+      "unit": null,
+      "publication": "Dados institucionais/agregados; vedados dados pessoais identificáveis",
+      "metric": null
+    },
+    {
+      "table": "Processos",
+      "field": "ano_ingresso",
+      "dictionaryId": "Processos|ano_ingresso",
+      "type": "inteiro",
+      "unit": "ano/semestre",
+      "publication": "Dados institucionais/agregados; vedados dados pessoais identificáveis",
+      "metric": null
+    },
+    {
+      "table": "Processos",
+      "field": "semestre_ingresso",
+      "dictionaryId": "Processos|semestre_ingresso",
+      "type": "inteiro",
+      "unit": "ano/semestre",
+      "publication": "Dados institucionais/agregados; vedados dados pessoais identificáveis",
+      "metric": null
+    },
+    {
+      "table": "Processos",
+      "field": "ano_edital_confirmado",
+      "dictionaryId": "Processos|ano_edital_confirmado",
+      "type": "inteiro",
+      "unit": "ano/semestre",
+      "publication": "Dados institucionais/agregados; vedados dados pessoais identificáveis",
+      "metric": null
+    },
+    {
+      "table": "Processos",
+      "field": "tipo_selecao",
+      "dictionaryId": "Processos|tipo_selecao",
+      "type": "texto",
+      "unit": null,
+      "publication": "Dados institucionais/agregados; vedados dados pessoais identificáveis",
+      "metric": null
+    },
+    {
+      "table": "Processos",
+      "field": "natureza_vagas",
+      "dictionaryId": "Processos|natureza_vagas",
+      "type": "texto",
+      "unit": null,
+      "publication": "Dados institucionais/agregados; vedados dados pessoais identificáveis",
+      "metric": null
+    },
+    {
+      "table": "Processos",
+      "field": "id_mecanismo",
+      "dictionaryId": "Processos|id_mecanismo",
+      "type": "identificador",
+      "unit": null,
+      "publication": "Dados institucionais/agregados; vedados dados pessoais identificáveis",
+      "metric": null
+    },
+    {
+      "table": "Processos",
+      "field": "nivel_documental",
+      "dictionaryId": "Processos|nivel_documental",
+      "type": "texto",
+      "unit": null,
+      "publication": "Dados institucionais/agregados; vedados dados pessoais identificáveis",
+      "metric": null
+    },
+    {
+      "table": "Processos",
+      "field": "grau_evidencia",
+      "dictionaryId": "Processos|grau_evidencia",
+      "type": "texto",
+      "unit": null,
+      "publication": "Dados institucionais/agregados; vedados dados pessoais identificáveis",
+      "metric": null
+    },
+    {
+      "table": "Processos",
+      "field": "id_documento_principal",
+      "dictionaryId": "Processos|id_documento_principal",
+      "type": "identificador",
+      "unit": null,
+      "publication": "Dados institucionais/agregados; vedados dados pessoais identificáveis",
+      "metric": null
+    },
+    {
+      "table": "Instituicoes",
+      "field": "evidencia_regular",
+      "dictionaryId": "Instituicoes|evidencia_regular",
+      "type": "texto",
+      "unit": null,
+      "publication": "Dados institucionais/agregados; vedados dados pessoais identificáveis",
+      "metric": null
+    },
+    {
+      "table": "Instituicoes",
+      "field": "nivel_documental_maximo_regular",
+      "dictionaryId": "Instituicoes|nivel_documental_maximo_regular",
+      "type": "texto",
+      "unit": null,
+      "publication": "Dados institucionais/agregados; vedados dados pessoais identificáveis",
+      "metric": null
+    },
+    {
+      "table": "Instituicoes",
+      "field": "cobertura_integral_ofertas",
+      "dictionaryId": "Instituicoes|cobertura_integral_ofertas",
+      "type": "texto",
+      "unit": null,
+      "publication": "Dados institucionais/agregados; vedados dados pessoais identificáveis",
+      "metric": null
+    },
+    {
+      "table": "Ofertas",
+      "field": "id_oferta",
+      "dictionaryId": "Ofertas|id_oferta",
+      "type": "identificador",
+      "unit": null,
+      "publication": "Dados institucionais/agregados; vedados dados pessoais identificáveis",
+      "metric": null
+    },
+    {
+      "table": "Ofertas",
+      "field": "id_processo",
+      "dictionaryId": "Ofertas|id_processo",
+      "type": "identificador",
+      "unit": null,
+      "publication": "Dados institucionais/agregados; vedados dados pessoais identificáveis",
+      "metric": null
+    },
+    {
+      "table": "Ofertas",
+      "field": "id_campus",
+      "dictionaryId": "Ofertas|id_campus",
+      "type": "identificador",
+      "unit": null,
+      "publication": "Dados institucionais/agregados; vedados dados pessoais identificáveis",
+      "metric": null
+    },
+    {
+      "table": "Ofertas",
+      "field": "id_curso",
+      "dictionaryId": "Ofertas|id_curso",
+      "type": "identificador",
+      "unit": null,
+      "publication": "Dados institucionais/agregados; vedados dados pessoais identificáveis",
+      "metric": null
+    },
+    {
+      "table": "Ofertas",
+      "field": "ano_ingresso",
+      "dictionaryId": "Ofertas|ano_ingresso",
+      "type": "inteiro",
+      "unit": "ano/semestre",
+      "publication": "Dados institucionais/agregados; vedados dados pessoais identificáveis",
+      "metric": null
+    },
+    {
+      "table": "Ofertas",
+      "field": "turno_original",
+      "dictionaryId": "Ofertas|turno_original",
+      "type": "texto",
+      "unit": null,
+      "publication": "Dados institucionais/agregados; vedados dados pessoais identificáveis",
+      "metric": null
+    },
+    {
+      "table": "Ofertas",
+      "field": "quantidade_vagas",
+      "dictionaryId": "Ofertas|quantidade_vagas",
+      "type": "inteiro",
+      "unit": "anos",
+      "publication": "Dados institucionais/agregados; vedados dados pessoais identificáveis",
+      "metric": "MT001/MT002 conforme natureza das vagas"
+    },
+    {
+      "table": "Ofertas",
+      "field": "situacao",
+      "dictionaryId": "Ofertas|situacao",
+      "type": "texto",
+      "unit": null,
+      "publication": "Dados institucionais/agregados; vedados dados pessoais identificáveis",
+      "metric": null
+    },
+    {
+      "table": "Ofertas",
+      "field": "id_documento_url_candidato",
+      "dictionaryId": "Ofertas|id_documento_url_candidato",
+      "type": "texto",
+      "unit": null,
+      "publication": "Uso analítico; sinalizar candidato, não evidência confirmada",
+      "metric": null
+    },
+    {
+      "table": "Ofertas",
+      "field": "status_correspondencia_url",
+      "dictionaryId": "Ofertas|status_correspondencia_url",
+      "type": "texto",
+      "unit": null,
+      "publication": "Uso analítico; sinalizar candidato, não evidência confirmada",
+      "metric": null
+    },
+    {
+      "table": "Processos",
+      "field": "quantidade_vagas_emi_escopo",
+      "dictionaryId": "Processos|quantidade_vagas_emi_escopo",
+      "type": "inteiro",
+      "unit": "anos",
+      "publication": "Dados institucionais/agregados; vedados dados pessoais identificáveis",
+      "metric": null
+    },
+    {
+      "table": "Documentos",
+      "field": "id_documento",
+      "dictionaryId": "Documentos|id_documento",
+      "type": "identificador",
+      "unit": null,
+      "publication": "Dados institucionais/agregados; vedados dados pessoais identificáveis",
+      "metric": null
+    },
+    {
+      "table": "Documentos",
+      "field": "id_instituicao",
+      "dictionaryId": "Documentos|id_instituicao",
+      "type": "identificador",
+      "unit": null,
+      "publication": "Dados institucionais/agregados; vedados dados pessoais identificáveis",
+      "metric": null
+    },
+    {
+      "table": "Documentos",
+      "field": "tipo_documental",
+      "dictionaryId": "Documentos|tipo_documental",
+      "type": "texto",
+      "unit": null,
+      "publication": "Dados institucionais/agregados; vedados dados pessoais identificáveis",
+      "metric": null
+    },
+    {
+      "table": "Documentos",
+      "field": "numero_ato",
+      "dictionaryId": "Documentos|numero_ato",
+      "type": "texto",
+      "unit": null,
+      "publication": "Dados institucionais/agregados; vedados dados pessoais identificáveis",
+      "metric": null
+    },
+    {
+      "table": "Documentos",
+      "field": "versao",
+      "dictionaryId": "Documentos|versao",
+      "type": "texto",
+      "unit": null,
+      "publication": "Dados institucionais/agregados; vedados dados pessoais identificáveis",
+      "metric": null
+    },
+    {
+      "table": "Documentos",
+      "field": "fonte_url",
+      "dictionaryId": "Documentos|fonte_url",
+      "type": "url",
+      "unit": null,
+      "publication": "Dados institucionais/agregados; vedados dados pessoais identificáveis",
+      "metric": null
+    },
+    {
+      "table": "Documentos",
+      "field": "data_ato_publicacao_exata",
+      "dictionaryId": "Documentos|data_ato_publicacao_exata",
+      "type": "data",
+      "unit": null,
+      "publication": "Dados institucionais/agregados; vedados dados pessoais identificáveis",
+      "metric": null
+    },
+    {
+      "table": "Documentos",
+      "field": "precisao_data",
+      "dictionaryId": "Documentos|precisao_data",
+      "type": "texto",
+      "unit": null,
+      "publication": "Dados institucionais/agregados; vedados dados pessoais identificáveis",
+      "metric": null
+    },
+    {
+      "table": "Documentos",
+      "field": "acesso_leitura",
+      "dictionaryId": "Documentos|acesso_leitura",
+      "type": "texto",
+      "unit": null,
+      "publication": "Dados institucionais/agregados; vedados dados pessoais identificáveis",
+      "metric": null
+    },
+    {
+      "table": "Processo_documento",
+      "field": "id_vinculo",
+      "dictionaryId": "Processo_documento|id_vinculo",
+      "type": "identificador",
+      "unit": null,
+      "publication": "Dados institucionais/agregados; vedados dados pessoais identificáveis",
+      "metric": null
+    },
+    {
+      "table": "Processo_documento",
+      "field": "id_processo",
+      "dictionaryId": "Processo_documento|id_processo",
+      "type": "identificador",
+      "unit": null,
+      "publication": "Dados institucionais/agregados; vedados dados pessoais identificáveis",
+      "metric": null
+    },
+    {
+      "table": "Processo_documento",
+      "field": "id_documento",
+      "dictionaryId": "Processo_documento|id_documento",
+      "type": "identificador",
+      "unit": null,
+      "publication": "Dados institucionais/agregados; vedados dados pessoais identificáveis",
+      "metric": null
+    },
+    {
+      "table": "Processo_documento",
+      "field": "origem_vinculo",
+      "dictionaryId": "Processo_documento|origem_vinculo",
+      "type": "texto",
+      "unit": null,
+      "publication": "Dados institucionais/agregados; vedados dados pessoais identificáveis",
+      "metric": null
+    },
+    {
+      "table": "Processo_documento",
+      "field": "limite",
+      "dictionaryId": "Processo_documento|limite",
+      "type": "texto",
+      "unit": null,
+      "publication": "Dados institucionais/agregados; vedados dados pessoais identificáveis",
+      "metric": null
+    },
+    {
+      "table": "Evidencias",
+      "field": "id_evidencia",
+      "dictionaryId": "Evidencias|id_evidencia",
+      "type": "identificador",
+      "unit": null,
+      "publication": "Dados institucionais/agregados; vedados dados pessoais identificáveis",
+      "metric": null
+    },
+    {
+      "table": "Evidencias",
+      "field": "id_documento",
+      "dictionaryId": "Evidencias|id_documento",
+      "type": "identificador",
+      "unit": null,
+      "publication": "Dados institucionais/agregados; vedados dados pessoais identificáveis",
+      "metric": null
+    },
+    {
+      "table": "Evidencias",
+      "field": "id_processo",
+      "dictionaryId": "Evidencias|id_processo",
+      "type": "identificador",
+      "unit": null,
+      "publication": "Dados institucionais/agregados; vedados dados pessoais identificáveis",
+      "metric": null
+    },
+    {
+      "table": "Evidencias",
+      "field": "localizador",
+      "dictionaryId": "Evidencias|localizador",
+      "type": "texto",
+      "unit": null,
+      "publication": "Dados institucionais/agregados; vedados dados pessoais identificáveis",
+      "metric": null
+    },
+    {
+      "table": "Evidencias",
+      "field": "id_qualidade",
+      "dictionaryId": "Evidencias|id_qualidade",
+      "type": "identificador",
+      "unit": null,
+      "publication": "Dados institucionais/agregados; vedados dados pessoais identificáveis",
+      "metric": null
+    },
+    {
+      "table": "Evidencias",
+      "field": "nivel_documental_achado",
+      "dictionaryId": "Evidencias|nivel_documental_achado",
+      "type": "texto",
+      "unit": null,
+      "publication": "Dados institucionais/agregados; vedados dados pessoais identificáveis",
+      "metric": null
+    },
+    {
+      "table": "Evidencia_alvo",
+      "field": "id_vinculo",
+      "dictionaryId": "Evidencia_alvo|id_vinculo",
+      "type": "texto",
+      "unit": null,
+      "publication": "Uso analítico; preservar limites e privacidade",
+      "metric": null
+    },
+    {
+      "table": "Evidencia_alvo",
+      "field": "id_evidencia",
+      "dictionaryId": "Evidencia_alvo|id_evidencia",
+      "type": "texto",
+      "unit": null,
+      "publication": "Uso analítico; preservar limites e privacidade",
+      "metric": null
+    },
+    {
+      "table": "Evidencia_alvo",
+      "field": "tabela_alvo",
+      "dictionaryId": "Evidencia_alvo|tabela_alvo",
+      "type": "texto",
+      "unit": null,
+      "publication": "Uso analítico; preservar limites e privacidade",
+      "metric": null
+    },
+    {
+      "table": "Evidencia_alvo",
+      "field": "id_alvo",
+      "dictionaryId": "Evidencia_alvo|id_alvo",
+      "type": "texto",
+      "unit": null,
+      "publication": "Uso analítico; preservar limites e privacidade",
+      "metric": null
+    },
+    {
+      "table": "Evidencia_alvo",
+      "field": "campo_tecnico",
+      "dictionaryId": "Evidencia_alvo|campo_tecnico",
+      "type": "texto",
+      "unit": null,
+      "publication": "Uso analítico; preservar limites e privacidade",
+      "metric": null
+    },
+    {
+      "table": "Evidencia_alvo",
+      "field": "tipo_vinculo",
+      "dictionaryId": "Evidencia_alvo|tipo_vinculo",
+      "type": "texto",
+      "unit": null,
+      "publication": "Uso analítico; preservar limites e privacidade",
+      "metric": null
+    },
+    {
+      "table": "Evidencia_alvo",
+      "field": "limite",
+      "dictionaryId": "Evidencia_alvo|limite",
+      "type": "texto",
+      "unit": null,
+      "publication": "Uso analítico; preservar limites e privacidade",
+      "metric": null
+    },
+    {
+      "table": "Cotas_modalidade",
+      "field": "id_registro_cota",
+      "dictionaryId": "Cotas_modalidade|id_registro_cota",
+      "type": "identificador",
+      "unit": null,
+      "publication": "Dados institucionais/agregados; vedados dados pessoais identificáveis",
+      "metric": null
+    },
+    {
+      "table": "Cotas_modalidade",
+      "field": "id_oferta",
+      "dictionaryId": "Cotas_modalidade|id_oferta",
+      "type": "identificador",
+      "unit": null,
+      "publication": "Dados institucionais/agregados; vedados dados pessoais identificáveis",
+      "metric": null
+    },
+    {
+      "table": "Cotas_modalidade",
+      "field": "id_modalidade",
+      "dictionaryId": "Cotas_modalidade|id_modalidade",
+      "type": "identificador",
+      "unit": null,
+      "publication": "Dados institucionais/agregados; vedados dados pessoais identificáveis",
+      "metric": null
+    },
+    {
+      "table": "Cotas_modalidade",
+      "field": "quantidade_vagas",
+      "dictionaryId": "Cotas_modalidade|quantidade_vagas",
+      "type": "inteiro",
+      "unit": "vagas",
+      "publication": "Dados institucionais/agregados; vedados dados pessoais identificáveis",
+      "metric": "MT023"
+    },
+    {
+      "table": "Cotas_modalidade",
+      "field": "id_qualidade",
+      "dictionaryId": "Cotas_modalidade|id_qualidade",
+      "type": "identificador",
+      "unit": null,
+      "publication": "Dados institucionais/agregados; vedados dados pessoais identificáveis",
+      "metric": null
+    },
+    {
+      "table": "Cotas_modalidade",
+      "field": "id_documento",
+      "dictionaryId": "Cotas_modalidade|id_documento",
+      "type": "identificador",
+      "unit": null,
+      "publication": "Dados institucionais/agregados; vedados dados pessoais identificáveis",
+      "metric": null
+    },
+    {
+      "table": "Cotas_modalidade",
+      "field": "localizador_documental",
+      "dictionaryId": "Cotas_modalidade|localizador_documental",
+      "type": "texto",
+      "unit": null,
+      "publication": "Dados institucionais/agregados; vedados dados pessoais identificáveis",
+      "metric": null
+    },
+    {
+      "table": "Cotas_modalidade",
+      "field": "vigencia",
+      "dictionaryId": "Cotas_modalidade|vigencia",
+      "type": "texto",
+      "unit": null,
+      "publication": "Dados institucionais/agregados; vedados dados pessoais identificáveis",
+      "metric": null
+    },
+    {
+      "table": "Modalidades_cotas",
+      "field": "id_modalidade",
+      "dictionaryId": "Modalidades_cotas|id_modalidade",
+      "type": "identificador",
+      "unit": null,
+      "publication": "Dados institucionais/agregados; vedados dados pessoais identificáveis",
+      "metric": null
+    },
+    {
+      "table": "Modalidades_cotas",
+      "field": "codigo_padrao",
+      "dictionaryId": "Modalidades_cotas|codigo_padrao",
+      "type": "texto",
+      "unit": null,
+      "publication": "Dados institucionais/agregados; vedados dados pessoais identificáveis",
+      "metric": null
+    },
+    {
+      "table": "Modalidades_cotas",
+      "field": "denominacao",
+      "dictionaryId": "Modalidades_cotas|denominacao",
+      "type": "texto",
+      "unit": null,
+      "publication": "Dados institucionais/agregados; vedados dados pessoais identificáveis",
+      "metric": null
+    },
+    {
+      "table": "Modalidades_cotas",
+      "field": "elegibilidade",
+      "dictionaryId": "Modalidades_cotas|elegibilidade",
+      "type": "texto",
+      "unit": null,
+      "publication": "Dados institucionais/agregados; vedados dados pessoais identificáveis",
+      "metric": null
+    },
+    {
+      "table": "Modalidades_cotas",
+      "field": "natureza",
+      "dictionaryId": "Modalidades_cotas|natureza",
+      "type": "texto",
+      "unit": null,
+      "publication": "Dados institucionais/agregados; vedados dados pessoais identificáveis",
+      "metric": null
+    },
+    {
+      "table": "Modalidades_cotas",
+      "field": "fundamento_normativo",
+      "dictionaryId": "Modalidades_cotas|fundamento_normativo",
+      "type": "texto",
+      "unit": null,
+      "publication": "Dados institucionais/agregados; vedados dados pessoais identificáveis",
+      "metric": null
+    },
+    {
+      "table": "Modalidades_cotas",
+      "field": "vigencia",
+      "dictionaryId": "Modalidades_cotas|vigencia",
+      "type": "texto",
+      "unit": null,
+      "publication": "Dados institucionais/agregados; vedados dados pessoais identificáveis",
+      "metric": null
+    },
+    {
+      "table": "Modalidades_cotas",
+      "field": "regra_agregacao",
+      "dictionaryId": "Modalidades_cotas|regra_agregacao",
+      "type": "texto",
+      "unit": null,
+      "publication": "Dados institucionais/agregados; vedados dados pessoais identificáveis",
+      "metric": null
+    },
+    {
+      "table": "Cotas_oferta",
+      "field": "id_oferta",
+      "dictionaryId": "Cotas_oferta|id_oferta",
+      "type": "identificador",
+      "unit": null,
+      "publication": "Dados institucionais/agregados; vedados dados pessoais identificáveis",
+      "metric": null
+    },
+    {
+      "table": "Cotas_oferta",
+      "field": "total_edital",
+      "dictionaryId": "Cotas_oferta|total_edital",
+      "type": "inteiro",
+      "unit": "vagas",
+      "publication": "Dados institucionais/agregados; vedados dados pessoais identificáveis",
+      "metric": null
+    },
+    {
+      "table": "Cotas_oferta",
+      "field": "id_documento",
+      "dictionaryId": "Cotas_oferta|id_documento",
+      "type": "identificador",
+      "unit": null,
+      "publication": "Dados institucionais/agregados; vedados dados pessoais identificáveis",
+      "metric": null
+    },
+    {
+      "table": "Cotas_oferta",
+      "field": "triagem_aritmetica",
+      "dictionaryId": "Cotas_oferta|triagem_aritmetica",
+      "type": "texto",
+      "unit": null,
+      "publication": "Dados institucionais/agregados; vedados dados pessoais identificáveis",
+      "metric": null
+    },
+    {
+      "table": "Cotas_oferta",
+      "field": "ressalva",
+      "dictionaryId": "Cotas_oferta|ressalva",
+      "type": "texto",
+      "unit": null,
+      "publication": "Dados institucionais/agregados; vedados dados pessoais identificáveis",
+      "metric": null
+    },
+    {
+      "table": "Demanda_modalidade",
+      "field": "id_demanda_modalidade",
+      "dictionaryId": "Demanda_modalidade|id_demanda_modalidade",
+      "type": "identificador",
+      "unit": null,
+      "publication": "Público — agregado; proteger células pequenas em divulgação analítica",
+      "metric": null
+    },
+    {
+      "table": "Demanda_modalidade",
+      "field": "id_alvo",
+      "dictionaryId": "Demanda_modalidade|id_alvo",
+      "type": "identificador",
+      "unit": null,
+      "publication": "Público — agregado; proteger células pequenas em divulgação analítica",
+      "metric": null
+    },
+    {
+      "table": "Demanda_modalidade",
+      "field": "tipo_alvo",
+      "dictionaryId": "Demanda_modalidade|tipo_alvo",
+      "type": "texto",
+      "unit": null,
+      "publication": "Público — agregado; proteger células pequenas em divulgação analítica",
+      "metric": null
+    },
+    {
+      "table": "Demanda_modalidade",
+      "field": "id_recorte",
+      "dictionaryId": "Demanda_modalidade|id_recorte",
+      "type": "identificador",
+      "unit": null,
+      "publication": "Público — agregado; proteger células pequenas em divulgação analítica",
+      "metric": null
+    },
+    {
+      "table": "Demanda_modalidade",
+      "field": "id_instituicao",
+      "dictionaryId": "Demanda_modalidade|id_instituicao",
+      "type": "identificador",
+      "unit": null,
+      "publication": "Público — agregado; proteger células pequenas em divulgação analítica",
+      "metric": null
+    },
+    {
+      "table": "Demanda_modalidade",
+      "field": "coorte",
+      "dictionaryId": "Demanda_modalidade|coorte",
+      "type": "texto",
+      "unit": null,
+      "publication": "Público — agregado; proteger células pequenas em divulgação analítica",
+      "metric": null
+    },
+    {
+      "table": "Demanda_modalidade",
+      "field": "id_modalidade",
+      "dictionaryId": "Demanda_modalidade|id_modalidade",
+      "type": "identificador",
+      "unit": null,
+      "publication": "Público — agregado; proteger células pequenas em divulgação analítica",
+      "metric": null
+    },
+    {
+      "table": "Demanda_modalidade",
+      "field": "rotulo_original",
+      "dictionaryId": "Demanda_modalidade|rotulo_original",
+      "type": "texto",
+      "unit": null,
+      "publication": "Público — agregado; proteger células pequenas em divulgação analítica",
+      "metric": null
+    },
+    {
+      "table": "Demanda_modalidade",
+      "field": "vagas_publicadas",
+      "dictionaryId": "Demanda_modalidade|vagas_publicadas",
+      "type": "inteiro",
+      "unit": null,
+      "publication": "Público — agregado; proteger células pequenas em divulgação analítica",
+      "metric": null
+    },
+    {
+      "table": "Demanda_modalidade",
+      "field": "candidatos_publicados",
+      "dictionaryId": "Demanda_modalidade|candidatos_publicados",
+      "type": "inteiro",
+      "unit": null,
+      "publication": "Público — agregado; proteger células pequenas em divulgação analítica",
+      "metric": null
+    },
+    {
+      "table": "Demanda_modalidade",
+      "field": "candidatos_por_vaga",
+      "dictionaryId": "Demanda_modalidade|candidatos_por_vaga",
+      "type": "numero",
+      "unit": null,
+      "publication": "Público — agregado; proteger células pequenas em divulgação analítica",
+      "metric": null
+    },
+    {
+      "table": "Demanda_modalidade",
+      "field": "universo_candidatos",
+      "dictionaryId": "Demanda_modalidade|universo_candidatos",
+      "type": "texto",
+      "unit": null,
+      "publication": "Público — agregado; proteger células pequenas em divulgação analítica",
+      "metric": null
+    },
+    {
+      "table": "Demanda_modalidade",
+      "field": "id_documento",
+      "dictionaryId": "Demanda_modalidade|id_documento",
+      "type": "identificador",
+      "unit": null,
+      "publication": "Público — agregado; proteger células pequenas em divulgação analítica",
+      "metric": null
+    },
+    {
+      "table": "Demanda_modalidade",
+      "field": "localizador",
+      "dictionaryId": "Demanda_modalidade|localizador",
+      "type": "texto",
+      "unit": null,
+      "publication": "Público — agregado; proteger células pequenas em divulgação analítica",
+      "metric": null
+    },
+    {
+      "table": "Demanda_modalidade",
+      "field": "id_qualidade",
+      "dictionaryId": "Demanda_modalidade|id_qualidade",
+      "type": "identificador",
+      "unit": null,
+      "publication": "Público — agregado; proteger células pequenas em divulgação analítica",
+      "metric": null
+    },
+    {
+      "table": "Demanda_modalidade",
+      "field": "data_consulta",
+      "dictionaryId": "Demanda_modalidade|data_consulta",
+      "type": "data",
+      "unit": null,
+      "publication": "Público — agregado; proteger células pequenas em divulgação analítica",
+      "metric": null
+    },
+    {
+      "table": "Demanda_historica",
+      "field": "id_demanda_historica",
+      "dictionaryId": "Demanda_historica|id_demanda_historica",
+      "type": "identificador",
+      "unit": null,
+      "publication": "Dados institucionais/agregados; vedados dados pessoais identificáveis",
+      "metric": null
+    },
+    {
+      "table": "Demanda_historica",
+      "field": "id_instituicao",
+      "dictionaryId": "Demanda_historica|id_instituicao",
+      "type": "identificador",
+      "unit": null,
+      "publication": "Dados institucionais/agregados; vedados dados pessoais identificáveis",
+      "metric": null
+    },
+    {
+      "table": "Demanda_historica",
+      "field": "ano_ingresso_exato",
+      "dictionaryId": "Demanda_historica|ano_ingresso_exato",
+      "type": "inteiro",
+      "unit": "ano/semestre",
+      "publication": "Dados institucionais/agregados; vedados dados pessoais identificáveis",
+      "metric": null
+    },
+    {
+      "table": "Demanda_historica",
+      "field": "ano_relatorio",
+      "dictionaryId": "Demanda_historica|ano_relatorio",
+      "type": "inteiro",
+      "unit": "ano/semestre",
+      "publication": "Dados institucionais/agregados; vedados dados pessoais identificáveis",
+      "metric": null
+    },
+    {
+      "table": "Demanda_historica",
+      "field": "coorte_original",
+      "dictionaryId": "Demanda_historica|coorte_original",
+      "type": "texto",
+      "unit": null,
+      "publication": "Dados institucionais/agregados; vedados dados pessoais identificáveis",
+      "metric": null
+    },
+    {
+      "table": "Demanda_historica",
+      "field": "nivel",
+      "dictionaryId": "Demanda_historica|nivel",
+      "type": "texto",
+      "unit": null,
+      "publication": "Dados institucionais/agregados; vedados dados pessoais identificáveis",
+      "metric": null
+    },
+    {
+      "table": "Demanda_historica",
+      "field": "semestre_ingresso_exato",
+      "dictionaryId": "Demanda_historica|semestre_ingresso_exato",
+      "type": "inteiro",
+      "unit": "ano/semestre",
+      "publication": "Dados institucionais/agregados; vedados dados pessoais identificáveis",
+      "metric": null
+    },
+    {
+      "table": "Demanda_historica",
+      "field": "campus_original",
+      "dictionaryId": "Demanda_historica|campus_original",
+      "type": "texto",
+      "unit": null,
+      "publication": "Público — agregado",
+      "metric": null
+    },
+    {
+      "table": "Demanda_historica",
+      "field": "curso_original",
+      "dictionaryId": "Demanda_historica|curso_original",
+      "type": "texto",
+      "unit": null,
+      "publication": "Público — agregado",
+      "metric": null
+    },
+    {
+      "table": "Demanda_historica",
+      "field": "turno_original",
+      "dictionaryId": "Demanda_historica|turno_original",
+      "type": "texto",
+      "unit": null,
+      "publication": "Público — agregado",
+      "metric": null
+    },
+    {
+      "table": "Demanda_historica",
+      "field": "vagas",
+      "dictionaryId": "Demanda_historica|vagas",
+      "type": "inteiro",
+      "unit": "vagas",
+      "publication": "Dados institucionais/agregados; vedados dados pessoais identificáveis",
+      "metric": "MT001 (somente oferta inicial comprovada)"
+    },
+    {
+      "table": "Demanda_historica",
+      "field": "inscritos",
+      "dictionaryId": "Demanda_historica|inscritos",
+      "type": "inteiro",
+      "unit": "contagem",
+      "publication": "Dados institucionais/agregados; vedados dados pessoais identificáveis",
+      "metric": "MT003"
+    },
+    {
+      "table": "Demanda_historica",
+      "field": "homologados",
+      "dictionaryId": "Demanda_historica|homologados",
+      "type": "inteiro",
+      "unit": "contagem",
+      "publication": "Dados institucionais/agregados; vedados dados pessoais identificáveis",
+      "metric": "MT004"
+    },
+    {
+      "table": "Demanda_historica",
+      "field": "provas_realizadas",
+      "dictionaryId": "Demanda_historica|provas_realizadas",
+      "type": "inteiro",
+      "unit": "contagem",
+      "publication": "Dados institucionais/agregados; vedados dados pessoais identificáveis",
+      "metric": "MT009"
+    },
+    {
+      "table": "Demanda_historica",
+      "field": "matriculas_acumuladas",
+      "dictionaryId": "Demanda_historica|matriculas_acumuladas",
+      "type": "inteiro",
+      "unit": "contagem",
+      "publication": "Dados institucionais/agregados; vedados dados pessoais identificáveis",
+      "metric": "MT013"
+    },
+    {
+      "table": "Demanda_historica",
+      "field": "inscritos_por_vaga",
+      "dictionaryId": "Demanda_historica|inscritos_por_vaga",
+      "type": "numero",
+      "unit": "inscrições/vaga (conforme universo)",
+      "publication": "Dados institucionais/agregados; vedados dados pessoais identificáveis",
+      "metric": "MT015"
+    },
+    {
+      "table": "Demanda_historica",
+      "field": "homologados_por_vaga",
+      "dictionaryId": "Demanda_historica|homologados_por_vaga",
+      "type": "numero",
+      "unit": "inscrições/vaga (conforme universo)",
+      "publication": "Dados institucionais/agregados; vedados dados pessoais identificáveis",
+      "metric": "MT016"
+    },
+    {
+      "table": "Demanda_historica",
+      "field": "proporcao_homologacao",
+      "dictionaryId": "Demanda_historica|proporcao_homologacao",
+      "type": "numero",
+      "unit": "proporção",
+      "publication": "Dados institucionais/agregados; vedados dados pessoais identificáveis",
+      "metric": "MT017"
+    },
+    {
+      "table": "Demanda_historica",
+      "field": "proporcao_presenca",
+      "dictionaryId": "Demanda_historica|proporcao_presenca",
+      "type": "numero",
+      "unit": "proporção",
+      "publication": "Dados institucionais/agregados; vedados dados pessoais identificáveis",
+      "metric": "MT018"
+    },
+    {
+      "table": "Demanda_historica",
+      "field": "razao_cv_publicada",
+      "dictionaryId": "Demanda_historica|razao_cv_publicada",
+      "type": "numero",
+      "unit": null,
+      "publication": "Público — agregado",
+      "metric": null
+    },
+    {
+      "table": "Demanda_historica",
+      "field": "inscritos_relatorio_prova",
+      "dictionaryId": "Demanda_historica|inscritos_relatorio_prova",
+      "type": "inteiro",
+      "unit": null,
+      "publication": "Público — agregado",
+      "metric": null
+    },
+    {
+      "table": "Demanda_historica",
+      "field": "ausentes_prova",
+      "dictionaryId": "Demanda_historica|ausentes_prova",
+      "type": "inteiro",
+      "unit": null,
+      "publication": "Público — agregado",
+      "metric": null
+    },
+    {
+      "table": "Demanda_historica",
+      "field": "taxa_abstencao",
+      "dictionaryId": "Demanda_historica|taxa_abstencao",
+      "type": "numero",
+      "unit": null,
+      "publication": "Público — agregado",
+      "metric": null
+    },
+    {
+      "table": "Demanda_historica",
+      "field": "presentes_calculados",
+      "dictionaryId": "Demanda_historica|presentes_calculados",
+      "type": "inteiro",
+      "unit": null,
+      "publication": "Público — agregado",
+      "metric": null
+    },
+    {
+      "table": "Demanda_historica",
+      "field": "id_documento",
+      "dictionaryId": "Demanda_historica|id_documento",
+      "type": "identificador",
+      "unit": null,
+      "publication": "Público — agregado",
+      "metric": null
+    },
+    {
+      "table": "Demanda_historica",
+      "field": "localizador",
+      "dictionaryId": "Demanda_historica|localizador",
+      "type": "texto",
+      "unit": null,
+      "publication": "Dados institucionais/agregados; vedados dados pessoais identificáveis",
+      "metric": null
+    },
+    {
+      "table": "Demanda_historica",
+      "field": "limite_interpretacao",
+      "dictionaryId": "Demanda_historica|limite_interpretacao",
+      "type": "texto",
+      "unit": null,
+      "publication": "Dados institucionais/agregados; vedados dados pessoais identificáveis",
+      "metric": null
+    },
+    {
+      "table": "Demanda_historica",
+      "field": "status_correspondencia_url",
+      "dictionaryId": "Demanda_historica|status_correspondencia_url",
+      "type": "texto",
+      "unit": null,
+      "publication": "Uso analítico; sinalizar candidato, não evidência confirmada",
+      "metric": null
+    },
+    {
+      "table": "Demanda_historica",
+      "field": "id_documento_url_candidato",
+      "dictionaryId": "Demanda_historica|id_documento_url_candidato",
+      "type": "texto",
+      "unit": null,
+      "publication": "Uso analítico; sinalizar candidato, não evidência confirmada",
+      "metric": null
+    },
+    {
+      "table": "Indicadores",
+      "field": "id_indicador",
+      "dictionaryId": "Indicadores|id_indicador",
+      "type": "identificador",
+      "unit": null,
+      "publication": "Dados institucionais/agregados; vedados dados pessoais identificáveis",
+      "metric": null
+    },
+    {
+      "table": "Indicadores",
+      "field": "id_alvo",
+      "dictionaryId": "Indicadores|id_alvo",
+      "type": "identificador",
+      "unit": null,
+      "publication": "Dados institucionais/agregados; vedados dados pessoais identificáveis",
+      "metric": null
+    },
+    {
+      "table": "Indicadores",
+      "field": "id_metrica",
+      "dictionaryId": "Indicadores|id_metrica",
+      "type": "identificador",
+      "unit": null,
+      "publication": "Dados institucionais/agregados; vedados dados pessoais identificáveis",
+      "metric": null
+    },
+    {
+      "table": "Indicadores",
+      "field": "ano_ingresso",
+      "dictionaryId": "Indicadores|ano_ingresso",
+      "type": "inteiro",
+      "unit": "ano/semestre",
+      "publication": "Dados institucionais/agregados; vedados dados pessoais identificáveis",
+      "metric": null
+    },
+    {
+      "table": "Indicadores",
+      "field": "data_referencia",
+      "dictionaryId": "Indicadores|data_referencia",
+      "type": "data",
+      "unit": null,
+      "publication": "Dados institucionais/agregados; vedados dados pessoais identificáveis",
+      "metric": null
+    },
+    {
+      "table": "Indicadores",
+      "field": "numerador",
+      "dictionaryId": "Indicadores|numerador",
+      "type": "numero",
+      "unit": "conforme métrica",
+      "publication": "Dados institucionais/agregados; vedados dados pessoais identificáveis",
+      "metric": null
+    },
+    {
+      "table": "Indicadores",
+      "field": "denominador",
+      "dictionaryId": "Indicadores|denominador",
+      "type": "numero",
+      "unit": "conforme métrica",
+      "publication": "Dados institucionais/agregados; vedados dados pessoais identificáveis",
+      "metric": null
+    },
+    {
+      "table": "Indicadores",
+      "field": "valor",
+      "dictionaryId": "Indicadores|valor",
+      "type": "numero",
+      "unit": "conforme métrica",
+      "publication": "Dados institucionais/agregados; vedados dados pessoais identificáveis",
+      "metric": null
+    },
+    {
+      "table": "Indicadores",
+      "field": "unidade_original",
+      "dictionaryId": "Indicadores|unidade_original",
+      "type": "texto",
+      "unit": null,
+      "publication": "Dados institucionais/agregados; vedados dados pessoais identificáveis",
+      "metric": null
+    },
+    {
+      "table": "Indicadores",
+      "field": "definicao_universo",
+      "dictionaryId": "Indicadores|definicao_universo",
+      "type": "texto",
+      "unit": null,
+      "publication": "Dados institucionais/agregados; vedados dados pessoais identificáveis",
+      "metric": null
+    },
+    {
+      "table": "Indicadores",
+      "field": "natureza_valor",
+      "dictionaryId": "Indicadores|natureza_valor",
+      "type": "texto",
+      "unit": null,
+      "publication": "Dados institucionais/agregados; vedados dados pessoais identificáveis",
+      "metric": null
+    },
+    {
+      "table": "Indicadores",
+      "field": "unidade_analise",
+      "dictionaryId": "Indicadores|unidade_analise",
+      "type": "texto",
+      "unit": null,
+      "publication": "Dados institucionais/agregados; vedados dados pessoais identificáveis",
+      "metric": null
+    },
+    {
+      "table": "Indicadores",
+      "field": "fonte_url",
+      "dictionaryId": "Indicadores|fonte_url",
+      "type": "url",
+      "unit": null,
+      "publication": "Dados institucionais/agregados; vedados dados pessoais identificáveis",
+      "metric": null
+    },
+    {
+      "table": "Indicadores",
+      "field": "qualidade_limite",
+      "dictionaryId": "Indicadores|qualidade_limite",
+      "type": "texto",
+      "unit": null,
+      "publication": "Dados institucionais/agregados; vedados dados pessoais identificáveis",
+      "metric": null
+    },
+    {
+      "table": "Indicadores",
+      "field": "id_documento_url_candidato",
+      "dictionaryId": "Indicadores|id_documento_url_candidato",
+      "type": "texto",
+      "unit": null,
+      "publication": "Uso analítico; sinalizar candidato, não evidência confirmada",
+      "metric": null
+    },
+    {
+      "table": "Indicadores",
+      "field": "status_correspondencia_url",
+      "dictionaryId": "Indicadores|status_correspondencia_url",
+      "type": "texto",
+      "unit": null,
+      "publication": "Uso analítico; sinalizar candidato, não evidência confirmada",
+      "metric": null
+    },
+    {
+      "table": "Demanda_resumo",
+      "field": "id_resumo",
+      "dictionaryId": "Demanda_resumo|id_resumo",
+      "type": "identificador",
+      "unit": null,
+      "publication": "Dados institucionais/agregados; vedados dados pessoais identificáveis",
+      "metric": null
+    },
+    {
+      "table": "Demanda_resumo",
+      "field": "id_processo",
+      "dictionaryId": "Demanda_resumo|id_processo",
+      "type": "identificador",
+      "unit": null,
+      "publication": "Dados institucionais/agregados; vedados dados pessoais identificáveis",
+      "metric": null
+    },
+    {
+      "table": "Demanda_resumo",
+      "field": "escopo",
+      "dictionaryId": "Demanda_resumo|escopo",
+      "type": "texto",
+      "unit": null,
+      "publication": "Dados institucionais/agregados; vedados dados pessoais identificáveis",
+      "metric": null
+    },
+    {
+      "table": "Demanda_resumo",
+      "field": "tipo_inscricao_escopo",
+      "dictionaryId": "Demanda_resumo|tipo_inscricao_escopo",
+      "type": "texto",
+      "unit": null,
+      "publication": "Dados institucionais/agregados; vedados dados pessoais identificáveis",
+      "metric": null
+    },
+    {
+      "table": "Demanda_resumo",
+      "field": "vagas_conhecidas",
+      "dictionaryId": "Demanda_resumo|vagas_conhecidas",
+      "type": "inteiro",
+      "unit": "vagas",
+      "publication": "Dados institucionais/agregados; vedados dados pessoais identificáveis",
+      "metric": null
+    },
+    {
+      "table": "Demanda_resumo",
+      "field": "inscricoes_contabilizadas",
+      "dictionaryId": "Demanda_resumo|inscricoes_contabilizadas",
+      "type": "inteiro",
+      "unit": "contagem",
+      "publication": "Dados institucionais/agregados; vedados dados pessoais identificáveis",
+      "metric": null
+    },
+    {
+      "table": "Demanda_resumo",
+      "field": "razao_geral",
+      "dictionaryId": "Demanda_resumo|razao_geral",
+      "type": "numero",
+      "unit": "inscrições/vaga (conforme universo)",
+      "publication": "Dados institucionais/agregados; vedados dados pessoais identificáveis",
+      "metric": "MT025"
+    },
+    {
+      "table": "Demanda_resumo",
+      "field": "mediana_ofertas",
+      "dictionaryId": "Demanda_resumo|mediana_ofertas",
+      "type": "numero",
+      "unit": "inscrições/vaga (conforme universo)",
+      "publication": "Dados institucionais/agregados; vedados dados pessoais identificáveis",
+      "metric": "MT024"
+    },
+    {
+      "table": "Demanda_resumo",
+      "field": "limite",
+      "dictionaryId": "Demanda_resumo|limite",
+      "type": "texto",
+      "unit": null,
+      "publication": "Dados institucionais/agregados; vedados dados pessoais identificáveis",
+      "metric": null
+    },
+    {
+      "table": "Demanda_resumo",
+      "field": "status_correspondencia_url",
+      "dictionaryId": "Demanda_resumo|status_correspondencia_url",
+      "type": "texto",
+      "unit": null,
+      "publication": "Uso analítico; sinalizar candidato, não evidência confirmada",
+      "metric": null
+    },
+    {
+      "table": "Trajetoria",
+      "field": "id_trajetoria",
+      "dictionaryId": "Trajetoria|id_trajetoria",
+      "type": "identificador",
+      "unit": null,
+      "publication": "Dados institucionais/agregados; vedados dados pessoais identificáveis",
+      "metric": null
+    },
+    {
+      "table": "Trajetoria",
+      "field": "id_instituicao",
+      "dictionaryId": "Trajetoria|id_instituicao",
+      "type": "identificador",
+      "unit": null,
+      "publication": "Dados institucionais/agregados; vedados dados pessoais identificáveis",
+      "metric": null
+    },
+    {
+      "table": "Trajetoria",
+      "field": "unidade_escopo",
+      "dictionaryId": "Trajetoria|unidade_escopo",
+      "type": "texto",
+      "unit": null,
+      "publication": "Dados institucionais/agregados; vedados dados pessoais identificáveis",
+      "metric": null
+    },
+    {
+      "table": "Trajetoria",
+      "field": "curso_original",
+      "dictionaryId": "Trajetoria|curso_original",
+      "type": "texto",
+      "unit": null,
+      "publication": "Dados institucionais/agregados; vedados dados pessoais identificáveis",
+      "metric": null
+    },
+    {
+      "table": "Trajetoria",
+      "field": "ano_periodo_original",
+      "dictionaryId": "Trajetoria|ano_periodo_original",
+      "type": "texto",
+      "unit": null,
+      "publication": "Dados institucionais/agregados; vedados dados pessoais identificáveis",
+      "metric": null
+    },
+    {
+      "table": "Trajetoria",
+      "field": "coorte_original",
+      "dictionaryId": "Trajetoria|coorte_original",
+      "type": "texto",
+      "unit": null,
+      "publication": "Dados institucionais/agregados; vedados dados pessoais identificáveis",
+      "metric": null
+    },
+    {
+      "table": "Trajetoria",
+      "field": "grupo",
+      "dictionaryId": "Trajetoria|grupo",
+      "type": "texto",
+      "unit": null,
+      "publication": "Dados institucionais/agregados; vedados dados pessoais identificáveis",
+      "metric": null
+    },
+    {
+      "table": "Trajetoria",
+      "field": "mecanismo_original",
+      "dictionaryId": "Trajetoria|mecanismo_original",
+      "type": "texto",
+      "unit": null,
+      "publication": "Dados institucionais/agregados; vedados dados pessoais identificáveis",
+      "metric": null
+    },
+    {
+      "table": "Trajetoria",
+      "field": "tipo_dado",
+      "dictionaryId": "Trajetoria|tipo_dado",
+      "type": "texto",
+      "unit": null,
+      "publication": "Dados institucionais/agregados; vedados dados pessoais identificáveis",
+      "metric": null
+    },
+    {
+      "table": "Trajetoria",
+      "field": "id_metrica",
+      "dictionaryId": "Trajetoria|id_metrica",
+      "type": "identificador",
+      "unit": null,
+      "publication": "Dados institucionais/agregados; vedados dados pessoais identificáveis",
+      "metric": null
+    },
+    {
+      "table": "Trajetoria",
+      "field": "numerador",
+      "dictionaryId": "Trajetoria|numerador",
+      "type": "numero",
+      "unit": "conforme métrica",
+      "publication": "Dados institucionais/agregados; vedados dados pessoais identificáveis",
+      "metric": null
+    },
+    {
+      "table": "Trajetoria",
+      "field": "denominador",
+      "dictionaryId": "Trajetoria|denominador",
+      "type": "numero",
+      "unit": "conforme métrica",
+      "publication": "Dados institucionais/agregados; vedados dados pessoais identificáveis",
+      "metric": null
+    },
+    {
+      "table": "Trajetoria",
+      "field": "valor",
+      "dictionaryId": "Trajetoria|valor",
+      "type": "numero",
+      "unit": "conforme métrica",
+      "publication": "Dados institucionais/agregados; vedados dados pessoais identificáveis",
+      "metric": null
+    },
+    {
+      "table": "Trajetoria",
+      "field": "unidade_original",
+      "dictionaryId": "Trajetoria|unidade_original",
+      "type": "texto",
+      "unit": null,
+      "publication": "Dados institucionais/agregados; vedados dados pessoais identificáveis",
+      "metric": null
+    },
+    {
+      "table": "Trajetoria",
+      "field": "id_documento",
+      "dictionaryId": "Trajetoria|id_documento",
+      "type": "identificador",
+      "unit": null,
+      "publication": "Dados institucionais/agregados; vedados dados pessoais identificáveis",
+      "metric": null
+    },
+    {
+      "table": "Trajetoria",
+      "field": "localizador",
+      "dictionaryId": "Trajetoria|localizador",
+      "type": "texto",
+      "unit": null,
+      "publication": "Dados institucionais/agregados; vedados dados pessoais identificáveis",
+      "metric": null
+    },
+    {
+      "table": "Trajetoria",
+      "field": "limite_interpretacao",
+      "dictionaryId": "Trajetoria|limite_interpretacao",
+      "type": "texto",
+      "unit": null,
+      "publication": "Dados institucionais/agregados; vedados dados pessoais identificáveis",
+      "metric": null
+    },
+    {
+      "table": "Trajetoria",
+      "field": "natureza_valor",
+      "dictionaryId": "Trajetoria|natureza_valor",
+      "type": "texto",
+      "unit": null,
+      "publication": "Dados institucionais/agregados; vedados dados pessoais identificáveis",
+      "metric": null
+    }
+  ],
+  "issues": [
+    {
+      "id": "MC001",
+      "source": "Ofertas.quantidade_vagas",
+      "observedUnit": "anos",
+      "expectedUnit": "vagas",
+      "basis": "MT001/MT002 e semântica do campo",
+      "status": "PENDENTE_REVISAO_CIENTIFICA",
+      "action": "Conferir e corrigir dicionário mediante curadoria; bloquear conversão automática."
+    },
+    {
+      "id": "MC002",
+      "source": "GV017",
+      "status": "BLOQUEIO_PUBLICACAO",
+      "action": "Definir projeção agregada, limiar, supressão complementar e aprovação independente."
+    },
+    {
+      "id": "MC003",
+      "source": "Metricas MT026-MT030",
+      "status": "BLOQUEIO_FICHA_OFICIAL",
+      "action": "Verificar ficha, edição, ano-base e universo antes de qualquer reprodução."
+    }
+  ]
+}
