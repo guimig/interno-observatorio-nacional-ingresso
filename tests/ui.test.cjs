@@ -20,7 +20,7 @@ function installMock(role){
     apiAuthRequest:()=>({message:'Código solicitado (simulação).'}),
     apiAuthVerify:()=>({session:'synthetic-session',email:'pesquisador@example.test',role}),
     apiAuthLogout:()=>({ok:true}),
-    apiBootstrap:()=>({token:'synthetic',version:{content:'demo',schema:'rc9',app:'0.9.0-dev'},counts:{instituicoes:2,processos:3,ofertas:4},filters:{institutions:[{id:'IF001',label:'IF SIM'}],years:['2027'],types:['Regular'],mechanisms:[{id:'ME001',label:'Prova objetiva'}]},overview:{institutionCoverage:[{key:'Fonte de teste',label:'Fonte de teste',count:1},{key:null,label:'Não informado',count:1}],processTypes:[{key:'Regular',label:'Regular',count:3}],offerYears:[{key:'2027',label:'2027',count:4}]}}),
+    apiBootstrap:()=>({token:'synthetic',version:{content:'demo',schema:'rc9',app:'0.9.1-dev'},counts:{instituicoes:2,processos:3,ofertas:4},filters:{institutions:[{id:'IF001',label:'IF SIM'}],years:['2027'],types:['Regular'],mechanisms:[{id:'ME001',label:'Prova objetiva'}]},overview:{institutionCoverage:[{key:'Fonte de teste',label:'Fonte de teste',count:1},{key:null,label:'Não informado',count:1}],processTypes:[{key:'Regular',label:'Regular',count:3}],offerYears:[{key:'2027',label:'2027',count:4}]}}),
     apiExplore:(s,q)=>({page:1,pages:1,total:q.search==='inexistente'?0:1,rows:q.search==='inexistente'?[]:[{Instituicoes:institution,Processos:process,Ofertas:offer}[q.table]]}),
     apiProcessDetail:()=>({process,documents:[],evidence:[],fieldLinks:[]}),
     apiAdminUsers:()=>[{email:'pesquisador@example.test',role,active:true}],
@@ -73,7 +73,14 @@ function installMock(role){
       else await hidden(page,'#navAdmin');
       if(role==='READER')await hidden(page,'#openCurate');
       else {
-        await page.locator('#openCurate').click();await visible(page,'#curForm');await page.locator('#curOperation').selectOption('UPDATE');await visible(page,'#curTargetSearch');await page.locator('#curTargetSearch').fill('retificacao');assert.equal(await page.locator('#curTarget option').count(),2);assert.equal(await page.locator('#curTarget option').nth(1).getAttribute('value'),'D002');await noOverflow(page);
+        await page.locator('#openCurate').click();await visible(page,'#curForm');await visible(page,'#curManualFields');await hidden(page,'#curQueuePanel');await hidden(page,'#curBatchPanel');
+        await page.locator('#curReason').fill('Rascunho de teste ainda não enviado.');await visible(page,'#curDraftStatus');
+        await page.locator('#curGoBatch').click();await visible(page,'#curBatchPanel');await hidden(page,'#curManualFields');
+        await page.locator('#curGoList').click();await visible(page,'#curQueuePanel');await hidden(page,'#curForm');await hidden(page,'#curBatchPanel');
+        if(label==='desktop')await page.screenshot({path:path.join(out,'interno-fila-revisao.png'),fullPage:true});
+        await page.locator('#curGoForm').click();assert.equal(await page.locator('#curReason').inputValue(),'Rascunho de teste ainda não enviado.');
+        await page.locator('#curOperation').selectOption('UPDATE');await visible(page,'#curDiscard');assert.equal(await page.locator('#curOperation').inputValue(),'CREATE');await page.locator('#curDiscardCancel').click();await hidden(page,'#curDiscard');assert.equal(await page.locator('#curReason').inputValue(),'Rascunho de teste ainda não enviado.');
+        await page.locator('#curOperation').selectOption('UPDATE');await page.locator('#curDiscardConfirm').click();await visible(page,'#curTargetSearch');await hidden(page,'#curManualFields');await hidden(page,'#curDraftStatus');await page.locator('#curTargetSearch').fill('retificacao');assert.equal(await page.locator('#curTarget option').count(),2);assert.equal(await page.locator('#curTarget option').nth(1).getAttribute('value'),'D002');await noOverflow(page);
         if(label==='desktop')await page.screenshot({path:path.join(out,'interno-curadoria.png'),fullPage:true});
       }
       await page.locator('#logout').click();await visible(page,'#loginWrap');await hidden(page,'#workspace');assert.equal(await page.locator('#stats .stat-card').count(),0);assert.equal(await page.locator('#curTarget option').count(),0);assert.deepEqual(errors,[]);await page.close();console.log('OK interno '+label);count++;

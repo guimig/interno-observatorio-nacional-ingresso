@@ -1,4 +1,4 @@
-# Instalação do piloto restrito — v0.9.0-dev
+# Instalação do piloto restrito — v0.9.1-dev
 
 ## Objetivo e limites
 

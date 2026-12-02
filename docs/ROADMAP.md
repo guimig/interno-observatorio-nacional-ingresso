@@ -64,3 +64,7 @@
 ## UX1 — ciclo pré-implantação solicitado em 02/12/2026
 
 v0.9.0-dev: preservar autenticação, curadoria e portões; visão geral, navegação por áreas, login, tema, filtros, paginação, busca de referências e estados vazios; prévia pública independente apenas com dados fictícios. Teste de navegador com RPC simulada e capturas de desktop/celular; sem deploy, dados reais, configuração de Pages ou escrita científica. Próximos passos: revisão visual com pesquisadores, homologação H00–H12, otimização de listas por consulta incremental, fluxo científico de aplicação em cópia isolada e contrato de exportação pública E10-C. Não promover prévia a site público sem aprovação explícita.
+
+## UX2 — refinamento da curadoria antes do piloto
+
+v0.9.1-dev: subabas de proposta, importação e revisão, preservação de rascunhos em memória e confirmação de descarte contextual; cabeçalho móvel mais compacto e atalho de teclado no iframe. UX1 integrado via PR #8. Revisar resultado das capturas e testes de navegador; continuar pela busca incremental, fluxo de aplicação isolada e homologação H00–H12. Nenhuma alteração da fonte ou implantação; prévia pública permanece sintética.

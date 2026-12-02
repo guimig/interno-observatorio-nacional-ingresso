@@ -2,7 +2,7 @@
 
 Aplicação Google Apps Script restrita a pesquisadores autorizados. Desenvolvimento em GitHub privado, independente do futuro GitHub Pages público.
 
-## Estado atual: v0.9.0-dev (UX1 — experiência interna e prévia pública)
+## Estado atual: v0.9.1-dev (UX2 — curadoria por tarefa)
 
 A consulta documental v0.1.0 foi preservada. Esta etapa adiciona autenticação por código temporário de e-mail, sessão revogável e cadastro de usuários. Os dados científicos permanecem somente leitura; propostas e revisões são gravadas exclusivamente em uma fila separada. Nenhuma alteração à base de homologação e nenhuma implantação remota realizada.
 
@@ -92,3 +92,7 @@ Consulte [instalação do piloto](docs/INSTALACAO_PILOTO.md). O script `node scr
 Visão geral interna com cartões de acesso a registros e distribuições de cobertura, tipo de seleção e ano de ingresso; consulta com paginação ajustável, limpeza de filtros e estados vazios; navegação por área, tema claro/escuro, curadoria com busca nas listas e atalhos. Distribuições são contagens cadastrais, não indicadores nacionais homologados. O tema permanece somente na sessão da página.
 
 A prévia da futura face pública está em `preview/public/index.html`: arquivo independente, dados integralmente fictícios, sem acesso à planilha, credenciais, scripts externos ou publicação Pages. O pipeline de homologação/exportação continua pendente. Testes de navegador usam exclusivamente dados simulados e geram capturas para revisão em CI. Ver docs/UX.md.
+
+### UX2 — curadoria por tarefa
+
+Subabas de proposta individual, importação e fila/revisão. A alternância preserva o rascunho individual e TSV em memória; mudanças destrutivas de entidade, recorte, operação, registro, atualização ou limpeza exigem confirmação conforme o contexto. O envio definitivo e a autorização continuam no servidor. Rascunhos não são persistidos e são apagados ao sair/recarregar; alteração de entidade/recorte limpa o TSV após confirmação. A administração de diagnósticos e auditoria fica na fila. Cabeçalho móvel mais compacto e atalho de navegação corrigido para iframe. Ver docs/UX.md.
