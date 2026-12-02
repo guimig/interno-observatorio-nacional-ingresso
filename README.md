@@ -2,7 +2,7 @@
 
 Aplicação Google Apps Script restrita a pesquisadores autorizados. Desenvolvimento em GitHub privado, independente do futuro GitHub Pages público.
 
-## Estado atual: v0.8.0-dev (E10-A — preparação de homologação real)
+## Estado atual: v0.9.0-dev (UX1 — experiência interna e prévia pública)
 
 A consulta documental v0.1.0 foi preservada. Esta etapa adiciona autenticação por código temporário de e-mail, sessão revogável e cadastro de usuários. Os dados científicos permanecem somente leitura; propostas e revisões são gravadas exclusivamente em uma fila separada. Nenhuma alteração à base de homologação e nenhuma implantação remota realizada.
 
@@ -86,3 +86,9 @@ Bloqueio da sequência: executar o piloto real A.2–A.9 no projeto Apps Script.
 ### Preparação do piloto real (0.8.0-dev)
 
 Consulte [instalação do piloto](docs/INSTALACAO_PILOTO.md). O script `node scripts/prepare-pilot.cjs` prepara pacote estritamente de código em dist/pilot com manifesto MYSELF e checksums. CI gera artefato sem credenciais e sem executar deploy. Funções editor-only pilotPreflight_ e pilotReadSmoke_ realizam verificações de leitura, sem criar fila ou enviar OTP. A chave primária de cada projeção também passa a ser parte explícita do contrato do aplicativo, para falhar caso o catálogo passe a apontar para outra coluna. Verificação externa da base 0.75 (19 cabeçalhos, 198 campos, 26.144 chaves preenchidas) registrada no roteiro. Não substitui H00 no Google nem testes reais.
+
+### UX1 — visualização e navegação
+
+Visão geral interna com cartões de acesso a registros e distribuições de cobertura, tipo de seleção e ano de ingresso; consulta com paginação ajustável, limpeza de filtros e estados vazios; navegação por área, tema claro/escuro, curadoria com busca nas listas e atalhos. Distribuições são contagens cadastrais, não indicadores nacionais homologados. O tema permanece somente na sessão da página.
+
+A prévia da futura face pública está em `preview/public/index.html`: arquivo independente, dados integralmente fictícios, sem acesso à planilha, credenciais, scripts externos ou publicação Pages. O pipeline de homologação/exportação continua pendente. Testes de navegador usam exclusivamente dados simulados e geram capturas para revisão em CI. Ver docs/UX.md.
