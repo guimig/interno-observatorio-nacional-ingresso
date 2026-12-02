@@ -14,7 +14,7 @@
 const batchState={seq:0,request:null,previewHash:null};
 $('curationPanel').insertBefore($('curBatchPanel'),$('curForm').nextSibling);
 function batchStatus(message,error=false){$('batchStatus').textContent=message;$('batchStatus').className=error?'error':'muted'}
-function batchInvalidate(){batchState.seq++;batchState.request=null;batchState.previewHash=null;$('batchSubmit').disabled=true;$('batchResults').replaceChildren();batchStatus('');}
+function batchInvalidate(){batchState.seq++;batchState.request=null;batchState.previewHash=null;$('batchSubmit').disabled=true;$('batchPreview').disabled=false;$('batchResults').replaceChildren();batchStatus('');}
 function batchReset(clear){batchInvalidate();$('curBatchPanel').hidden=true;$('batchPreview').disabled=false;if(clear){$('batchText').value='';$('batchFile').value='';$('curBatchPanel').open=false;}}
 function batchRefresh(){$('curBatchPanel').hidden=!cur.meta||!!cur.meta.needsScope;}
 function currentBatchReq(){return {entity:cur.meta.entity,scope:cur.meta.scope||null,baseToken:cur.meta.token,batchId:curId(),text:$('batchText').value}}
