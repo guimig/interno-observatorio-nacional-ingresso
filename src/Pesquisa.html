@@ -8,15 +8,16 @@
   <div id="researchStats" class="research-stats"></div>
   <details class="panel research-section"><summary>Como interpretar os sinais de revisão</summary><p>São condições observáveis na base, não uma classificação de erro, prioridade científica, completude ou qualidade institucional. Uma oferta pode não ter demanda por modalidade porque o relatório não foi publicado, porque a coleta não foi realizada ou porque o recorte não se aplica. Os sinais podem coexistir. Zero preenchido é diferente de campo ausente. A próxima ação documental é apresentada conforme registrada, sem presumir que continua pendente.</p><p>Em processo conjunto, o recorte pode aparecer em mais de um perfil. A oferta só é atribuída à instituição quando o vínculo de campus e processo é compatível. Não some as linhas dos perfis como total nacional.</p></details>
   <div class="research-grid" id="researchCoverage"></div>
-  <section class="panel research-section"><div class="rowtop"><h2>Instituições</h2><label>Buscar <input id="researchInstitutionSearch" type="search" maxlength="160" placeholder="Sigla, UF ou nome"></label></div><div id="researchInstitutions" class="scroll" tabindex="0" aria-label="Cobertura por instituição"></div></section>
+  <section class="panel research-section"><div class="rowtop"><h2>Instituições</h2><button id="compareOpen" type="button">Comparar instituições</button><label>Buscar <input id="researchInstitutionSearch" type="search" maxlength="160" placeholder="Sigla, UF ou nome"></label></div><div id="researchInstitutions" class="scroll" tabindex="0" aria-label="Cobertura por instituição"></div></section>
   <section class="panel research-section"><h2>Registros para conferência</h2><form class="research-filter" id="researchFilters"><label>Unidade de análise<select id="researchKind"><option value="process">Processos e recortes</option><option value="offer">Ofertas</option></select></label><label>Instituição<select id="researchInstitution"><option value="">Todas</option></select></label><label>Sinal de revisão<select id="researchSignal"><option value="">Todos</option></select></label><label>Busca<input id="researchSearch" type="search" maxlength="160" placeholder="ID, curso, edital…"></label><button type="submit" class="primary">Consultar</button></form><p id="researchListStatus" class="muted" role="status" aria-live="polite"></p><div id="researchTasks" class="scroll" tabindex="0" aria-label="Registros para conferência"></div><div class="pager"><button id="researchPrev" type="button">Anterior</button><span id="researchPage"></span><button id="researchNext" type="button">Próxima</button></div></section>
 </section>
 <dialog class="research-dialog" id="institutionDetail" aria-labelledby="institutionDetailTitle"><div class="rowtop"><h2 id="institutionDetailTitle">Perfil institucional</h2><button id="institutionClose" type="button">Fechar</button></div><div id="institutionDetailBody" aria-live="polite"></div></dialog>
+<dialog class="research-dialog" id="compareDetail" aria-labelledby="compareTitle"><div class="rowtop"><h2 id="compareTitle">Comparar instituições por coorte</h2><button id="compareClose" type="button">Fechar</button></div><form id="compareForm" class="research-filter"><label>Instituição A<select id="compareA" required></select></label><label>Instituição B<select id="compareB" required></select></label><label>Ano de ingresso<select id="compareYear" required></select></label><button id="compareRun" class="primary" type="submit">Comparar</button></form><p id="compareStatus" role="status" aria-live="polite" class="muted"></p><div id="compareBody"></div></dialog>
 <script>
 'use strict';
-const research={seq:0,profileSeq:0,token:null,data:null,page:1,pages:1,applied:null};
+const research={seq:0,profileSeq:0,compareSeq:0,token:null,data:null,page:1,pages:1,applied:null};
 $('workspace').insertBefore($('researchPanel'),$('explorePanel'));
-function researchReset(){research.seq++;research.profileSeq++;research.token=null;research.data=null;research.page=research.pages=1;research.applied=null;for(const id of ['researchStats','researchCoverage','researchInstitutions','researchTasks','institutionDetailBody'])$(id).replaceChildren();for(const id of ['researchStatus','researchListStatus','researchPage'])$(id).textContent='';$('researchKind').value='process';$('researchInstitutionSearch').value='';$('researchSearch').value='';options('researchInstitution',[]);options('researchSignal',[]);if($('institutionDetail').open)$('institutionDetail').close();}
+function researchReset(){compareReset();research.seq++;research.profileSeq++;research.token=null;research.data=null;research.page=research.pages=1;research.applied=null;for(const id of ['researchStats','researchCoverage','researchInstitutions','researchTasks','institutionDetailBody'])$(id).replaceChildren();for(const id of ['researchStatus','researchListStatus','researchPage'])$(id).textContent='';$('researchKind').value='process';$('researchInstitutionSearch').value='';$('researchSearch').value='';options('researchInstitution',[]);options('researchSignal',[]);if($('institutionDetail').open)$('institutionDetail').close();}
 function researchMetric(label,n,sub){const c=el('div',undefined,'card');c.append(el('small',label),el('strong',Number(n).toLocaleString('pt-BR')),el('small',sub));return c}
 function researchRatio(label,n,d){const row=el('div',undefined,'coverage-line'),track=el('div',undefined,'track'),fill=el('div',undefined,'fill');track.setAttribute('aria-hidden','true');fill.style.width=(d?n/d*100:0)+'%';track.append(fill);row.append(el('span',label),el('strong',d?n+' / '+d:'Sem registros'),track);return row}
 function researchCoverageCard(title,items){const card=el('section',undefined,'panel');card.append(el('h3',title,'chart-title'));for(const [label,n,d] of items)card.append(researchRatio(label,n,d));return card}
@@ -36,4 +37,52 @@ function openResearch(){showView('research');if(!research.data||research.token!=
 function showResearchTasks(id,kind){if($('institutionDetail').open)$('institutionDetail').close();showView('research');const institution=$('researchInstitution');if(!Array.from(institution.options).some(o=>o.value===id))institution.add(new Option(id,id));institution.value=id;$('researchKind').value=kind;updateResearchSignals();$('researchSignal').value='';$('researchSearch').value='';researchRequest(1)}
 function showInstitution(id){const token=state.token;if(!token)return;const seq=++research.profileSeq,epoch=authEpoch,body=$('institutionDetailBody');$('institutionDetailTitle').textContent='Perfil institucional';body.replaceChildren(el('p','Consultando perfil…','muted'));if(!$('institutionDetail').open)$('institutionDetail').showModal();call('apiResearchProfile',id,token).then(r=>{if(epoch!==authEpoch||seq!==research.profileSeq||token!==state.token)return;const p=r.profile;body.replaceChildren();$('institutionDetailTitle').textContent=p.sigla||p.id;body.append(el('h2',value(p.name)),el('p',[p.uf,p.region,'Referência v'+r.version.content].filter(Boolean).join(' · '),'profile-meta'),el('p','Fonte regular: '+value(p.coverage)+' · nível: '+value(p.level)+' · cobertura das ofertas: '+value(p.offerCoverage),'note'),el('p',p.primary+' recortes próprios · '+p.participant+' participações · '+p.campi+' campi cadastrados. Ofertas atribuídas por vínculo de campus/processo.','muted'));const stats=el('div',undefined,'research-stats'),coverage=el('div',undefined,'research-grid');researchCards(stats,p,true);coverageCards(coverage,p);body.append(stats,coverage);const charts=el('div',undefined,'chart-grid');charts.append(chartCard('Mecanismos','Recortes próprios e participantes',r.distributions.mechanisms),chartCard('Nível documental','Recortes',r.distributions.levels),chartCard('Ofertas por ingresso','Registros atribuídos',r.distributions.offerYears),chartCard('Ofertas por campus observado','Registros atribuídos; rótulos originais',r.distributions.campuses));body.append(charts);const actions=el('div',undefined,'curate-actions');actions.append(researchButton('Conferir processos',()=>showResearchTasks(id,'process')),researchButton('Conferir ofertas',()=>showResearchTasks(id,'offer')));body.append(actions,el('p','Atribuição institucional não equivale ao universo integral da seleção. Dados históricos são mantidos separados.','small-note'));const list=el('div',undefined,'scroll');body.append(el('h3','Processos vinculados (até 20)'),list);researchTable(list,['ID','Edital','Ano','Papel','Ação'],r.processPreview.rows.map(x=>[x.id,x.edital,x.year,x.principal===id?'Principal':'Participante',researchButton('Proveniência',()=>{$('institutionDetail').close();showDetail(x.id)})]));if(r.processPreview.total>20)body.append(el('p','Consulte todos os recortes pelo botão Conferir processos.','muted'))}).catch(e=>{if(epoch===authEpoch&&seq===research.profileSeq)body.replaceChildren(el('p',e.message||String(e),'error'))})}
 $('navResearch').onclick=openResearch;$('researchRefresh').onclick=()=>researchRequest(1);$('researchInstitutionSearch').oninput=renderInstitutions;$('researchKind').onchange=()=>{$('researchSignal').value='';updateResearchSignals()};$('researchFilters').onsubmit=e=>{e.preventDefault();researchRequest(1)};$('researchPrev').onclick=()=>researchRequest(research.page-1,false);$('researchNext').onclick=()=>researchRequest(research.page+1,false);$('institutionClose').onclick=()=>$('institutionDetail').close();$('institutionDetail').addEventListener('close',()=>{research.profileSeq++;$('institutionDetailBody').replaceChildren()});
+
+function compareReset(){
+  research.compareSeq++;$('compareBody').replaceChildren();$('compareStatus').textContent='';$('compareRun').disabled=false;
+  for(const id of ['compareA','compareB','compareYear'])$(id).replaceChildren();
+  if($('compareDetail').open)$('compareDetail').close();
+}
+function openCompare(){
+  if(!research.data||research.token!==state.token)return;
+  compareReset();
+  const profiles=research.data.profiles;
+  for(const id of ['compareA','compareB']){
+    $(id).add(new Option('Selecione',''));
+    for(const p of profiles)$(id).add(new Option(p.sigla||p.id,p.id));
+  }
+  $('compareYear').add(new Option('Selecione',''));
+  for(const o of $('year').options)if(/^\d{4}$/.test(o.value))$('compareYear').add(new Option(o.textContent,o.value));
+  $('compareStatus').textContent='Escolha duas instituições e um ano exato; ausência de registros não significa inexistência de oferta.';
+  $('compareDetail').showModal();
+}
+function renderCompareResult(r){
+  const a=r.left,b=r.right,body=$('compareBody');
+  body.replaceChildren(el('p',r.limitation,'note'),el('p',r.sharedProcesses+' recortes compartilhados entre as instituições · '+r.unassignedOffers+' ofertas não atribuídas na base, no ano selecionado.','muted'));
+  const table=el('div',undefined,'scroll');
+  const ratio=(n,d)=>d?n+' / '+d:'Sem registros';
+  researchTable(table,['Registros na coorte '+r.year,a.institution.sigla||a.institution.id,b.institution.sigla||b.institution.id],[
+    ['Processos próprios',a.primary,b.primary],['Participações em outros processos',a.participant,b.participant],
+    ['Documentos distintos vinculados',a.documents,b.documents],['Recortes com documento localizado',ratio(a.processesWithDocs,a.processes),ratio(b.processesWithDocs,b.processes)],
+    ['Recortes com evidência direta',ratio(a.processesWithEvidence,a.processes),ratio(b.processesWithEvidence,b.processes)],
+    ['Ofertas atribuídas',a.offers,b.offers],['Ofertas com quantidade de vagas preenchida',ratio(a.offersWithVacancies,a.offers),ratio(b.offersWithVacancies,b.offers)],
+    ['Ofertas com ao menos uma quantidade de cota',ratio(a.offersWithQuotaValues,a.offers),ratio(b.offersWithQuotaValues,b.offers)],
+    ['Ofertas com ao menos uma contagem de demanda',ratio(a.offersWithDemandValues,a.offers),ratio(b.offersWithDemandValues,b.offers)]
+  ]);
+  body.append(table);
+  const charts=el('div',undefined,'chart-grid');
+  charts.append(chartCard('Mecanismos · '+(a.institution.sigla||a.institution.id),'Recortes próprios e participantes',a.mechanisms),chartCard('Mecanismos · '+(b.institution.sigla||b.institution.id),'Recortes próprios e participantes',b.mechanisms),chartCard('Nível documental · '+(a.institution.sigla||a.institution.id),'Registros de processos',a.levels),chartCard('Nível documental · '+(b.institution.sigla||b.institution.id),'Registros de processos',b.levels));body.append(charts);
+}
+$('compareOpen').onclick=openCompare;
+$('compareClose').onclick=()=>$('compareDetail').close();
+$('compareDetail').addEventListener('close',()=>{research.compareSeq++;$('compareBody').replaceChildren();$('compareStatus').textContent='';$('compareRun').disabled=false});
+$('compareForm').onsubmit=async e=>{
+  e.preventDefault();const a=$('compareA').value,b=$('compareB').value,year=$('compareYear').value,token=state.token;
+  const seq=++research.compareSeq,epoch=authEpoch;$('compareBody').replaceChildren();
+  if(!a||!b||a===b||!year||!token){$('compareStatus').textContent='Selecione duas instituições diferentes e um ano exato.';$('compareRun').disabled=false;return}
+  $('compareRun').disabled=true;$('compareStatus').textContent='Consultando a mesma referência para as duas instituições…';
+  try{const r=await call('apiResearchCompare',{a,b,year,token});if(epoch!==authEpoch||seq!==research.compareSeq||token!==state.token||!$('compareDetail').open)return;renderCompareResult(r);$('compareStatus').textContent='Referência v'+r.version.content+' · coorte '+r.year+' · diagnóstico descritivo.'}
+  catch(err){if(epoch===authEpoch&&seq===research.compareSeq)$('compareStatus').textContent=err.message||String(err)}
+  finally{if(epoch===authEpoch&&seq===research.compareSeq)$('compareRun').disabled=false}
+};
 </script>
