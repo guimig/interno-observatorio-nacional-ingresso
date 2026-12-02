@@ -1,5 +1,5 @@
 const APP = Object.freeze({
-  version: '0.4.0-dev',
+  version: '0.5.0-dev',
   spreadsheetId: '1Y7r1Ctbwo3wAeLEakke6L4p-tT8Z0tM7SDTK2HUeOag',
   schema: '1.0-rc9', environment: 'HOMOLOGACAO', maxPage: 100,
   tables: {
@@ -12,6 +12,11 @@ const APP = Object.freeze({
     Evidencia_alvo: ['id_vinculo','id_evidencia','tabela_alvo','id_alvo','campo_tecnico','tipo_vinculo','limite'],
     Campi: ['id_campus','id_instituicao','nome_observado','nome_oficial','denominacoes_alternativas','municipio','codigo_ibge','uf','regiao','latitude','tipo_unidade','longitude','inicio_vigencia','fim_vigencia','id_oferta_fonte','fonte_url','situacao_validacao','sigla_instituicao_original','situacao_institucional'],
     Cursos: ['id_curso','denominacao_observada','denominacoes_alternativas','eixo_tecnologico','codigo_oficial','versao_cnct','situacao_correspondencia','id_oferta_fonte','fonte_url','observacoes','denominacao_padronizada'],
+    Modalidades_cotas: ['id_modalidade','codigo_padrao','denominacao','natureza','vigencia','regra_agregacao'],
+    Cotas_modalidade: ['id_registro_cota','id_oferta','id_modalidade','quantidade_vagas','id_qualidade','id_documento','localizador_documental','fonte_url','vigencia','observacoes'],
+    Demanda_modalidade: ['id_demanda_modalidade','id_alvo','tipo_alvo','id_recorte','id_instituicao','coorte','id_modalidade','rotulo_original','vagas_publicadas','candidatos_publicados','candidatos_por_vaga','universo_candidatos','id_documento','localizador','id_qualidade','data_consulta'],
+    Demanda_historica: ['id_demanda_historica','id_instituicao','id_historico','sigla_if_original','coorte_original','ano_ingresso_exato','semestre_ingresso_exato','campus_original','curso_original','turno_original','nivel','vagas','inscritos','homologados','fonte_url'],
+    Historico: ['id_historico','id_instituicao_historica','sigla_if_epoca_original','ingresso_intervalo_original','ano_ingresso_exato','semestre_ingresso_exato'],
     Qualidade_dados: ['id_qualidade','situacao','definicao'],
     Mecanismos: ['id_mecanismo','familia','modalidade_especifica'],
     Versoes: ['id_versao','ambiente','papel_registro','versao_conteudo','versao_esquema','id_arquivo','situacao','situacao_aprovacao'],

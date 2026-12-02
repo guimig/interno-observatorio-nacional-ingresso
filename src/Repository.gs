@@ -35,9 +35,46 @@ function currentVersion_(matrix) {
   return {id:row.id_versao, content:row.versao_conteudo, schema:row.versao_esquema, environment:row.ambiente, status:row.situacao, approval:row.situacao_aprovacao, app:APP.version};
 }
 function versionKey_(version) { return [version.id,version.content,version.schema,version.environment,version.status,version.approval].join('|'); }
-function snapshot_(requested, expected) {
+// Quantitative tables are queried by one documented target. The browser cannot
+// choose arbitrary spreadsheet ranges or supply A1 notation.
+function colA1_(n) {
+  let out='';for(let k=n;k>0;k=Math.floor((k-1)/26))out=String.fromCharCode(65+(k-1)%26)+out;return out;
+}
+function scopedRead_(scope) {
+  const allowed={Cotas_modalidade:'id_oferta',Demanda_modalidade:'id_alvo'};
+  if(!scope||!Object.prototype.hasOwnProperty.call(allowed,scope.name)||scope.field!==allowed[scope.name]||typeof scope.value!=='string'||! /^(?:OF|DH)\d+$/.test(scope.value))throw new Error('Recorte de leitura inválido.');
+  const prefix="'"+scope.name+"'!";
+  const get=ranges=>{
+    const r=Sheets.Spreadsheets.Values.batchGet(APP.spreadsheetId,{ranges,majorDimension:'ROWS',valueRenderOption:'FORMATTED_VALUE'});
+    if(!r.valueRanges||r.valueRanges.length!==ranges.length)throw new Error('Resposta incompleta do recorte.');
+    return r.valueRanges.map(v=>v.values||[]);
+  };
+  const headers=get([prefix+'1:1'])[0][0]||[];
+  const names=headers.map(v=>String(v).trim()),named=names.filter(Boolean);
+  if(!names.includes(scope.field)||new Set(named).size!==named.length)throw new Error('Cabeçalho incompatível no recorte.');
+  const col=colA1_(names.indexOf(scope.field)+1),last=colA1_(names.length);
+  const index=get([prefix+col+'2:'+col])[0],positions=[];
+  index.forEach((r,i)=>{if(String(r[0]??'')===scope.value)positions.push(i+2);});
+  if(positions.length>1000)throw new Error('Recorte superior ao limite de leitura; solicite manutenção técnica.');
+  const blocks=[];
+  for(const pos of positions){const prior=blocks[blocks.length-1];if(prior&&prior[1]+1===pos)prior[1]=pos;else blocks.push([pos,pos]);}
+  if(blocks.length>200)throw new Error('Recorte muito fragmentado; solicite manutenção técnica.');
+  const matrix=[headers];
+  for(let i=0;i<blocks.length;i+=40){
+    const part=blocks.slice(i,i+40),ranges=part.map(b=>prefix+'A'+b[0]+':'+last+b[1]);
+    const grids=get(ranges);
+    grids.forEach((grid,j)=>{
+      if(grid.length!==part[j][1]-part[j][0]+1||grid.some(r=>String(r[names.indexOf(scope.field)]??'')!==scope.value))throw new Error('Recorte alterado durante a leitura. Tente novamente.');
+      matrix.push(...grid);
+    });
+  }
+  return matrix;
+}
+function snapshot_(requested, expected, scope) {
   const names = [...new Set(['Versoes','Catalogo_tabelas','Dicionario',...requested])];
-  const raw = batchRead_(names);
+  if(scope&&!requested.includes(scope.name))throw new Error('Recorte fora da consulta.');
+  const raw = batchRead_(scope?names.filter(n=>n!==scope.name):names);
+  if(scope)raw[scope.name]=scopedRead_(scope);
   const version = currentVersion_(raw.Versoes);
   const token = versionKey_(version);
   if (expected && token !== expected) throw new Error('A versão da base mudou. Recarregue a página.');
