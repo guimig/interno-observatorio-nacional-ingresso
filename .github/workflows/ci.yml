@@ -2,7 +2,7 @@ name: Testes internos
 on:
   pull_request:
   push:
-    branches: [main, feat/appscript-mobile-indicadores]
+    branches: [main, feat/appscript-homologacao-evidencias]
 permissions:
   contents: read
 jobs:
@@ -19,6 +19,7 @@ jobs:
       - run: node tests/research.test.cjs
       - run: node tests/metrics.test.cjs
       - run: node tests/rehearsal.test.cjs
+      - run: node tests/pilot-evidence.test.cjs
       - run: node public-contract/test.cjs
       - run: node public-contract/build-preview.cjs --check
       - run: node scripts/prepare-pilot.cjs

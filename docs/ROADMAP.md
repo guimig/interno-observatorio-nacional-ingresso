@@ -119,3 +119,8 @@ Main 0.11.1-dev, CI #21 aprovado e pacote baixado conferido (20/20 hashes SHA-25
 ## Checkpoint I7 — 02/12/2026
 
 Consolidação da candidata 0.11.4-dev no PR #24, agora com base main e ancestrais #22/#23. 21/21 blobs de src conferidos, 13 testes de ensaio + 7 integrações locais + 4 resoluções e 3 perfis Chromium aprovados sobre a candidata completa com dados fictícios. Empacotador original executado; verificador independente e 11 testes adicionados à CI. Trigger push específico para a candidata, sem deploy. Ver docs/CONSOLIDACAO_CANDIDATA.md. Retomar conferindo CI do #24, corrigir falhas ou integrar conjunto após aprovação e preparar H00–H12. Main 0.11.1-dev até confirmação; não implantar nem escrever dados científicos. Face pública congelada.
+
+
+## Checkpoint I8 — 02/12/2026
+
+Main 0.11.4-dev consolidada no PR #24 (d03f8bd1e9482b65524e4a8e9f04334e87fe0eed), CI da candidata e main aprovadas, 164 verificações internas. Candidata 0.11.5-dev: registro estruturado de rodada, resumos privados H00/H11 e revisão formal H01–H12 offline. 14 novos testes locais, 7 integrações e 11 de pacote aprovados; aguarda CI integral. Ver docs/EVIDENCIAS_HOMOLOGACAO.md. Próxima etapa: integrar após CI, obter projeto Apps Script novo restrito e executar os testes reais. I5.B/I5.C ainda bloqueadas. Nenhuma escrita científica, implantação ou publicação.

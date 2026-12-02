@@ -174,3 +174,50 @@ function pilotQuantitativeRead_(){
   const r={app:APP.version,mode:'EDITOR_READ_ONLY_QUANTITATIVE',checkedAt:new Date().toISOString(),checks,allChecksPassed:checks.length===4&&checks.every(c=>c.status==='PASS'),warning:'Leituras amostrais. Não avalia validade científica, desempenho no navegador, permissões ou escrita.'};
   console.info(JSON.stringify(r));return r;
 }
+
+
+// I8: evidence summaries for one explicitly identified, editor-only pilot round.
+// The existing diagnostics remain independently executable. No report is an authorization.
+function pilotEvidenceSpecs_(){return {
+  PREFLIGHT:{run:()=>pilotPreflight_(),mode:'EDITOR_READ_ONLY_PREFLIGHT',flag:'readyForRestrictedPilot',checks:['SOURCE_CONTRACT','AUTH_CONFIG','MAIL_QUOTA','STAGING_CONFIG']},
+  SMOKE:{run:()=>pilotReadSmoke_(),mode:'EDITOR_READ_ONLY_SMOKE',flag:'allChecksPassed',checks:['BOOTSTRAP_READ','PROCESS_DETAIL',...Object.keys(CURATION.entities).map(n=>'CURATION_READ_'+n),'VERSION_UNCHANGED']},
+  METRICS:{run:()=>pilotMetricsRead_(),mode:'EDITOR_READ_ONLY_METRICS',flag:'allChecksPassed',checks:['METRIC_CATALOG','METRIC_OBSERVATIONS_Indicadores','METRIC_OBSERVATIONS_Trajetoria','VERSION_UNCHANGED']},
+  QUANTITATIVE:{run:()=>pilotQuantitativeRead_(),mode:'EDITOR_READ_ONLY_QUANTITATIVE',flag:'allChecksPassed',checks:['QUANT_VERSION','QUANT_OFFER','QUANT_HISTORY','VERSION_UNCHANGED']},
+  PERFORMANCE:{run:()=>pilotPerformance_(),mode:'EDITOR_READ_ONLY_PERFORMANCE',flag:'allChecksPassed',checks:['BOOTSTRAP','OFFER_PAGE','RESEARCH_DASHBOARD','PROFILE','COMPARISON','SCOPE_CHOICES','VERSION_UNCHANGED']}
+};}
+function pilotEvidenceReference_(){
+  const v=currentVersion_(batchRead_(['Versoes']).Versoes);
+  if(!/^VS\d{3,10}$/.test(v.id)||!/^\d+(?:\.\d+){1,3}$/.test(v.content)||v.schema!==APP.schema||v.environment!==APP.environment||![v.status,v.approval].every(x=>typeof x==='string'&&/^[A-Z_]{1,60}$/.test(x)))throw Error('Referência de evidência não reconhecida.');
+  return {id:v.id,content:v.content,schema:v.schema,environment:v.environment,status:v.status,approval:v.approval};
+}
+function pilotEvidenceRun_(phase){
+  const phases=pilotEvidenceSpecs_();
+  if(!Object.prototype.hasOwnProperty.call(phases,phase))throw Error('Fase de evidência inválida.');
+  const p=authProps_(),roundId=p.getProperty('PILOT_ROUND_ID');
+  if(typeof roundId!=='string'||!/^[a-f0-9]{32}$/.test(roundId))throw Error('Configure PILOT_ROUND_ID conforme o roteiro de homologação.');
+  const spec=phases[phase],startedAt=new Date().toISOString();
+  const out={mode:'PILOT_EVIDENCE_V1',app:APP.version,roundId,phase,startedAt,finishedAt:null,reference:null,status:'BLOCKED',reason:'REFERENCE_UNAVAILABLE',checks:spec.checks.map(id=>({id,status:'NOT_RUN'})),readOnly:true,canApply:false,canDeploy:false};
+  try{
+    const before=pilotEvidenceReference_();out.reference=before;out.reason='PHASE_FAILED';
+    const result=spec.run();
+    const rows=result&&Array.isArray(result.checks)?result.checks:[];
+    out.checks=spec.checks.map(id=>{
+      const matches=rows.filter(x=>x&&x.id===id),r=matches[0];
+      const status=matches.length===1&&['PASS','BLOCKED'].includes(r.status)?r.status:'NOT_RUN';
+      const check={id,status};
+      if(phase==='PERFORMANCE'&&status==='PASS'&&Number.isSafeInteger(r.elapsedMs)&&r.elapsedMs>=0&&Number.isSafeInteger(r.responseChars)&&r.responseChars>=0){check.elapsedMs=r.elapsedMs;check.responseChars=r.responseChars;}
+      return check;
+    });
+    out.reason='REFERENCE_UNAVAILABLE';const after=pilotEvidenceReference_();
+    if(versionKey_(before)!==versionKey_(after))out.reason='REFERENCE_CHANGED';
+    else if(p.getProperty('PILOT_ROUND_ID')!==roundId)out.reason='ROUND_CHANGED';
+    else if(!result||result.app!==APP.version||result.mode!==spec.mode||result[spec.flag]!==true||rows.length!==spec.checks.length||out.checks.some(x=>x.status!=='PASS'||(phase==='PERFORMANCE'&&x.elapsedMs===undefined)))out.reason='CHECKS_BLOCKED';
+    else {out.status='PASS';out.reason='OK';}
+  }catch(_){/* Never copy raw provider exceptions or row content into an evidence summary. */}
+  out.finishedAt=new Date().toISOString();console.info(JSON.stringify(out));return out;
+}
+function pilotEvidencePreflight_(){return pilotEvidenceRun_('PREFLIGHT');}
+function pilotEvidenceSmoke_(){return pilotEvidenceRun_('SMOKE');}
+function pilotEvidenceMetrics_(){return pilotEvidenceRun_('METRICS');}
+function pilotEvidenceQuantitative_(){return pilotEvidenceRun_('QUANTITATIVE');}
+function pilotEvidencePerformance_(){return pilotEvidenceRun_('PERFORMANCE');}

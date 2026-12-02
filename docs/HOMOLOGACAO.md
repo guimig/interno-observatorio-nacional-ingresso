@@ -50,3 +50,7 @@ Complemento da revisão pré-implantação: executar os cenários de vínculo in
 ## Complemento I5.A
 
 Após H00–H12, utilizar o roteiro ENSAIO_CIENTIFICO.md para pré-ensaio somente leitura em cópia científica distinta. O diagnóstico de aplicação continua sem gravador e canApply=false. A CI do módulo não equivale a execução real no Google ou validação integral da cópia.
+
+## Complemento I8 — registro de evidências
+
+Na versão 0.11.5-dev, usar o roteiro EVIDENCIAS_HOMOLOGACAO.md para associar os diagnósticos H00 e H11 à mesma rodada, versão e referência científica e registrar H01–H12 manualmente. O deferimento de H04 não completa o piloto integral. Todos os resultados do validador mantêm canApply e canDeploy falsos.
