@@ -21,23 +21,34 @@ function bootstrap_() {
   return {version:s.version, token:s.token, overview:overview_(t), counts:{instituicoes:t.Instituicoes.length,processos:t.Processos.length,ofertas:t.Ofertas.length},
     filters:{institutions:t.Instituicoes.map(i=>({id:i.id_instituicao,label:i.sigla})).sort((a,b)=>a.label.localeCompare(b.label)), years:[...new Set(distinct_(t.Processos,'ano_ingresso').concat(distinct_(t.Ofertas,'ano_ingresso')))].sort(), types:distinct_(t.Processos,'tipo_selecao'), mechanisms:t.Mecanismos.map(m=>({id:m.id_mecanismo,label:m.modalidade_especifica||m.familia}))}};
 }
+// Derived attribution, never inferred from the original sigla or duplicated for a joint process.
+function offerInstitution_(offer,process,campuses,institutions){
+  const candidate=campuses.get(offer.id_campus)?.id_instituicao;
+  return process&&candidate&&institutions.has(candidate)&&[process.id_instituicao,process.id_instituicao_participante].includes(candidate)?candidate:null;
+}
 function explore_(q) {
   if (!q || !APP.explore.includes(q.table) || typeof q.token !== 'string' || !q.token) throw new Error('Consulta inválida.');
-  const fields = ['institution','year','type','mechanism','search'];
+  const fields = ['institution','year','type','mechanism','search','attribution'];
   fields.forEach(k=> { if (q[k] != null && (typeof q[k] !== 'string' || q[k].length > 160)) throw new Error('Filtro inválido.'); });
-  const s = snapshot_(q.table==='Instituicoes'?['Instituicoes']:q.table==='Processos'?['Processos']:['Ofertas','Processos'],q.token);
+  if(q.attribution&& (q.table!=='Ofertas'||!['assigned','unassigned'].includes(q.attribution)))throw new Error('Filtro de atribuição inválido.');
+  const s = snapshot_(q.table==='Instituicoes'?['Instituicoes']:q.table==='Processos'?['Processos']:['Ofertas','Processos','Campi','Instituicoes'],q.token);
   const t = s.tables;
   const pmap = new Map((t.Processos||[]).map(p=>[p.id_processo,p]));
-  const term = normalized_(q.search);
-  const rows = t[q.table].filter(r=>{
+  const term = normalized_(q.search),campuses=new Map((t.Campi||[]).map(c=>[c.id_campus,c])),institutions=new Map((t.Instituicoes||[]).map(i=>[i.id_instituicao,i]));
+  const input=q.table==='Ofertas'?t.Ofertas.map(o=>{const id=offerInstitution_(o,pmap.get(o.id_processo),campuses,institutions);return {...o,id_instituicao_atribuida:id,sigla_instituicao_atribuida:id?(institutions.get(id).sigla||id):null};}):t[q.table];
+  const rows = input.filter(r=>{
     if(q.table==='Instituicoes') return (!q.institution||r.id_instituicao===q.institution) && matches_(r,['sigla','denominacao','uf','regiao'],term);
     const p = q.table==='Processos'?r:pmap.get(r.id_processo);
     if (!p && (q.institution||q.type||q.mechanism)) return false;
-    if(q.institution && p.id_instituicao!==q.institution && p.id_instituicao_participante!==q.institution) return false;
+    if(q.table==='Ofertas'){
+      if(q.institution&&r.id_instituicao_atribuida!==q.institution)return false;
+      if(q.attribution==='assigned'&&!r.id_instituicao_atribuida)return false;
+      if(q.attribution==='unassigned'&&r.id_instituicao_atribuida)return false;
+    }else if(q.institution&&p.id_instituicao!==q.institution&&p.id_instituicao_participante!==q.institution)return false;
     if(q.year && r.ano_ingresso!==q.year) return false;
     if(q.type && p.tipo_selecao!==q.type) return false;
     if(q.mechanism && p.id_mecanismo!==q.mechanism) return false;
-    return matches_(r,q.table==='Processos'?['id_processo','sigla_if_principal','sigla_if_participante','edital_original','mecanismo_original','escopo']:['id_oferta','id_processo','sigla_if_original','campus_original','curso_original'],term);
+    return matches_(r,q.table==='Processos'?['id_processo','sigla_if_principal','sigla_if_participante','edital_original','mecanismo_original','escopo']:['id_oferta','id_processo','sigla_if_original','sigla_instituicao_atribuida','campus_original','curso_original'],term);
   });
   const key = {Instituicoes:'id_instituicao',Processos:'id_processo',Ofertas:'id_oferta'}[q.table];
   rows.sort((a,b)=>a[key].localeCompare(b[key],'pt-BR',{numeric:true}));

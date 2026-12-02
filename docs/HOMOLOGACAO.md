@@ -1,4 +1,4 @@
-# Roteiro de homologação do ambiente interno (v0.10.3-dev)
+# Roteiro de homologação do ambiente interno (v0.10.4-dev)
 
 ## Pré-condições
 
@@ -44,3 +44,5 @@ Registrar ID/versão do projeto e implantação de teste (em local privado), res
 ## Complemento H11 — experiência e desempenho
 
 Após H00, executar pilotPerformance_ no editor, uma vez por rodada, e registrar somente tempos/contagens agregados. A função percorre bootstrap, página de ofertas, diagnóstico, perfil, comparação, opções de escopo e versão final. Se houver bloqueio, não interpretar o resultado como latência normal. Aferir separadamente a resposta no navegador e com usuários simultâneos, sem testes de carga que esgotem quotas. Conferir navegação por Tab/Enter/Escape, foco, leitor de tela, zoom 200%, contraste e telas móveis; validar duas instituições e ano exato, troca de filtros durante consulta, lista de escolhas paginada, referência obsoleta e limpeza de sessão. Não declarar conformidade WCAG somente por aprovação Chromium.
+
+Complemento da revisão pré-implantação: executar os cenários de vínculo institucional e expiração descritos em [PRE_IMPLANTACAO.md](PRE_IMPLANTACAO.md), inclusive ao voltar de uma aba suspensa. O servidor continua sendo a autoridade do prazo da sessão. Não declarar os testes reais realizados por aprovação do CI.

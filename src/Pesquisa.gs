@@ -84,9 +84,7 @@ function researchModel_(t){
     return {id:p.id_processo,principal:p.id_instituicao,participant:p.id_instituicao_participante,sigla:p.sigla_if_principal,year:p.ano_ingresso,edital:p.edital_original,type:p.tipo_selecao,mechanism:p.mecanismo_original,level:p.nivel_documental,quality:p.grau_evidencia,docs:docs.length,docIds:docs,evidence:ev.length,fieldLinks:fields.length,offers,signals,action:p.proxima_acao_documental,limits:p.pendencias_limites,url:p.fonte_principal_url};
   });
   const offers=t.Ofertas.map(o=>{
-    const p=processMap.get(o.id_processo),campus=campusMap.get(o.id_campus),candidate=campus?.id_instituicao;
-    // A joint process does not assign every offer to both institutions.
-    const institution=p&&candidate&&institutions.has(candidate)&&[p.id_instituicao,p.id_instituicao_participante].includes(candidate)?candidate:null;
+    const institution=offerInstitution_(o,processMap.get(o.id_processo),campusMap,institutions);
     const qs=quota.get(o.id_oferta)||[],ds=demand.get(o.id_oferta)||[],qValues=qs.filter(r=>r.quantidade_vagas!==null).length,dValues=ds.filter(r=>r.candidatos_publicados!==null).length,signals=[];
     if(!institution)signals.push('NO_INSTITUTION');
     if(!o.fonte_url)signals.push('NO_SOURCE');

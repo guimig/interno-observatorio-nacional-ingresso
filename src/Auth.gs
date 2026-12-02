@@ -110,7 +110,7 @@ function apiAuthVerify(input,code) {
     otp.hash=null; p.setProperty(prop,JSON.stringify(otp));
     const token=key+'.'+mac_(secret,'token:'+key+':'+Utilities.getUuid()+':'+Utilities.getUuid());
     p.setProperty('AUTH_SESSION_'+key,JSON.stringify({email,role:user.role,hash:sessionHash_(secret,token),expires:now+AUTH.sessionMs}));
-    return {session:token,email,role:user.role,expires:now+AUTH.sessionMs};
+    return {session:token,email,role:user.role,expires:now+AUTH.sessionMs,serverNow:now};
   });
 }
 function apiAuthLogout(token) {

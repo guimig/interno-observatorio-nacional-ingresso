@@ -1,4 +1,4 @@
-# Instalação do piloto restrito — v0.10.3-dev
+# Instalação do piloto restrito — v0.10.4-dev
 
 ## Objetivo e limites
 
@@ -58,3 +58,5 @@ Base consultada via conector de planilhas, VS004, conteúdo 0.75, esquema 1.0-rc
 Não foi encontrado projeto Apps Script correspondente na busca por Observatório nas contas DAP e funcional; não há ação conectada para criação/configuração de projeto Apps Script no fluxo utilizado. H00 foi preparado para execução futura no editor; H01–H12 e acesso externo ainda não realizados.
 
 Complemento: para H11, executar pilotPerformance_ depois do pré-diagnóstico H00 e registrar exclusivamente resultados agregados. Não interpretar medições simuladas como latência real.
+
+Revisar também [PRE_IMPLANTACAO.md](PRE_IMPLANTACAO.md), com os riscos residuais de OTP, permissões, concorrência e aceite adicional.
