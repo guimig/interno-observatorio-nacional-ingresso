@@ -31,3 +31,7 @@ As listas retornadas na inicialização são limitadas a 40 opções (mais a ref
 ## UX7 — comparação interna por coorte
 
 Na área Acompanhamento, compare duas instituições distintas em um ano de ingresso exato. A mesma leitura sustenta ambas; recortes compartilhados ficam identificados, ofertas atribuídas exigem vínculo campus/processo, e quantidades de registros não representam universo real nem indicador de desempenho. O quadro distingue denominador ausente e campos preenchidos. Não agrega vagas, inscrições ou pessoas. A comparação pública permanece apenas sintética.
+
+## UX10 — acessibilidade e desempenho
+
+Navegação principal com foco no título da área, atalho para conteúdo, marcação aria-current e cabeçalhos de tabela com scope. Diálogos possuem nome acessível e fechamento por Escape; estado de consulta aria-busy e paginação anunciada. Limpeza dos resultados obsoletos ao trocar coorte, atualizar ou encerrar a sessão. Não guardar dados científicos em cache persistente nesta fase. pilotPerformance_ mede sete leituras representativas sequenciais, duração de servidor e tamanho em caracteres do JSON; nenhum dado de linha é registrado. Medições reais, concorrência, leitor de tela e auditoria WCAG ainda pendentes. Testar H11 conforme roteiro.

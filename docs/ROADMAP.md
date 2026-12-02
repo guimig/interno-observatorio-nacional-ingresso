@@ -80,3 +80,7 @@ PR #10 (UX4–UX6) e PR #11 (UX7–UX9, demonstração sintética) integrados ap
 ## UX7 interno — v0.10.2-dev
 
 Comparação autenticada por duas instituições e ano exato, usando a mesma leitura do modelo. Separa participação de titularidade, explicita recortes compartilhados e exclui ofertas sem vínculo institucional dos perfis. Somente contagens e presença de campos, sem somar vagas ou demanda. Validar CI, integrar após UX3. Próxima etapa UX10, revisão de acessibilidade, latência real e contrato E10-C. Nenhuma publicação ou alteração da base.
+
+## UX10 — v0.10.3-dev
+
+Refinamento de navegação por teclado, títulos acessíveis de diálogos, limpeza de sessão, carregamento e invalidação de resultados, além de função editor-only pilotPerformance_ para H11. PR dependente de UX7 interno (#13) e UX3 (#12). Testes Chromium e simulados não substituem aferição no Apps Script ou auditoria assistiva. Próxima etapa: consolidar CI/merges e E10-C, contrato de exportação somente de release aprovado; publicação e aplicação científica continuam bloqueadas até piloto e autorização.
