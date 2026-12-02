@@ -148,3 +148,30 @@ function qualityAudit_(q){
 }
 function apiQualityAudit(session,q){authenticated_(session);return qualityAudit_(q);}
 function includeQualidade_(){return HtmlService.createHtmlOutputFromFile('Qualidade').getContent();}
+
+// I10.B: read stored control results as historical records, not live diagnostics.
+// Only the two explicitly defined governance tables may be queried.
+const QUALITY_RECORDED=Object.freeze({
+  Auditoria_integridade:{status:'status_snapshot',fields:['id_controle','tipo_controle','tabela_origem','campo_origem','tabela_destino','campo_destino','cardinalidade','obrigatoriedade','criterio','registros_examinados','ausentes_ou_nao_aplicaveis','validos','inconsistentes','status_snapshot','interpretacao','referencia_snapshot'],search:['id_controle','tipo_controle','tabela_origem','campo_origem','tabela_destino','campo_destino','criterio','referencia_snapshot']},
+  Validacao:{status:'status',fields:['id_controle','grupo','natureza','tabela','teste','resultado_atual','referencia_inicial','criterio_esperado','status','unidade','interpretacao','proxima_acao','tipo_verificacao'],search:['id_controle','grupo','natureza','tabela','teste','criterio_esperado','tipo_verificacao']}
+});
+function qualityRecorded_(q){
+  if(!q||typeof q!=='object'||Array.isArray(q)||!Object.prototype.hasOwnProperty.call(QUALITY_RECORDED,q.source)||typeof q.token!=='string'||!q.token||q.token.length>300||!Number.isInteger(q.page)||q.page<1||q.page>100000||![10,25,50].includes(q.limit)||typeof q.status!=='string'||q.status.length>100||typeof q.search!=='string'||q.search.length>160)throw Error('Consulta de controles registrados inválida.');
+  const spec=QUALITY_RECORDED[q.source],raw=batchRead_(['Versoes','Catalogo_tabelas','Dicionario']),version=currentVersion_(raw.Versoes),token=versionKey_(version);
+  if(q.token!==token)throw Error('A versão da base mudou. Atualize a visão geral.');
+  const catalog=qualityRows_('Catalogo_tabelas',raw.Catalogo_tabelas,APP.tables.Catalogo_tabelas,'nome_aba'),found=catalog.ids.get(q.source)||[];
+  if(found.length!==1||found[0].data.chave_primaria!=='id_controle')throw Error('Chave do controle não confirmada no catálogo.');
+  const metadata=qualityRows_('Dicionario',raw.Dicionario,QUALITY.dictionary,'id_campo');
+  const fields=metadata.rows.filter(x=>x.data.tabela===q.source).map(x=>x.data.cabecalho_atual);
+  if(spec.fields.some(f=>fields.filter(x=>x===f).length!==1))throw Error('Projeção de controles não confirmada no dicionário.');
+  const matrix=pilotRanges_(["'"+q.source+"'"])[0];
+  const m=qualityRows_(q.source,matrix,spec.fields,'id_controle');
+  if(m.rows.some(x=>!x.data.id_controle||m.ids.get(x.data.id_controle).length!==1))throw Error('Controles com identidade ausente ou duplicada; confira a fonte.');
+  const records=m.rows.map(x=>x.data),counts=new Map(),term=normalized_(q.search);
+  for(const x of records){const k=x[spec.status];counts.set(k,(counts.get(k)||0)+1);}
+  const statuses=[...counts].map(([status,count])=>({status,count})).sort((a,b)=>String(a.status??'').localeCompare(String(b.status??''),'pt-BR'));
+  const rows=records.filter(x=>(!q.status||x[spec.status]===q.status)&&matches_(x,spec.search,term)).sort((a,b)=>a.id_controle.localeCompare(b.id_controle,'pt-BR',{numeric:true}));
+  if(versionKey_(currentVersion_(batchRead_(['Versoes']).Versoes))!==token)throw Error('A base mudou durante a consulta. Tente novamente.');
+  return {mode:'CONTROLES_REGISTRADOS_NAO_REEXECUTADOS',source:q.source,version,token,registered:records.length,statuses,...page_(rows,q.page,q.limit),limitation:q.source==='Auditoria_integridade'?'Resultados históricos, preservados na referência_snapshot de cada controle. Não são medições da versão consultada; exemplos detalhados não fazem parte da projeção.':'Resultados registrados em Validação, não testes reexecutados. A tabela não possui referência de snapshot por linha; não inferir versão de execução. Os valores e unidades são literais.'};
+}
+function apiQualityRecorded(session,q){authenticated_(session);return qualityRecorded_(q);}
