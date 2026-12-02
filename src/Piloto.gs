@@ -113,6 +113,27 @@ function pilotReadSmoke_() {
 
 // H11: optional editor-only measurements of representative reads. No cache,
 // authentication changes, writes, outbound mail or logging of row content.
+// I11.A: separate bounded measurement of quality reads, no browser endpoint or stored data.
+function pilotQualityPerformance_(){
+  const checks=[],startedAll=Date.now(),budgetMs=120000;
+  let token=null;
+  function measure(id,fn){
+    if(Date.now()-startedAll>=budgetMs){checks.push({id,status:'BLOCKED',message:'Limite preventivo de tempo atingido.'});return null;}
+    const started=Date.now();
+    try{const r=fn();checks.push({id,status:'PASS',elapsedMs:Math.max(0,Date.now()-started),responseChars:JSON.stringify(r).length});return r;}
+    catch(_){checks.push({id,status:'BLOCKED',elapsedMs:Math.max(0,Date.now()-started),message:'Leitura não concluída; verifique referência, contrato e quotas.'});return null;}
+  }
+  const initial=measure('QUALITY_REFERENCE',()=>{token=versionKey_(currentVersion_(batchRead_(['Versoes']).Versoes));return {referenceLocated:true};});
+  const groups=Object.keys(QUALITY.groups),sources=Object.keys(QUALITY_RECORDED);
+  if(initial){
+    for(const group of groups)measure('QUALITY_'+group,()=>qualityAudit_({group,token,page:1,limit:25,level:'',code:''}));
+    for(const source of sources)measure('RECORDED_'+source,()=>qualityRecorded_({source,token,page:1,limit:25,status:'',search:''}));
+    measure('VERSION_UNCHANGED',()=>{if(versionKey_(currentVersion_(batchRead_(['Versoes']).Versoes))!==token)throw Error('Referência alterada.');return {unchanged:true};});
+  }
+  const result={app:APP.version,mode:'EDITOR_READ_ONLY_QUALITY_PERFORMANCE',checkedAt:new Date().toISOString(),checks,allChecksPassed:checks.length===groups.length+sources.length+2&&checks.every(x=>x.status==='PASS'),warning:'Uma página por consulta, execução sequencial. Limite preventivo entre chamadas, não interrompe chamada em andamento. Caracteres JSON não são bytes; não mede navegador, concorrência ou validade científica.'};
+  console.info(JSON.stringify(result));return result;
+}
+
 function pilotPerformance_(){
   const checks=[];let bootstrap=null;
   function measure(id,fn){
@@ -183,6 +204,7 @@ function pilotEvidenceSpecs_(){return {
   SMOKE:{run:()=>pilotReadSmoke_(),mode:'EDITOR_READ_ONLY_SMOKE',flag:'allChecksPassed',checks:['BOOTSTRAP_READ','PROCESS_DETAIL',...Object.keys(CURATION.entities).map(n=>'CURATION_READ_'+n),'VERSION_UNCHANGED']},
   METRICS:{run:()=>pilotMetricsRead_(),mode:'EDITOR_READ_ONLY_METRICS',flag:'allChecksPassed',checks:['METRIC_CATALOG','METRIC_OBSERVATIONS_Indicadores','METRIC_OBSERVATIONS_Trajetoria','VERSION_UNCHANGED']},
   QUANTITATIVE:{run:()=>pilotQuantitativeRead_(),mode:'EDITOR_READ_ONLY_QUANTITATIVE',flag:'allChecksPassed',checks:['QUANT_VERSION','QUANT_OFFER','QUANT_HISTORY','VERSION_UNCHANGED']},
+  QUALITY_PERFORMANCE:{run:()=>pilotQualityPerformance_(),mode:'EDITOR_READ_ONLY_QUALITY_PERFORMANCE',flag:'allChecksPassed',checks:['QUALITY_REFERENCE',...Object.keys(QUALITY.groups).map(g=>'QUALITY_'+g),...Object.keys(QUALITY_RECORDED).map(t=>'RECORDED_'+t),'VERSION_UNCHANGED']},
   PERFORMANCE:{run:()=>pilotPerformance_(),mode:'EDITOR_READ_ONLY_PERFORMANCE',flag:'allChecksPassed',checks:['BOOTSTRAP','OFFER_PAGE','RESEARCH_DASHBOARD','PROFILE','COMPARISON','SCOPE_CHOICES','VERSION_UNCHANGED']}
 };}
 function pilotEvidenceReference_(){
@@ -205,13 +227,13 @@ function pilotEvidenceRun_(phase){
       const matches=rows.filter(x=>x&&x.id===id),r=matches[0];
       const status=matches.length===1&&['PASS','BLOCKED'].includes(r.status)?r.status:'NOT_RUN';
       const check={id,status};
-      if(phase==='PERFORMANCE'&&status==='PASS'&&Number.isSafeInteger(r.elapsedMs)&&r.elapsedMs>=0&&Number.isSafeInteger(r.responseChars)&&r.responseChars>=0){check.elapsedMs=r.elapsedMs;check.responseChars=r.responseChars;}
+      if((phase==='PERFORMANCE'||phase==='QUALITY_PERFORMANCE')&&status==='PASS'&&Number.isSafeInteger(r.elapsedMs)&&r.elapsedMs>=0&&Number.isSafeInteger(r.responseChars)&&r.responseChars>=0){check.elapsedMs=r.elapsedMs;check.responseChars=r.responseChars;}
       return check;
     });
     out.reason='REFERENCE_UNAVAILABLE';const after=pilotEvidenceReference_();
     if(versionKey_(before)!==versionKey_(after))out.reason='REFERENCE_CHANGED';
     else if(p.getProperty('PILOT_ROUND_ID')!==roundId)out.reason='ROUND_CHANGED';
-    else if(!result||result.app!==APP.version||result.mode!==spec.mode||result[spec.flag]!==true||rows.length!==spec.checks.length||out.checks.some(x=>x.status!=='PASS'||(phase==='PERFORMANCE'&&x.elapsedMs===undefined)))out.reason='CHECKS_BLOCKED';
+    else if(!result||result.app!==APP.version||result.mode!==spec.mode||result[spec.flag]!==true||rows.length!==spec.checks.length||out.checks.some(x=>x.status!=='PASS'||((phase==='PERFORMANCE'||phase==='QUALITY_PERFORMANCE')&&x.elapsedMs===undefined)))out.reason='CHECKS_BLOCKED';
     else {out.status='PASS';out.reason='OK';}
   }catch(_){/* Never copy raw provider exceptions or row content into an evidence summary. */}
   out.finishedAt=new Date().toISOString();console.info(JSON.stringify(out));return out;
@@ -221,3 +243,5 @@ function pilotEvidenceSmoke_(){return pilotEvidenceRun_('SMOKE');}
 function pilotEvidenceMetrics_(){return pilotEvidenceRun_('METRICS');}
 function pilotEvidenceQuantitative_(){return pilotEvidenceRun_('QUANTITATIVE');}
 function pilotEvidencePerformance_(){return pilotEvidenceRun_('PERFORMANCE');}
+
+function pilotEvidenceQualityPerformance_(){return pilotEvidenceRun_('QUALITY_PERFORMANCE');}
