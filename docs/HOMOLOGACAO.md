@@ -54,3 +54,5 @@ Após H00–H12, utilizar o roteiro ENSAIO_CIENTIFICO.md para pré-ensaio soment
 ## Complemento I8 — registro de evidências
 
 Na versão 0.11.5-dev, usar o roteiro EVIDENCIAS_HOMOLOGACAO.md para associar os diagnósticos H00 e H11 à mesma rodada, versão e referência científica e registrar H01–H12 manualmente. O deferimento de H04 não completa o piloto integral. Todos os resultados do validador mantêm canApply e canDeploy falsos.
+
+Complemento I11.A (0.11.10-dev): H11 requer também pilotEvidenceQualityPerformance_ após H00 na mesma rodada e referência, com medição dos seis grupos de auditoria e duas fontes de controles registrados. Guardar quality_performance.json junto de performance.json. Aprovação formal não substitui medição real ou revisão humana. Ver EVIDENCIAS_HOMOLOGACAO.md.
