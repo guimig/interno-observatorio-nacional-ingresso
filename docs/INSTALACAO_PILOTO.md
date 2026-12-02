@@ -64,3 +64,8 @@ Revisar também [PRE_IMPLANTACAO.md](PRE_IMPLANTACAO.md), com os riscos residuai
 Complemento v0.11.0-dev: o pacote inclui Indicadores.gs e Indicadores.html. H00 verifica 22 tabelas/263 campos e 19 projeções de chaves; executar também pilotMetricsRead_ após H00. A verificação de 19 tabelas/198 campos acima é uma fotografia histórica, não resultado real da nova versão.
 
 Complemento v0.11.1-dev: pacote inclui Quantitativos.gs e Quantitativos.html. H00 prevê 23 tabelas, 297 campos e 20 projeções de chaves. Após H00 executar pilotMetricsRead_ e pilotQuantitativeRead_. Os números de testes simulados não substituem verificação no Google.
+
+
+## Complemento de consolidação I7 — 0.11.4-dev (candidata)
+
+Antes de usar o pacote, conferir CI integral aprovada para o commit de origem. Ver docs/CONSOLIDACAO_CANDIDATA.md. O pacote de 21 arquivos inclui EnsaioCientifico.gs, somente leitura. Executar o verificador em checkout privado: node scripts/verify-pilot.cjs DIRETORIO_EXTRAIDO 0.11.4-dev e conferir o SHA-256 do relatório com a origem confiável. A verificação local não habilita implantação nem substitui H00–H12. Os números históricos deste documento não equivalem a teste real da candidata.
