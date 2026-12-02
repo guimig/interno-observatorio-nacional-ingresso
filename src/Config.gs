@@ -1,5 +1,5 @@
 const APP = Object.freeze({
-  version: '0.10.4-dev',
+  version: '0.11.0-dev',
   spreadsheetId: '1Y7r1Ctbwo3wAeLEakke6L4p-tT8Z0tM7SDTK2HUeOag',
   schema: '1.0-rc9', environment: 'HOMOLOGACAO', maxPage: 100,
   tables: {
@@ -19,6 +19,9 @@ const APP = Object.freeze({
     Historico: ['id_historico','id_instituicao_historica','sigla_if_epoca_original','ingresso_intervalo_original','ano_ingresso_exato','semestre_ingresso_exato'],
     Qualidade_dados: ['id_qualidade','situacao','definicao'],
     Mecanismos: ['id_mecanismo','familia','modalidade_especifica'],
+    Metricas: ['id_metrica','nome','unidade','dimensao','definicao_metodologica','numerador','denominador','formula_conceitual','universo_unidade_analise','regra_agregacao','ponderacao','fonte_metodologica','restricoes_comparabilidade','situacao','chave_analitica','operador_analitico','fonte_operacional','unidade_contagem','requisito_denominador','modo_escopo','chaves_compatibilidade','politica_ausencia','politica_qualidade','natureza_referencia','limite_inferencia'],
+    Indicadores: ['id_indicador','id_alvo','ano_ingresso','data_referencia','indicador_original','numerador','denominador','unidade_original','valor','definicao_universo','fonte_url','qualidade_limite','id_metrica','natureza_valor','unidade_analise','id_documento_url_candidato','ids_documentos_url_ambiguos','status_correspondencia_url'],
+    Trajetoria: ['id_trajetoria','sigla_if_universo_original','unidade_escopo','curso_original','ano_periodo_original','coorte_original','grupo','mecanismo_original','tipo_dado','indicador_original','numerador','denominador','valor','unidade_original','id_documento','fonte_url','localizador','limite_interpretacao','data_consulta','id_metrica','natureza_valor','id_instituicao'],
     Versoes: ['id_versao','ambiente','papel_registro','versao_conteudo','versao_esquema','id_arquivo','situacao','situacao_aprovacao'],
     Catalogo_tabelas: ['nome_aba','chave_primaria'],
     Dicionario: ['tabela','cabecalho_atual','nome_tecnico','tipo_dado']
@@ -28,7 +31,7 @@ const APP = Object.freeze({
     Processo_documento:'id_vinculo',Evidencias:'id_evidencia',Evidencia_alvo:'id_vinculo',Campi:'id_campus',
     Cursos:'id_curso',Modalidades_cotas:'id_modalidade',Cotas_modalidade:'id_registro_cota',
     Demanda_modalidade:'id_demanda_modalidade',Demanda_historica:'id_demanda_historica',Historico:'id_historico',
-    Qualidade_dados:'id_qualidade',Mecanismos:'id_mecanismo'
+    Qualidade_dados:'id_qualidade',Mecanismos:'id_mecanismo',Metricas:'id_metrica',Indicadores:'id_indicador',Trajetoria:'id_trajetoria'
   },
   explore: ['Instituicoes','Processos','Ofertas']
 });
