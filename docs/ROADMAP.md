@@ -1,7 +1,7 @@
 # Roteiro de desenvolvimento interno — E10-A
 
-- A.1: preservar o leitor rc9, versionar em Git, estabelecer testes de regressão. Protótipo v0.1.0 preservado; v0.2.0-dev em revisão.
-- A.2: autenticação por e-mail autorizado, sessão com expiração e revogação, autorização server-side, administração de acessos. Piloto real e revisão de segurança pendentes.
+- A.1: preservar o leitor rc9, versionar em Git, estabelecer testes de regressão. Protótipo v0.1.0 preservado; v0.2.0-dev integrada (PR #1).
+- A.2: autenticação por e-mail autorizado, sessão com expiração e revogação, autorização server-side, administração de acessos. Testes CI aprovados e PR #1 integrado; piloto real e revisão de segurança pendentes.
 - A.3: criar formulários por entidade, primeiro Documentos e Evidencias; gravação apenas em cópia isolada. Definir contrato de alteração, identificadores estáveis, revisão esperada, validação de FK e dicionário, registro auditável, idempotência e rollback. Não permitir edição arbitrária de células.
 - A.4: processos, ofertas, regras, cotas, demanda; curadoria, revisão científica, importação por lote, trilha e checkpoints. Acesso de escrita só após testes e aceite.
 - C: exportação de recortes homologados para futura interface pública independente. Nenhuma publicação automática de dados brutos.
@@ -12,10 +12,18 @@
 1. Implantador + usuário externo de outro Workspace e, se a política permitir, e-mail sem conta Google.
 2. Código válido, inválido, expirado e reutilizado; reenvio e limites; acesso não cadastrado, inativo, revogado e alteração de perfil.
 3. Chamada direta de cada endpoint sem sessão e com sessão falsa; usuário não administrador não pode listar ou alterar acessos.
-4. Conferir que a base não foi compartilhada com os pesquisadores e que o escopo Sheets é de leitura.
+4. Conferir que a base não foi compartilhada com os pesquisadores e que somente a fila isolada recebe gravações; escopo Sheets ampliado para staging na A.3.
 5. Testar duas sessões concorrentes; a mais recente substitui a anterior. Verificar comportamento ao atualizar o navegador e logout.
 6. Testar UI móvel, latência e quotas, política de envio e acesso externo. Não ativar em produção sem aceite.
 
 ## Ponto de retomada
 
-2026-12-02: v0.2.0-dev, E10-A.2. Código e testes de simulação preparados; implantação e teste de entrega real do código pendentes. A.3 ainda sem escrita científica. PL007/PL008 e base de homologação não alterados.
+2026-12-02: v0.3.0-dev, E10-A.3. PR #1 integrado após CI verde. Contrato real consultado: conteúdo v0.72, esquema rc9; Documentos, Evidencias e Qualidade_dados conferidos. Fila separada, propostas de inclusão/alteração e revisão independente preparadas. Nenhum acesso direto à planilha para pesquisadores, nenhum write científico, nenhuma implantação. PL007/PL008 e base de homologação não alterados.
+
+## A.3 — critérios de homologação e próxima entrega
+
+- Criar fila por setupCuration_ em projeto de teste; confirmar ID distinto, marcador e permissões restritas. Não criar registros artificiais na pesquisa.
+- Simular dois pesquisadores de organizações diferentes e um revisor; submeter documento/evidência, observar antes/depois, confirmar visibilidade e proibir autoaprovação.
+- Testar envio repetido, erro de transporte, alteração de versão, conflito de registro, FK ausente, capacidade, configuração errada e revogação de sessão. Verificar que a base documental não recebeu nenhuma gravação.
+- Fazer ensaio de aplicação em cópia isolada com contrato de eventos, chaves estáveis, relações, log, versão, aprovação e checkpoint. Não promover automaticamente; definir tratamento de duas propostas conflitantes antes de escrita real.
+- Próximo módulo de formulários: Processos; depois Ofertas e suas dependências; reaproveitar motor de propostas. Atribuir IDs definitivos somente no fluxo de aplicação validado.

@@ -2,9 +2,9 @@
 
 Aplicação Google Apps Script restrita a pesquisadores autorizados. Desenvolvimento em GitHub privado, independente do futuro GitHub Pages público.
 
-## Estado atual: v0.2.0-dev (E10-A.2)
+## Estado atual: v0.3.0-dev (E10-A.3 — fila de curadoria)
 
-A consulta documental v0.1.0 foi preservada. Esta etapa adiciona autenticação por código temporário de e-mail, sessão revogável e cadastro de usuários. Os dados científicos ainda são somente leitura. Nenhuma alteração à base de homologação e nenhuma implantação remota realizada.
+A consulta documental v0.1.0 foi preservada. Esta etapa adiciona autenticação por código temporário de e-mail, sessão revogável e cadastro de usuários. Os dados científicos permanecem somente leitura; propostas e revisões são gravadas exclusivamente em uma fila separada. Nenhuma alteração à base de homologação e nenhuma implantação remota realizada.
 
 ### Acesso de pesquisadores de qualquer organização
 
@@ -16,7 +16,7 @@ Perfis: ADMIN (administração de acessos e leitura), RESEARCHER, REVIEWER, READ
 
 1. Criar projeto independente em https://script.google.com/ com conta autorizada a ler a base de homologação. Usar manifesto e arquivos de src; habilitar serviço avançado Sheets v4 (e API no projeto Cloud próprio, se for o caso).
 2. Em Configurações > Propriedades do script, configurar AUTH_SECRET com 32 bytes aleatórios em hexadecimal (64 caracteres; gerar localmente com `openssl rand -hex 32`) e AUTH_USERS_JSON como JSON: `{"admin@example.org":{"role":"ADMIN","active":true}}`. Substituir pelo e-mail real do responsável. Nunca inserir segredo ou cadastro real no Git. Não usar o exemplo como segredo. Após implantação, gerir usuários pela tela Administrativa, não editar simultaneamente as propriedades manualmente.
-3. Autorizar somente Sheets readonly e MailApp. O manifesto mantém MYSELF por segurança até o teste inicial. Em Implantar > Testar implantações, usar /dev como implantador; validar entrada por e-mail, consultas, administração e saída. Não distribuir /dev (apenas editores do projeto).
+3. Autorizar Sheets (leitura e escrita, necessária para a fila isolada) e MailApp. O escopo é amplo, mas o código não oferece gravação na base científica; usar conta de implantação com mínimo acesso necessário. O manifesto mantém MYSELF por segurança até o teste inicial. Em Implantar > Testar implantações, usar /dev como implantador; validar entrada por e-mail, consultas, administração e saída. Não distribuir /dev (apenas editores do projeto).
 4. Para piloto externo, criar implantação versionada /exec como implantador; depois de revisar segurança, selecionar acesso a qualquer usuário (ANYONE_ANONYMOUS se política permitir, ou ANYONE para contas Google de domínios distintos). A página de login poderá ser acessível por terceiros, porém os dados e operações exigem sessão autorizada. Não ativar implantação como executável de API. Se a política da organização impedir acesso externo ou envio, resolver com a administração do Workspace antes do piloto; não contornar políticas.
 5. Testar com e-mail de outra organização, não autorizado, revogado, código reutilizado, permissões e limites. Conferir logs, cotas e dados reais antes de ampliar acesso. Manter a implantação restrita se falhar. Para reversão, desativar a implantação candidata ou retornar a uma versão anterior restrita (MYSELF); nunca publicar v0.1.0 para terceiros, pois ela não tinha autenticação interna. Para revogar todas as sessões, rotacionar AUTH_SECRET e remover registros AUTH_SESSION_* / AUTH_OTP_* em manutenção controlada.
 
@@ -30,13 +30,21 @@ Base de homologação 1.0-rc9, 44 abas; VS004, ambiente HOMOLOGACAO. O ID fixo d
 - src/Config.gs / Repository.gs / Services.gs: contrato, consultas e fronteira de autorização.
 - src/Index.html: login, área de pesquisa e administração responsivas.
 - src/appsscript.json: escopos de leitura e envio de código; acesso MYSELF por padrão.
-- tests/test.cjs e tests/auth.test.cjs: simulações Node, sem acesso à base real. Executar `node tests/test.cjs && node tests/auth.test.cjs`.
+- tests/test.cjs e tests/auth.test.cjs: simulações Node, sem acesso à base real. Executar `node tests/test.cjs && node tests/auth.test.cjs && node tests/curation.test.cjs`.
 - docs/ROADMAP.md: plano e critérios de homologação; ponto de retomada.
 
 ## Limites e decisões
 
-Autenticação por e-mail prova acesso à caixa postal, não é MFA; sujeita a comprometimento do e-mail, indisponibilidade/quotas e abuso de pedidos. Os limites reduzem abuso, mas não eliminam exaustão de execuções da plataforma. A UI não usa conteúdo de dados como HTML. Nenhum dado científico é escrito nesta versão. Script Properties não são um banco de auditoria; trilha durável e controle de concorrência das escritas científicas estão na próxima etapa. Não publicar dados nem mudar status de liberação sem aprovação.
+Autenticação por e-mail prova acesso à caixa postal, não é MFA; sujeita a comprometimento do e-mail, indisponibilidade/quotas e abuso de pedidos. Os limites reduzem abuso, mas não eliminam exaustão de execuções da plataforma. A UI não usa conteúdo de dados como HTML. Nenhum dado científico é escrito nesta versão. O cadastro de acesso permanece em Script Properties; a fila de curadoria usa eventos aditivos em planilha distinta, mas ainda não tem política de backup/recuperação homologada. Não é um log inviolável frente ao editor da planilha. Não publicar dados nem mudar status de liberação sem aprovação.
 
 Documentação: https://developers.google.com/apps-script/guides/web ; https://developers.google.com/apps-script/reference/base/session ; https://developers.google.com/apps-script/manifest/web-app-api-executable ; https://developers.google.com/apps-script/reference/mail/mail-app .
 
-Histórico do protótipo anterior disponível no Git. Próximo passo: piloto A.2 em ambiente isolado, depois A.3 (formulários e escrita com trilha).
+Histórico do protótipo anterior disponível no Git. Próximo passo: piloto A.2/A.3 em ambiente isolado, depois aplicação controlada em cópia de testes e expansão para Processos/Ofertas.
+
+## Fila de curadoria documental — piloto A.3
+
+Após configurar o segredo e o primeiro administrador, executar **setupCuration_** uma vez no editor Apps Script, como implantador. A função cria uma NOVA planilha privada com Curadoria_config e Curadoria_eventos; registra o ID e marcador nas Script Properties. Nunca apontar essas propriedades para a base de pesquisa, um backup, ou outra planilha. Não compartilhar a fila com pesquisadores; não editar eventos diretamente. Reexecutar apenas para verificar a fila existente. Se a criação falhar parcialmente, inspecionar manualmente a fila isolada e as propriedades; não apagar nem redirecionar dados automaticamente.
+
+Na aba Curadoria (ADMIN/REVIEWER/RESEARCHER), propor inclusão de documento/evidência ou alteração de registro existente. Campos editáveis são definidos explicitamente no servidor; listas de IDs são lidas da base de homologação. Cada proposta exige justificativa, preserva o antes/depois dos campos alterados, identidade do autor, horário, versão e fingerprint do registro. Repetir a mesma requisição não duplica eventos. A fila usa valores RAW e bloqueio cooperativo. O revisor/administrador não pode decidir a própria proposta. Aprovação revalida a referência atual, mas **não aplica** alterações à base principal. Inclusões não reservam ID definitivo; relações documentais, normalização de datas e governança de versão precisam de etapa própria.
+
+Limite inicial: 2.000 eventos por fila; não há descarte automático. Pesquisador vê apenas as próprias propostas; revisor e administrador veem todas. E-mails dos autores e revisores ficam somente na fila privada. O estado de aprovação é científico/provisório; não é publicação nem indicação de atualização do conteúdo. Falha de concorrência manual na origem ainda exige reconciliação humana. Evitar implantação externa sem homologação da autenticação, segurança e permissões.
