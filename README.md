@@ -108,3 +108,7 @@ Seletores limitados a 40 opções por página, consulta incremental autenticada 
 ### UX7 interno (v0.10.2-dev)
 
 Comparar instituições na área Acompanhamento, por ano de ingresso exato e mesma referência. Contagens de registros e presença documental/quantitativa, não indicadores de qualidade. Sem dados publicados ou escrita científica.
+
+### UX10 (v0.10.3-dev)
+
+Estados de consulta e foco, navegação e diálogos acessíveis, limpeza de sessão e ferramenta de medição editor-only pilotPerformance_. Homologação real H11 e teste com tecnologia assistiva ainda necessários. Nenhum deploy.

@@ -1,4 +1,4 @@
-# Instalação do piloto restrito — v0.10.1-dev
+# Instalação do piloto restrito — v0.10.3-dev
 
 ## Objetivo e limites
 
@@ -56,3 +56,5 @@ Registrar os resultados, sem incluir e-mails, tokens, segredo, planilha de fila 
 Base consultada via conector de planilhas, VS004, conteúdo 0.75, esquema 1.0-rc9, estado EM_HOMOLOGACAO/NAO_SUBMETIDA. 19 cabeçalhos com 198 campos esperados presentes e sem duplicidades; 16 projeções de conteúdo com chaves coerentes no catálogo/dicionário. Foram conferidas 26.144 chaves preenchidas nessas 16 tabelas, sem duplicidade observada. Versão 0.75 conferida novamente ao final. Não equivale a snapshot transacional nem validação global de FKs/linhas vazias. Nenhuma gravação na base.
 
 Não foi encontrado projeto Apps Script correspondente na busca por Observatório nas contas DAP e funcional; não há ação conectada para criação/configuração de projeto Apps Script no fluxo utilizado. H00 foi preparado para execução futura no editor; H01–H12 e acesso externo ainda não realizados.
+
+Complemento: para H11, executar pilotPerformance_ depois do pré-diagnóstico H00 e registrar exclusivamente resultados agregados. Não interpretar medições simuladas como latência real.

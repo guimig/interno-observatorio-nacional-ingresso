@@ -110,3 +110,26 @@ function pilotReadSmoke_() {
     warning:'Amostra de leitura; sem gravação, autenticação externa ou validação científica global.'};
   console.info(JSON.stringify(result));return result;
 }
+
+// H11: optional editor-only measurements of representative reads. No cache,
+// authentication changes, writes, outbound mail or logging of row content.
+function pilotPerformance_(){
+  const checks=[];let bootstrap=null;
+  function measure(id,fn){
+    const started=Date.now();
+    try{const r=fn(),json=JSON.stringify(r);checks.push({id,status:'PASS',elapsedMs:Date.now()-started,responseChars:json.length});return r}
+    catch(_){checks.push({id,status:'BLOCKED',elapsedMs:Date.now()-started,message:'Leitura não concluída; verifique a referência e quotas.'});return null}
+  }
+  bootstrap=measure('BOOTSTRAP',bootstrap_);
+  if(bootstrap){
+    const token=bootstrap.token,ifs=bootstrap.filters.institutions,years=bootstrap.filters.years.filter(y=>/^\d{4}$/.test(y));
+    measure('OFFER_PAGE',()=>explore_({table:'Ofertas',token,page:1,limit:25}));
+    measure('RESEARCH_DASHBOARD',()=>researchDashboard_({token,kind:'offer',page:1,limit:25}));
+    if(ifs.length)measure('PROFILE',()=>researchProfile_(ifs[0].id,token));
+    if(ifs.length>1&&years.length)measure('COMPARISON',()=>researchComparison_({token,a:ifs[0].id,b:ifs[1].id,year:years[years.length-1]}));
+    measure('SCOPE_CHOICES',()=>choiceLookupCur_({entity:'Cotas_modalidade',scope:null,kind:'scope',token,term:'',page:1,selected:null}));
+    measure('VERSION_UNCHANGED',()=>{if(versionKey_(currentVersion_(batchRead_(['Versoes']).Versoes))!==token)throw new Error('Versão mudou');return {unchanged:true}});
+  }
+  const result={app:APP.version,mode:'EDITOR_READ_ONLY_PERFORMANCE',checkedAt:new Date().toISOString(),checks,allChecksPassed:checks.length===7&&checks.every(c=>c.status==='PASS'),warning:'Amostra sequencial: tempos do servidor e tamanho em caracteres JSON, não tempos de navegador, bytes transmitidos, concorrência, SLA ou autorização de deploy.'};
+  console.info(JSON.stringify(result));return result;
+}
