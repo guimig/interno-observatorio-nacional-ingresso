@@ -1,0 +1,93 @@
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),{chromium}=require('playwright');
+const root=path.resolve(__dirname,'..'),src=path.join(root,'src'),out=path.join(root,'dist','ui-preview');
+const read=n=>fs.readFileSync(path.join(src,n),'utf8');
+const html=read('Index.html').replace('<?!= includeCuradoria_() ?>',read('Curadoria.html')).replace('<?!= includeCuradoriaLote_() ?>',read('CuradoriaLote.html')).replace('<?!= includeCuradoriaPlano_() ?>',read('CuradoriaPlano.html'));
+const sample=fs.readFileSync(path.join(root,'preview/public/index.html'),'utf8');
+assert.ok(!sample.includes('1Y7r1Ctbwo3wAeLEakke6L4p-tT8Z0tM7SDTK2HUeOag'));
+assert.ok(!/google\.script|https?:\/\//.test(sample),'public preview must be standalone and offline');
+fs.mkdirSync(out,{recursive:true});
+async function visible(p,sel){await p.locator(sel).first().waitFor({state:'visible',timeout:10000})}
+async function hidden(p,sel){await p.locator(sel).first().waitFor({state:'hidden',timeout:10000})}
+async function noOverflow(p){const dims=await p.evaluate(()=>({width:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth}));assert.ok(dims.scroll<=dims.width+2,JSON.stringify(dims))}
+function installMock(role){
+  window.__calls=[];
+  const process={id_processo:'PS001',sigla_if_principal:'IF SIM',ano_ingresso:'2027',edital_original:'SIM 01',tipo_selecao:'Regular',mecanismo_original:'Prova objetiva',nivel_documental:'D4',escopo:'Recorte fictício'};
+  const institution={id_instituicao:'IF001',sigla:'IF SIM',uf:'SC',denominacao:'Instituição simulada',evidencia_regular:'Fonte de teste'};
+  const offer={id_oferta:'OF001',id_processo:'PS001',sigla_if_original:'IF SIM',campus_original:'Unidade simulada',curso_original:'Informática',ano_ingresso:'2027',turno_original:'Integral',quantidade_vagas:'0',situacao:'Simulação'};
+  const schema={Documentos:{label:'Documento',fields:[['id_documento','Documento','text',false,30],['fonte_url','Fonte','url',true,120]]}};
+  const responses={
+    apiAuthRequest:()=>({message:'Código solicitado (simulação).'}),
+    apiAuthVerify:()=>({session:'synthetic-session',email:'pesquisador@example.test',role}),
+    apiAuthLogout:()=>({ok:true}),
+    apiBootstrap:()=>({token:'synthetic',version:{content:'demo',schema:'rc9',app:'0.9.0-dev'},counts:{instituicoes:2,processos:3,ofertas:4},filters:{institutions:[{id:'IF001',label:'IF SIM'}],years:['2027'],types:['Regular'],mechanisms:[{id:'ME001',label:'Prova objetiva'}]},overview:{institutionCoverage:[{key:'Fonte de teste',label:'Fonte de teste',count:1},{key:null,label:'Não informado',count:1}],processTypes:[{key:'Regular',label:'Regular',count:3}],offerYears:[{key:'2027',label:'2027',count:4}]}}),
+    apiExplore:(s,q)=>({page:1,pages:1,total:q.search==='inexistente'?0:1,rows:q.search==='inexistente'?[]:[{Instituicoes:institution,Processos:process,Ofertas:offer}[q.table]]}),
+    apiProcessDetail:()=>({process,documents:[],evidence:[],fieldLinks:[]}),
+    apiAdminUsers:()=>[{email:'pesquisador@example.test',role,active:true}],
+    apiCurateInit:()=>({version:'demo',entity:'Documentos',token:'synthetic',schema,options:{targets:{Documentos:[{id:'D001',label:'Edital de seleção'},{id:'D002',label:'Retificação'}]}},scoped:false,needsScope:false,scopes:[],scope:null,defaults:{},immutable:[]}),
+    apiCurateLoad:()=>({record:{id_documento:'D001',fonte_url:'https://example.test/'},beforeHash:'synthetic'}),
+    apiCurateList:()=>({total:0,page:1,pages:1,rows:[]})
+  };
+  function mockRunner(success,failure){
+    return new Proxy({},{
+      get(_target,name){
+        if(name==='withSuccessHandler')return fn=>mockRunner(fn,failure);
+        if(name==='withFailureHandler')return fn=>mockRunner(success,fn);
+        return (...args)=>{
+          window.__calls.push({name,args});
+          queueMicrotask(()=>{
+            try{
+              if(!responses[name])throw Error('RPC inesperada: '+String(name));
+              success(responses[name](...args));
+            }catch(e){failure(e)}
+          });
+        };
+      }
+    });
+  }
+  window.google={script:{run:mockRunner(()=>{},()=>{})}};
+}
+(async()=>{
+  const browser=await chromium.launch({headless:true});let count=0;
+  try{
+    for(const [label,viewport,role] of [['desktop',{width:1440,height:1000},'ADMIN'],['mobile',{width:390,height:844},'RESEARCHER'],['leitor',{width:800,height:900},'READER']]){
+      const page=await browser.newPage({viewport});const errors=[];page.on('pageerror',e=>errors.push(e.message));
+      await page.route('**/*',r=>r.abort());
+      await page.evaluate(installMock,role);
+      await page.setContent(html);
+      await visible(page,'#login');await noOverflow(page);
+      if(label==='desktop')await page.screenshot({path:path.join(out,'interno-login.png'),fullPage:true});
+      await page.locator('#loginEmail').fill('pesquisador@example.test');await page.locator('#requestCode').click();await visible(page,'#verifyForm');
+      await page.locator('#loginCode').fill('12345678');await page.locator('#verifyCode').click();await visible(page,'#overviewCharts .panel');
+      await hidden(page,'#loginWrap');await noOverflow(page);
+      if(label!=='leitor')await page.screenshot({path:path.join(out,'interno-visao-geral-'+label+'.png'),fullPage:true});
+      await page.locator('#themeToggle').click();assert.equal(await page.locator('html').getAttribute('data-theme'),'dark');
+      if(label==='desktop')await page.screenshot({path:path.join(out,'interno-tema-escuro.png'),fullPage:true});
+      await page.locator('#themeToggle').click();
+      await page.locator('#stats .stat-card').nth(2).click();await visible(page,'#results tbody tr');assert.equal(await page.locator('#navExplore').getAttribute('aria-current'),'page');await noOverflow(page);
+      await page.locator('#search').fill('inexistente');await page.locator('#filters button[type=submit]').click();await visible(page,'#emptyResults');
+      await page.locator('#clearFilters').click();await visible(page,'#results tbody tr');await hidden(page,'#emptyResults');
+      await page.locator('#pageSize').selectOption('50');await page.waitForFunction(()=>window.__calls.some(x=>x.name==='apiExplore'&&x.args[1].limit===50));
+      await page.locator('#results tbody button').click();await visible(page,'#detail');await page.locator('#close').click();await hidden(page,'#detail');
+      if(label==='desktop'){await page.locator('#navAdmin').click();await visible(page,'#adminUsers tbody tr');await hidden(page,'#explorePanel')}
+      else await hidden(page,'#navAdmin');
+      if(role==='READER')await hidden(page,'#openCurate');
+      else {
+        await page.locator('#openCurate').click();await visible(page,'#curForm');await page.locator('#curOperation').selectOption('UPDATE');await visible(page,'#curTargetSearch');await page.locator('#curTargetSearch').fill('retificacao');assert.equal(await page.locator('#curTarget option').count(),2);assert.equal(await page.locator('#curTarget option').nth(1).getAttribute('value'),'D002');await noOverflow(page);
+        if(label==='desktop')await page.screenshot({path:path.join(out,'interno-curadoria.png'),fullPage:true});
+      }
+      await page.locator('#logout').click();await visible(page,'#loginWrap');await hidden(page,'#workspace');assert.equal(await page.locator('#stats .stat-card').count(),0);assert.equal(await page.locator('#curTarget option').count(),0);assert.deepEqual(errors,[]);await page.close();console.log('OK interno '+label);count++;
+    }
+    for(const [label,viewport] of [['desktop',{width:1440,height:1000}],['mobile',{width:390,height:844}]]){
+      const p=await browser.newPage({viewport});const errors=[];p.on('pageerror',e=>errors.push(e.message));await p.route('**/*',r=>r.abort());await p.setContent(sample);
+      assert.equal(await p.locator('#nOffers').textContent(),'10');assert.equal(await p.locator('#nProcesses').textContent(),'8');await noOverflow(p);
+      await p.screenshot({path:path.join(out,'publico-'+label+'.png'),fullPage:true});
+      await p.locator('#region').selectOption('Sul');assert.equal(await p.locator('#nOffers').textContent(),'3');assert.equal(await p.locator('#nProcesses').textContent(),'2');
+      await p.locator('#search').fill('inexistente');await visible(p,'#empty');assert.equal(await p.locator('#nOffers').textContent(),'0');
+      await p.locator('#clear').click();await hidden(p,'#empty');assert.equal(await p.locator('#rows tr').count(),10);
+      await p.locator('#rows button').first().click();await visible(p,'#detail');await p.locator('#close').click();await hidden(p,'#detail');assert.deepEqual(errors,[]);await p.close();console.log('OK público '+label);count++;
+    }
+    fs.copyFileSync(path.join(root,'preview/public/index.html'),path.join(out,'publico-demonstracao.html'));
+    console.log(count+' cenários de navegador aprovados (RPC e dados simulados).');
+  }finally{await browser.close()}
+})().catch(e=>{console.error(e);process.exitCode=1});

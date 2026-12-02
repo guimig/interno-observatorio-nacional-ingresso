@@ -7,10 +7,18 @@ function page_(rows, page, limit) {
   const current = Math.min(page,pages);
   return {total:rows.length,page:current,pages,rows:rows.slice((current-1)*limit,current*limit)};
 }
+function distribution_(rows,field) {
+  const counts=new Map();
+  for(const row of rows){const key=row[field]??null;counts.set(key,(counts.get(key)||0)+1);}
+  return [...counts.entries()].map(([key,count])=>({key,label:key===null?'Não informado':key,count})).sort((a,b)=>b.count-a.count||a.label.localeCompare(b.label,'pt-BR'));
+}
+function overview_(t) {
+  return {institutionCoverage:distribution_(t.Instituicoes,'evidencia_regular'),processTypes:distribution_(t.Processos,'tipo_selecao'),offerYears:distribution_(t.Ofertas,'ano_ingresso')};
+}
 function bootstrap_() {
   const s = snapshot_(['Instituicoes','Processos','Ofertas','Mecanismos']);
   const t = s.tables;
-  return {version:s.version, token:s.token, counts:{instituicoes:t.Instituicoes.length,processos:t.Processos.length,ofertas:t.Ofertas.length},
+  return {version:s.version, token:s.token, overview:overview_(t), counts:{instituicoes:t.Instituicoes.length,processos:t.Processos.length,ofertas:t.Ofertas.length},
     filters:{institutions:t.Instituicoes.map(i=>({id:i.id_instituicao,label:i.sigla})).sort((a,b)=>a.label.localeCompare(b.label)), years:[...new Set(distinct_(t.Processos,'ano_ingresso').concat(distinct_(t.Ofertas,'ano_ingresso')))].sort(), types:distinct_(t.Processos,'tipo_selecao'), mechanisms:t.Mecanismos.map(m=>({id:m.id_mecanismo,label:m.modalidade_especifica||m.familia}))}};
 }
 function explore_(q) {

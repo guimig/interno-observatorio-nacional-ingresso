@@ -26,3 +26,23 @@ jobs:
             dist/pilot-checksums.json
           if-no-files-found: error
           retention-days: 14
+  ui:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-package-lock playwright@1.65.1
+      - run: npx playwright install chromium
+      - run: node tests/ui.test.cjs
+      - name: Prévia visual (dados sintéticos)
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ui-preview-synthetic
+          path: dist/ui-preview/
+          if-no-files-found: warn
+          retention-days: 14

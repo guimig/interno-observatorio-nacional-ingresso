@@ -60,3 +60,7 @@
 - Pacote de instalação com manifesto restrito, checksums e CI sem deploy. Identidade das chaves das projeções fixada no contrato.
 - Passos para vinculação local via clasp documentados em docs/INSTALACAO_PILOTO.md. Nenhum projeto criado, nenhuma credencial configurada, nenhuma fila real criada.
 - Retomada obrigatória: criação do projeto independente vazio pela conta autorizada, envio do pacote, H00 real, setupCuration_, H00/leituras e H01–H12. Só após homologação, aplicação científica em cópia isolada e recuperação integral.
+
+## UX1 — ciclo pré-implantação solicitado em 02/12/2026
+
+v0.9.0-dev: preservar autenticação, curadoria e portões; visão geral, navegação por áreas, login, tema, filtros, paginação, busca de referências e estados vazios; prévia pública independente apenas com dados fictícios. Teste de navegador com RPC simulada e capturas de desktop/celular; sem deploy, dados reais, configuração de Pages ou escrita científica. Próximos passos: revisão visual com pesquisadores, homologação H00–H12, otimização de listas por consulta incremental, fluxo científico de aplicação em cópia isolada e contrato de exportação pública E10-C. Não promover prévia a site público sem aprovação explícita.
