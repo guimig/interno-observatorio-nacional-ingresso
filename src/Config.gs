@@ -1,5 +1,5 @@
 const APP = Object.freeze({
-  version: '0.7.0-dev',
+  version: '0.8.0-dev',
   spreadsheetId: '1Y7r1Ctbwo3wAeLEakke6L4p-tT8Z0tM7SDTK2HUeOag',
   schema: '1.0-rc9', environment: 'HOMOLOGACAO', maxPage: 100,
   tables: {
@@ -22,6 +22,13 @@ const APP = Object.freeze({
     Versoes: ['id_versao','ambiente','papel_registro','versao_conteudo','versao_esquema','id_arquivo','situacao','situacao_aprovacao'],
     Catalogo_tabelas: ['nome_aba','chave_primaria'],
     Dicionario: ['tabela','cabecalho_atual','nome_tecnico','tipo_dado']
+  },
+  primaryKeys: {
+    Instituicoes:'id_instituicao',Processos:'id_processo',Ofertas:'id_oferta',Documentos:'id_documento',
+    Processo_documento:'id_vinculo',Evidencias:'id_evidencia',Evidencia_alvo:'id_vinculo',Campi:'id_campus',
+    Cursos:'id_curso',Modalidades_cotas:'id_modalidade',Cotas_modalidade:'id_registro_cota',
+    Demanda_modalidade:'id_demanda_modalidade',Demanda_historica:'id_demanda_historica',Historico:'id_historico',
+    Qualidade_dados:'id_qualidade',Mecanismos:'id_mecanismo'
   },
   explore: ['Instituicoes','Processos','Ofertas']
 });

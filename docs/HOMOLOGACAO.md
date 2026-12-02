@@ -1,4 +1,4 @@
-# Roteiro de homologação do ambiente interno (v0.7.0-dev)
+# Roteiro de homologação do ambiente interno (v0.8.0-dev)
 
 ## Pré-condições
 
@@ -6,6 +6,10 @@
 - Copiar todos os arquivos de src; habilitar manifesto e Sheets v4. O repositório é a fonte do código; não copiar tokens, .clasp.json ou segredos para Git.
 - Configurar Script Properties AUTH_SECRET (32 bytes aleatórios em hex) e AUTH_USERS_JSON (um administrador ativo, com e-mail real). Ver README. Executar setupCuration_ no editor. Conferir ID da fila distinto da base e proteção/compartilhamento. Não usar a base principal como staging.
 - Autorizar escopos Sheets e MailApp. Manter webapp MYSELF, USER_DEPLOYING, abrir teste /dev. A versão anterior não deve ser publicada externamente. Não implantar API executable.
+
+## H00 — pré-diagnóstico
+
+Seguir [INSTALACAO_PILOTO.md](INSTALACAO_PILOTO.md). Executar pilotPreflight_ antes e depois da criação isolada da fila; depois pilotReadSmoke_. Fonte, configuração de autenticação, quota, fila e consultas devem ser verificadas no Google. Não enviar OTP nem efetuar gravação por H00. Falha bloqueia piloto externo. H00 em simulação não equivale a execução real.
 
 ## Execução e critérios
 

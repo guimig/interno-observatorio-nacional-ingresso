@@ -32,6 +32,7 @@ test('mudanca durante consulta detectada',()=>{changeOnRead=true;assert.throws((
 test('esquema divergente rejeitado',()=>{fixture.Versoes[1][4]='2.0';assert.throws(()=>query(),/Esquema incompatível/)});
 test('reordenacao de colunas e adicao opcional toleradas',()=>{fixture.Ofertas=fixture.Ofertas.map((r,i)=>[...r.slice().reverse(),i===0?'campo_novo':'teste']);assert.equal(query().rows[0].id_oferta,'OF001')});
 test('chave duplicada rejeitada',()=>{fixture.Ofertas.push(fixture.Ofertas[1]);assert.throws(()=>query(),/Chave ausente ou duplicada/)});
+test('chave do catálogo diferente da identidade contratada rejeitada',()=>{const row=fixture.Catalogo_tabelas.find(r=>r[0]==='Ofertas');row[1]='id_processo';assert.throws(()=>query(),/Chave do catálogo incompatível/)});
 test('campo removido rejeitado',()=>{fixture.Ofertas=fixture.Ofertas.map(r=>r.slice(1));assert.throws(()=>query(),/Campo obrigatório/)});
 test('campo sem dicionario rejeitado',()=>{fixture.Dicionario=fixture.Dicionario.filter(r=>!(r[0]==='Ofertas'&&r[1]==='curso_original'));assert.throws(()=>query(),/Campo não declarado/)});
 test('proveniencia com documentos e evidencias',()=>{const r=run(`processDetail_('PS049','${token}')`);assert.equal(r.documents[0].document.id_documento,'D001');assert.equal(r.evidence[0].localizador,'1.4');assert.equal(r.fieldLinks[0].campo_tecnico,'mecanismo_original')});

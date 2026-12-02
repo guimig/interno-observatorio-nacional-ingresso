@@ -1,0 +1,112 @@
+// H00: editor-only read-only readiness checks. Never send email, write Sheets,
+// create a queue, change a deployment, or include credentials/records in logs.
+function pilotRanges_(ranges) {
+  const response=Sheets.Spreadsheets.Values.batchGet(APP.spreadsheetId,{
+    ranges,majorDimension:'ROWS',valueRenderOption:'FORMATTED_VALUE'
+  });
+  if(!response.valueRanges||response.valueRanges.length!==ranges.length)throw new Error('Resposta incompleta no pré-diagnóstico.');
+  return response.valueRanges.map(x=>x.values||[]);
+}
+function pilotHeaders_(names) {
+  const matrices=pilotRanges_(names.map(n=>"'"+n+"'!1:1"));
+  return Object.fromEntries(names.map((n,i)=>[n,(matrices[i][0]||[]).map(v=>String(v).trim())]));
+}
+function pilotHeaderCheck_(name,headers) {
+  const named=headers.filter(Boolean);
+  if(!named.length||new Set(named).size!==named.length)throw new Error('Cabeçalho ausente ou duplicado: '+name);
+  if(APP.tables[name].some(k=>!headers.includes(k)))throw new Error('Campo obrigatório do aplicativo ausente: '+name);
+}
+function pilotContractCheck_() {
+  const raw=batchRead_(['Versoes','Catalogo_tabelas','Dicionario']);
+  const version=currentVersion_(raw.Versoes),token=versionKey_(version),contract=readContract_(raw);
+  const names=Object.keys(APP.tables),projected=Object.keys(APP.primaryKeys);
+  const headers=pilotHeaders_(names);
+  for(const name of names)pilotHeaderCheck_(name,headers[name]);
+  const keyCols=projected.map(n=>{
+    const key=projectionKey_(contract,n),col=colA1_(headers[n].indexOf(key)+1);
+    if(!col)throw new Error('Chave ausente: '+n);
+    return "'"+n+"'!"+col+'2:'+col;
+  });
+  const data=pilotRanges_(keyCols);
+  const tables=projected.map((n,i)=>{
+    const keys=data[i].map(r=>String(r[0]??'')).filter(v=>v!=='');
+    const duplicates=keys.length-new Set(keys).size;
+    if(duplicates)throw new Error('Chaves preenchidas duplicadas: '+n);
+    return {table:n,fields:APP.tables[n].length,key:APP.primaryKeys[n],nonEmptyKeys:keys.length,duplicates};
+  });
+  if(versionKey_(currentVersion_(batchRead_(['Versoes']).Versoes))!==token)throw new Error('Versão alterada durante o pré-diagnóstico. Repita.');
+  return {version,headersChecked:names.length,fieldsChecked:names.reduce((n,t)=>n+APP.tables[t].length,0),
+    projectedTables:tables.length,nonEmptyKeys:tables.reduce((n,t)=>n+t.nonEmptyKeys,0),tables,
+    limitation:'Contagem de chaves preenchidas, não prova inexistência de linhas sem chave, integridade de FKs, snapshot transacional ou completude científica.'};
+}
+function pilotCheck_(checks,id,fn) {
+  try {
+    const detail=fn();
+    checks.push({id,status:'PASS',detail});
+  }catch(e){
+    // Owner-only diagnostic; never log raw provider errors, tokens or data.
+    checks.push({id,status:'BLOCKED',detail:{message:'Verificação não concluída. Consulte a configuração e o roteiro H00.'}});
+  }
+}
+function pilotPreflight_() {
+  const checks=[],p=authProps_();
+  pilotCheck_(checks,'SOURCE_CONTRACT',pilotContractCheck_);
+  pilotCheck_(checks,'AUTH_CONFIG',()=>{
+    authSecret_(p);const u=Object.values(roster_(p));return {registered:u.length,active:u.filter(x=>x.active).length,admins:u.filter(x=>x.active&&x.role==='ADMIN').length};
+  });
+  pilotCheck_(checks,'MAIL_QUOTA',()=>{
+    const remaining=MailApp.getRemainingDailyQuota();
+    if(!Number.isFinite(remaining)||remaining<1)throw new Error('Sem quota para teste de envio.');
+    return {remaining,mailSent:false};
+  });
+  pilotCheck_(checks,'STAGING_CONFIG',()=>{
+    const q=readQueueCur_(p),a=auditQueueCur_(q);
+    if(a.remaining<2)throw new Error('Fila sem capacidade para piloto.');
+    return {eventCount:a.eventCount,proposalCount:a.proposalCount,remaining:a.remaining,digest:a.digest,batches:a.batches,isolated:true};
+  });
+  const result={app:APP.version,mode:'EDITOR_READ_ONLY_PREFLIGHT',checkedAt:new Date().toISOString(),
+    readyForRestrictedPilot:checks.every(c=>c.status==='PASS'),checks,
+    warning:'Não valida entrega real de OTP, permissões de compartilhamento, acesso externo, escritas reais ou recuperação. Não é autorização de implantação pública.'};
+  console.info(JSON.stringify(result));return result;
+}
+function pilotSampleScope_(entity) {
+  const field=scopeFieldCur_(entity),h=pilotHeaders_([entity])[entity];
+  pilotHeaderCheck_(entity,h);
+  const col=colA1_(h.indexOf(field)+1);
+  const rows=pilotRanges_(["'"+entity+"'!"+col+'2:'+col])[0];
+  const row=rows.find(r=>typeof r[0]==='string'&&r[0]!=='');
+  if(!row)return null;
+  return scopeCur_(entity,row[0],false);
+}
+function pilotReadSmoke_() {
+  const started=Date.now(),checks=[];
+  let token=null;
+  pilotCheck_(checks,'BOOTSTRAP_READ',()=>{
+    const b=bootstrap_();token=b.token;
+    return {version:b.version.content,counts:b.counts};
+  });
+  if(token){
+    pilotCheck_(checks,'PROCESS_DETAIL',()=>{
+      const s=snapshot_(['Processos'],token),id=s.tables.Processos[0]?.id_processo;
+      if(!id)throw new Error('Sem processo de referência.');
+      const r=processDetail_(id,token);
+      return {documents:r.documents.length,evidence:r.evidence.length,fieldLinks:r.fieldLinks.length};
+    });
+    for(const entity of Object.keys(CURATION.entities)){
+      pilotCheck_(checks,'CURATION_READ_'+entity,()=>{
+        const scope=scopeFieldCur_(entity)?pilotSampleScope_(entity):null;
+        if(scopeFieldCur_(entity)&&!scope)throw new Error('Sem recorte de referência.');
+        const s=sourceCur_(token,entity,scope),defaults=scopeDefaultsCur_(s,entity,scope),options=optionsCur_(s,entity);
+        return {rows:s.tables[entity].length,targets:options.targets[entity].length,defaultFields:Object.keys(defaults).length,scoped:!!scope};
+      });
+    }
+    pilotCheck_(checks,'VERSION_UNCHANGED',()=>{
+      if(versionKey_(currentVersion_(batchRead_(['Versoes']).Versoes))!==token)throw new Error('Versão alterada.');
+      return {unchanged:true};
+    });
+  }
+  const result={app:APP.version,mode:'EDITOR_READ_ONLY_SMOKE',checkedAt:new Date().toISOString(),elapsedMs:Date.now()-started,
+    allChecksPassed:checks.length===Object.keys(CURATION.entities).length+3&&checks.every(c=>c.status==='PASS'),checks,
+    warning:'Amostra de leitura; sem gravação, autenticação externa ou validação científica global.'};
+  console.info(JSON.stringify(result));return result;
+}
