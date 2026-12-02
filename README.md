@@ -132,3 +132,7 @@ Atalhos de pesquisa para consulta e curadoria, com confirmação de versão/alvo
 ### I5.A — Ensaio científico somente leitura (v0.11.3-dev)
 
 Verificação privada do plano aprovado e da cópia científica; simulação tipada em memória, sem alterações. Ver docs/ENSAIO_CIENTIFICO.md. Executar node tests/rehearsal.test.cjs; não habilita gravação. O ensaio real depende de homologação e cópia distinta configurada pelo implantador.
+
+### I6 — Interface responsiva (0.11.4-dev)
+
+Tabelas de indicadores e detalhes quantitativos com cartões em telas pequenas, cabeçalhos semânticos e fechamento fixo. Ver docs/UX_INTERNA_RESPONSIVA.md. Teste local limitado ao pacote 0.11.1-dev com novo renderer; validar candidata completa em CI e no Google.

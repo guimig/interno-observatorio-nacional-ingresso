@@ -109,3 +109,8 @@ v0.11.2-dev, dependente de I2–I3 (#21) e I1 (#20). Atalhos de Acompanhamento p
 ## Checkpoint interno I5.A — 02/12/2026
 
 PR #21 aprovado em CI (135 verificações internas, 6 cenários de navegador no total; inclui o código do #20). Ambos integrados à main, versão 0.11.1-dev, commit 1f0e49f02e585b8f135e662fc58521d314e135b7. PR #22 ainda pendente de CI ao registrar este checkpoint. I5.A v0.11.3-dev: ensaio científico privado de leitura e simulação em memória contra cópia distinta, plano regenerado e digest, alvos, chaves, valores brutos/formulados e consistência da fila/referência; limites conservadores, nenhum gravador. 13 testes locais aprovados com hashes dos arquivos confirmados no repositório; regressão integrada aguarda CI. Retomar #22 e I5.A, homologar pacote no editor (H00–H12) e realizar ensaio em cópia isolada antes de implementar aplicação científica. Face pública congelada; nenhuma implantação, escrita científica ou cópia real.
+
+
+## Checkpoint I6 — 02/12/2026
+
+Main 0.11.1-dev, CI #21 aprovado e pacote baixado conferido (20/20 hashes SHA-256). #22 e #23 aguardam check-runs. I6 candidata 0.11.4-dev: cartões responsivos para indicadores, cotas e demanda por modalidade, cabeçalhos associados, foco e fechamento fixo de detalhes; desktop preservado. Quatro testes locais com o pacote 0.11.1-dev e somente Indicadores.html alterado, blob confirmado. CI integrada e H00–H12 ainda pendentes. Ver UX_INTERNA_RESPONSIVA.md. Retomar validação dos PRs empilhados e homologação restrita; I5.B somente em cópia distinta. Nenhuma escrita, implantação ou publicação.
