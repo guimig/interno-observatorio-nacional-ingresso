@@ -76,3 +76,7 @@ Acompanhamento de sinais observáveis, cobertura documental e quantitativa, perf
 ## UX3 — retomada, v0.10.1-dev
 
 PR #10 (UX4–UX6) e PR #11 (UX7–UX9, demonstração sintética) integrados após CI. UX3 implementa seleção inicial de até 40 opções por lista, pesquisa paginada no servidor, preservação de seleção e isolamento dos alvos quantitativos. Validar regressão e navegador antes de integrar. Próximas prioridades: UX10 (acessibilidade, desempenho e consistência de estados), comparação interna descritiva e contrato E10-C de exportação aprovada. H00–H12 e aplicação científica continuam pendentes; nenhuma implantação ou publicação.
+
+## UX7 interno — v0.10.2-dev
+
+Comparação autenticada por duas instituições e ano exato, usando a mesma leitura do modelo. Separa participação de titularidade, explicita recortes compartilhados e exclui ofertas sem vínculo institucional dos perfis. Somente contagens e presença de campos, sem somar vagas ou demanda. Validar CI, integrar após UX3. Próxima etapa UX10, revisão de acessibilidade, latência real e contrato E10-C. Nenhuma publicação ou alteração da base.

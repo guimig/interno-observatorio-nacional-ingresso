@@ -104,3 +104,7 @@ Subabas de proposta individual, importação e fila/revisão. A alternância pre
 ### UX3 (v0.10.1-dev)
 
 Seletores limitados a 40 opções por página, consulta incremental autenticada e preservação de seleções fora do resultado. Alvos de cotas/demanda continuam restritos ao recorte. Sem gravação científica; a medição de latência e quotas no Apps Script real continua pendente.
+
+### UX7 interno (v0.10.2-dev)
+
+Comparar instituições na área Acompanhamento, por ano de ingresso exato e mesma referência. Contagens de registros e presença documental/quantitativa, não indicadores de qualidade. Sem dados publicados ou escrita científica.

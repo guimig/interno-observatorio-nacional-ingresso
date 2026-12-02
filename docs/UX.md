@@ -27,3 +27,7 @@ Nova área de acompanhamento autenticada, com sinais de conferência e paginaç�
 ## UX3 — busca paginada de referências
 
 As listas retornadas na inicialização são limitadas a 40 opções (mais a referência atual, se fora da primeira página). Listas grandes têm pesquisa sem acentos, paginação e debounce; a seleção existente não é apagada por um filtro. O servidor valida sessão, papel, entidade, tipo de opção, recorte e versão; lê apenas a tabela de referência pertinente, ou o recorte quantitativo. O servidor ainda percorre a tabela para filtrar: não é índice persistente nem cache. Testar latência, quotas e acessibilidade no Google antes de implantar. Rótulos de seleções fora da página podem inicialmente aparecer apenas pelo ID até nova busca.
+
+## UX7 — comparação interna por coorte
+
+Na área Acompanhamento, compare duas instituições distintas em um ano de ingresso exato. A mesma leitura sustenta ambas; recortes compartilhados ficam identificados, ofertas atribuídas exigem vínculo campus/processo, e quantidades de registros não representam universo real nem indicador de desempenho. O quadro distingue denominador ausente e campos preenchidos. Não agrega vagas, inscrições ou pessoas. A comparação pública permanece apenas sintética.
