@@ -79,3 +79,5 @@ Para a versão 0.11.5-dev, seguir também [EVIDENCIAS_HOMOLOGACAO.md](EVIDENCIAS
 A candidata 0.11.7-dev inclui checkpoint na referência (23 abas/298 campos) e Qualidade.gs/Qualidade.html (23 arquivos no pacote). A área Qualidade é exclusivamente diagnóstica; verificar os seis grupos durante o piloto e registrar tempos/limitações. Não editar metadados para forçar aprovação. Ver REFERENCIA_CIENTIFICA.md e AUDITORIA_QUALIDADE_INTERNA.md.
 
 Complemento I10.B (0.11.8-dev): a área Qualidade inclui Controles registrados. Conferir leitura de Auditoria_integridade e Validacao separada das verificações atuais, sem considerar os resultados históricos como nova auditoria. Os 23 arquivos de src e o manifesto restrito permanecem o pacote previsto.
+
+Complemento I10.C (0.11.9-dev): conferir no piloto os vínculos DOCUMENTAL de Regras, Revisoes, Revisao_documento e Documento_relacao, com projeções parciais, além dos três domínios de Evidencia_alvo. Não interpretar sinais como confirmação da autenticidade ou autorização de correção. Pacote de 23 arquivos e manifesto restrito preservados.
