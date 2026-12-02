@@ -5,7 +5,7 @@ let fixture,reads,mutate;
 function col(a){return [...a].reduce((n,c)=>n*26+c.charCodeAt(0)-64,0)-1}
 function batch(id,q){assert.equal(id,config.spreadsheetId);reads++;return {valueRanges:q.ranges.map(r=>{
   const m=/^'([^']+)'(?:!(.*))?$/.exec(r);assert.ok(m,r);let v=fixture[m[1]];assert.ok(v,m[1]);
-  if(mutate&&reads===5&&m[1]==='Versoes')v=v.map((row,i)=>i===1?row.map((x,j)=>j===v[0].indexOf('versao_conteudo')?'0.99':x):row);
+  if(mutate&&reads===6&&m[1]==='Versoes')v=v.map((row,i)=>i===1?row.map((x,j)=>j===v[0].indexOf('versao_conteudo')?'0.99':x):row);
   if(!m[2])return {values:v};if(m[2]==='1:1')return {values:[v[0]]};const c=/^([A-Z]+)2:\1$/.exec(m[2]);assert.ok(c,r);const index=col(c[1]),values=v.slice(1).map(row=>[row[index]??'']);while(values.length&&values.at(-1)[0]==='')values.pop();return {values};
 })}}
 const ctx=vm.createContext({Sheets:{Spreadsheets:{Values:{batchGet:batch}}}});vm.runInContext(source,ctx);
