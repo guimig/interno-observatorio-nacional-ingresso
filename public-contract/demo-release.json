@@ -1,0 +1,88 @@
+{
+  "schemaVersion": "0.1.0-draft",
+  "mode": "DEMONSTRACAO",
+  "releaseId": "SIM-R01",
+  "contentVersion": "SIM-V01",
+  "approval": "NAO_APLICAVEL_DEMO",
+  "institutions": [
+    {
+      "id": "SIM-I01",
+      "name": "Instituição fictícia A",
+      "region": "Sul"
+    },
+    {
+      "id": "SIM-I02",
+      "name": "Instituição fictícia B",
+      "region": "Nordeste"
+    }
+  ],
+  "processes": [
+    {
+      "id": "SIM-P01",
+      "principalId": "SIM-I01",
+      "participantId": "SIM-I02",
+      "year": 2027,
+      "mechanism": "Prova objetiva"
+    },
+    {
+      "id": "SIM-P02",
+      "principalId": "SIM-I02",
+      "participantId": null,
+      "year": 2026,
+      "mechanism": "Histórico escolar"
+    }
+  ],
+  "offers": [
+    {
+      "id": "SIM-O01",
+      "processId": "SIM-P01",
+      "institutionId": "SIM-I01",
+      "year": 2027,
+      "campus": "Unidade fictícia A",
+      "course": "Curso fictício A",
+      "vacancies": 0
+    },
+    {
+      "id": "SIM-O02",
+      "processId": "SIM-P01",
+      "institutionId": "SIM-I02",
+      "year": 2027,
+      "campus": "Unidade fictícia B",
+      "course": "Curso fictício A",
+      "vacancies": null
+    },
+    {
+      "id": "SIM-O03",
+      "processId": "SIM-P02",
+      "institutionId": null,
+      "year": 2026,
+      "campus": "Unidade fictícia C",
+      "course": "Curso fictício B",
+      "vacancies": 40
+    }
+  ],
+  "documents": [
+    {
+      "id": "SIM-D01",
+      "type": "Edital fictício"
+    },
+    {
+      "id": "SIM-D02",
+      "type": "Retificação fictícia"
+    }
+  ],
+  "processDocuments": [
+    {
+      "processId": "SIM-P01",
+      "documentId": "SIM-D01"
+    },
+    {
+      "processId": "SIM-P01",
+      "documentId": "SIM-D02"
+    },
+    {
+      "processId": "SIM-P02",
+      "documentId": "SIM-D01"
+    }
+  ]
+}

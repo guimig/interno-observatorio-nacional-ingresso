@@ -1,0 +1,25 @@
+name: Contrato público demonstrativo
+on:
+  pull_request:
+    paths:
+      - 'public-contract/**'
+      - '.github/workflows/public-contract.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'public-contract/**'
+      - '.github/workflows/public-contract.yml'
+permissions:
+  contents: read
+jobs:
+  validate-demo:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node public-contract/test.cjs
+      - run: node public-contract/validate.cjs public-contract/demo-release.json
