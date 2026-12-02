@@ -2,7 +2,7 @@
 
 Aplicação Google Apps Script restrita a pesquisadores autorizados. Desenvolvimento em GitHub privado, independente do futuro GitHub Pages público.
 
-## Estado atual: v0.5.0-dev (E10-A.6 — cotas e demanda por modalidade)
+## Estado atual: v0.6.0-dev (E10-A.7 — importação em lote)
 
 A consulta documental v0.1.0 foi preservada. Esta etapa adiciona autenticação por código temporário de e-mail, sessão revogável e cadastro de usuários. Os dados científicos permanecem somente leitura; propostas e revisões são gravadas exclusivamente em uma fila separada. Nenhuma alteração à base de homologação e nenhuma implantação remota realizada.
 
@@ -62,3 +62,13 @@ Os formulários quantitativos exigem selecionar previamente a oferta ou a demand
 Cotas_modalidade é a fonte normalizada, não a visão auxiliar Cotas_oferta. Qualidade de ausência exige vazio; QD01 exige contagens, e vagas informadas exigem documento/localizador. Não duplicar par oferta–modalidade existente. Para Demanda_modalidade, resolver tipo de alvo, processo/recorte e instituição pela referência efetivamente cadastrada; não deduzir coorte. Chave documento–alvo–modalidade preservada. Razão candidatos/vaga não é editável: será calculada na etapa de aplicação somente com contagens válidas e denominador positivo. Não somar elegibilidades/opções como pessoas. Alertas não certificam conciliação científica.
 
 Ainda não há edição de indicadores, demanda agregada, histórico, regras ou definição de modalidades; esses contratos têm operadores/universos próprios. Não executar projeções, conciliações ou publicação automaticamente por aprovação individual. Antes da aplicação, construir lote aprovado com verificação de dependências, reconciliação das cotas e controle de versão.
+
+### Importação em lote (A.7)
+
+Na Curadoria, escolher uma entidade e, quando necessário, um recorte. A seção Importação em lote aceita TSV copiado de planilha ou arquivo .tsv/.txt, até 25 registros e 150.000 caracteres. O modelo usa operacao (INCLUIR ou ALTERAR), registro_id (vazio para inclusão, ID existente para alteração), justificativa e nomes técnicos dos campos. Célula vazia mantém valor anterior em ALTERAR; __NULO__ é marcador reservado de ausência explícita. No novo registro, campos de contexto fixo são resolvidos por referência conciliada, nunca por dedução de coorte.
+
+A prévia é obrigatória e não grava. Cada registro é validado, com antes/depois e alertas. Lote inválido não pode ser enviado. O servidor revalida todas as linhas e a assinatura da prévia, confirma a versão e a impressão do registro atual, detecta conflitos e grava eventos RAW em uma única chamada append à fila isolada. Repetir a mesma solicitação retorna os eventos existentes; reaproveitar o ID de lote com conteúdo diferente ou identificar gravação parcial bloqueia novas inclusões. Não há aplicação científica em lote.
+
+Propostas pendentes/aprovadas reservam conservadoramente a identidade candidata: uma alteração por registro, ou uma inclusão por chave composta/combinação indicativa. Isso pode exigir reconciliação humana quando recortes distintos têm identificação semelhante; rejeição libera a identidade. Uma aprovação não sobrescreve outra aprovação conflitante. O mecanismo não é uma certificação global de duplicidade documental nem transação sobre edições manuais da planilha. Até que exista aplicação/encerramento, aprovadas continuam reservando a identidade.
+
+Próximo passo: prévia de aplicação de propostas aprovadas em lote, confronto de dependências, regras de derivação e checkpoints; execução real somente após homologação do ambiente e da recuperação.

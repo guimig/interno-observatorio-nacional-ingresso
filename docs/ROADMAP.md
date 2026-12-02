@@ -18,7 +18,7 @@
 
 ## Ponto de retomada
 
-2026-12-02: v0.5.0-dev, E10-A.6. PR #3 integrado com CI verde. PR #2 integrado com CI verde. PR #1 integrado após CI verde. Contrato real consultado: conteúdo v0.72, esquema rc9; Documentos, Evidencias e Qualidade_dados conferidos. Fila separada, propostas de inclusão/alteração e revisão independente para Documentos, Evidencias, Processos, Ofertas, Campi, Cursos, Cotas_modalidade e Demanda_modalidade preparadas. Nenhum acesso direto à planilha para pesquisadores, nenhum write científico, nenhuma implantação. PL007/PL008 e base de homologação não alterados.
+2026-12-02: v0.6.0-dev, E10-A.7. PR #4 integrado com CI verde. PR #3 integrado com CI verde. PR #2 integrado com CI verde. PR #1 integrado após CI verde. Contrato real consultado: conteúdo v0.72, esquema rc9; Documentos, Evidencias e Qualidade_dados conferidos. Fila separada, propostas de inclusão/alteração e revisão independente para Documentos, Evidencias, Processos, Ofertas, Campi, Cursos, Cotas_modalidade e Demanda_modalidade preparadas. Nenhum acesso direto à planilha para pesquisadores, nenhum write científico, nenhuma implantação. PL007/PL008 e base de homologação não alterados.
 
 ## A.3 — critérios de homologação e próxima entrega
 
@@ -39,4 +39,10 @@
 - Consultar a oferta por ID e conferir apenas linhas correspondentes, inclusive blocos não contíguos e reordenação de colunas; medir latência/quotas reais.
 - Testar criação e atualização de par oferta–modalidade, zero/ausência, documento e qualidade, identidade imutável, revisão após alteração da fonte e denominador zero.
 - Demanda por oferta e histórica: validar vínculo polimórfico, instituição, recorte e coorte; não imputar valores; razão somente em futura aplicação com denominador positivo.
-- A.7: importação de propostas em lote e detecção de conflitos entre propostas. A.8/A.9: aplicação em cópia isolada, reconciliação de tabelas dependentes, checkpoint e registro de versão; PL007/PL008 pendentes. Não escrever na homologação antes da prova real.
+- A.7: importação de propostas TSV em lote, prévia assinada, detecção de conflitos e gravação idempotente em uma chamada na fila isolada. A.8/A.9: aplicação em cópia isolada, reconciliação de tabelas dependentes, checkpoint e registro de versão; PL007/PL008 pendentes. Não escrever na homologação antes da prova real.
+
+## A.7 — aceite e sequência
+
+- Testar TSV com campos multilinha, cabeçalho técnico, vazio vs __NULO__, lote inválido, conflito, atualização concorrente e recorte. Confirmar que a gravação integral em uma chamada e a detecção de repetição funcionam no Sheets real.
+- Testar falha de transporte com resultado incerto: repetir a mesma requisição; se detectar gravação parcial, bloquear e reconciliar manualmente.
+- A.8: prévia de aplicação controlada; distinguir aprovação de aplicação; verificar chaves, dependências e regras de transformação. A.9: checkpoint e ensaio de recuperação em cópia distinta. Não ativar escrita científica antes de homologação real da fila e autorização explícita.
