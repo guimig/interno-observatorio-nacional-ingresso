@@ -2,7 +2,7 @@
 
 Aplicação Google Apps Script restrita a pesquisadores autorizados. Desenvolvimento em GitHub privado, independente do futuro GitHub Pages público.
 
-## Estado atual: v0.3.0-dev (E10-A.3 — fila de curadoria)
+## Estado atual: v0.4.0-dev (E10-A.4/A.5 — expansão da curadoria)
 
 A consulta documental v0.1.0 foi preservada. Esta etapa adiciona autenticação por código temporário de e-mail, sessão revogável e cadastro de usuários. Os dados científicos permanecem somente leitura; propostas e revisões são gravadas exclusivamente em uma fila separada. Nenhuma alteração à base de homologação e nenhuma implantação remota realizada.
 
@@ -39,12 +39,18 @@ Autenticação por e-mail prova acesso à caixa postal, não é MFA; sujeita a c
 
 Documentação: https://developers.google.com/apps-script/guides/web ; https://developers.google.com/apps-script/reference/base/session ; https://developers.google.com/apps-script/manifest/web-app-api-executable ; https://developers.google.com/apps-script/reference/mail/mail-app .
 
-Histórico do protótipo anterior disponível no Git. Próximo passo: piloto A.2/A.3 em ambiente isolado, depois aplicação controlada em cópia de testes e expansão para Processos/Ofertas.
+Histórico do protótipo anterior disponível no Git. Próximo passo: piloto A.2–A.5 em ambiente isolado; preparar aplicação controlada em cópia de testes, cotas e demanda, sem escrita científica.
 
 ## Fila de curadoria documental — piloto A.3
 
 Após configurar o segredo e o primeiro administrador, executar **setupCuration_** uma vez no editor Apps Script, como implantador. A função cria uma NOVA planilha privada com Curadoria_config e Curadoria_eventos; registra o ID e marcador nas Script Properties. Nunca apontar essas propriedades para a base de pesquisa, um backup, ou outra planilha. Não compartilhar a fila com pesquisadores; não editar eventos diretamente. Reexecutar apenas para verificar a fila existente. Se a criação falhar parcialmente, inspecionar manualmente a fila isolada e as propriedades; não apagar nem redirecionar dados automaticamente.
 
-Na aba Curadoria (ADMIN/REVIEWER/RESEARCHER), propor inclusão de documento/evidência ou alteração de registro existente. Campos editáveis são definidos explicitamente no servidor; listas de IDs são lidas da base de homologação. Cada proposta exige justificativa, preserva o antes/depois dos campos alterados, identidade do autor, horário, versão e fingerprint do registro. Repetir a mesma requisição não duplica eventos. A fila usa valores RAW e bloqueio cooperativo. O revisor/administrador não pode decidir a própria proposta. Aprovação revalida a referência atual, mas **não aplica** alterações à base principal. Inclusões não reservam ID definitivo; relações documentais, normalização de datas e governança de versão precisam de etapa própria.
+Na aba Curadoria (ADMIN/REVIEWER/RESEARCHER), propor inclusão de documento/evidência/processo/oferta/campus/curso ou alteração de registro existente. Campos editáveis são definidos explicitamente no servidor; listas de IDs são lidas da base de homologação. Cada proposta exige justificativa, preserva o antes/depois dos campos alterados, identidade do autor, horário, versão e fingerprint do registro. Repetir a mesma requisição não duplica eventos. A fila usa valores RAW e bloqueio cooperativo. O revisor/administrador não pode decidir a própria proposta. Aprovação revalida a referência atual, mas **não aplica** alterações à base principal. Inclusões não reservam ID definitivo; relações documentais, normalização de datas e governança de versão precisam de etapa própria.
 
 Limite inicial: 2.000 eventos por fila; não há descarte automático. Pesquisador vê apenas as próprias propostas; revisor e administrador veem todas. E-mails dos autores e revisores ficam somente na fila privada. O estado de aprovação é científico/provisório; não é publicação nem indicação de atualização do conteúdo. Falha de concorrência manual na origem ainda exige reconciliação humana. Evitar implantação externa sem homologação da autenticação, segurança e permissões.
+
+### Processos, ofertas, campi e cursos (A.4/A.5)
+
+As mesmas propostas e revisões são usadas para seis entidades. Consultas e listas de escolha carregam apenas as dependências de cada entidade. As inclusões não criam IDs definitivos nem dependem de IDs de propostas pendentes. Para processo, preservar ano de ingresso separado do ano de edital, grupo lógico e natureza das vagas. Para oferta, verificar processo/campus/curso e instituição; alertar para possível duplicidade, ano incompatível e remanescentes. Inteiros preservam zero explícito e vazio; valores de taxa/duração são normalizados como texto decimal canônico na proposta (conversão tipada na aplicação futura). Para campi/cursos, preservar o nome observado e a proveniência; não editar coordenadas, códigos territoriais ou vigência nesta interface, nem presumir equivalência pelo nome.
+
+Limite conhecido: listas de referência ainda usam selects com IDs e rótulos; para volumes maiores, implementar busca incremental e cache versionado. Propostas conflitantes, vínculos entre propostas novas, IDs definitivos, atualizações de tabelas dependentes, log/versionamento e reversão pertencem ao fluxo de aplicação. Aprovação de proposta não resolve automaticamente alertas metodológicos.
