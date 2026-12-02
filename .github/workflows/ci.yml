@@ -16,3 +16,13 @@ jobs:
       - run: node tests/test.cjs
       - run: node tests/auth.test.cjs
       - run: node tests/curation.test.cjs
+      - run: node scripts/prepare-pilot.cjs
+      - name: Pacote de instalação restrita (sem credenciais)
+        uses: actions/upload-artifact@v4
+        with:
+          name: apps-script-piloto-restrito
+          path: |
+            dist/pilot/
+            dist/pilot-checksums.json
+          if-no-files-found: error
+          retention-days: 14

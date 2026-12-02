@@ -2,7 +2,7 @@
 
 Aplicação Google Apps Script restrita a pesquisadores autorizados. Desenvolvimento em GitHub privado, independente do futuro GitHub Pages público.
 
-## Estado atual: v0.7.0-dev (E10-A.8/A.9 — diagnóstico e recuperação da fila)
+## Estado atual: v0.8.0-dev (E10-A — preparação de homologação real)
 
 A consulta documental v0.1.0 foi preservada. Esta etapa adiciona autenticação por código temporário de e-mail, sessão revogável e cadastro de usuários. Os dados científicos permanecem somente leitura; propostas e revisões são gravadas exclusivamente em uma fila separada. Nenhuma alteração à base de homologação e nenhuma implantação remota realizada.
 
@@ -10,7 +10,7 @@ A consulta documental v0.1.0 foi preservada. Esta etapa adiciona autenticação 
 
 O aplicativo executa como o implantador (USER_DEPLOYING). Não depende de Session.getActiveUser().getEmail(), que pode ser vazio para usuários externos. O e-mail precisa estar previamente liberado pelo administrador; não há cadastro público. Não compartilhar a planilha com pesquisadores apenas para permitir uso do app. O navegador recebe somente a projeção autorizada; a sessão fica em memória, não em URL, cookie nem armazenamento persistente do navegador. Novo login substitui a sessão anterior do mesmo e-mail. Sessões expiradas em 8 horas; recarregar a página exige novo login.
 
-Perfis: ADMIN (administração de acessos e leitura), RESEARCHER, REVIEWER, READER (somente leitura nesta versão; permissões de curadoria/revisão futuras). A autorização é checada no servidor em toda chamada de dados/admin. O cadastro é interno às Script Properties; alterar acesso revoga sessão e desafio pendente. A administração não permite alterar o próprio perfil. Máximo inicial de 50 usuários. O código de 8 dígitos vence em 10 minutos, é consumido no uso, até cinco tentativas, 1 envio/minuto, 4/hora por e-mail, 60/dia global, sujeito à quota de MailApp. Respostas de solicitação são genéricas. Não há senha nem token em Git. Logs de alterações de acesso nesta etapa usam identificadores HMAC, não o código ou sessão.
+Perfis: ADMIN (administração de acessos e leitura), RESEARCHER (consulta e propostas), REVIEWER (consulta, propostas e revisão independente), READER (somente leitura). ADMIN também pode realizar curadoria e revisão independente. A autorização é checada no servidor em toda chamada de dados/admin. O cadastro é interno às Script Properties; alterar acesso revoga sessão e desafio pendente. A administração não permite alterar o próprio perfil. Máximo inicial de 50 usuários. O código de 8 dígitos vence em 10 minutos, é consumido no uso, até cinco tentativas, 1 envio/minuto, 4/hora por e-mail, 60/dia global, sujeito à quota de MailApp. Respostas de solicitação são genéricas. Não há senha nem token em Git. Logs de alterações de acesso nesta etapa usam identificadores HMAC, não o código ou sessão.
 
 ### Instalação segura
 
@@ -29,7 +29,7 @@ Base de homologação 1.0-rc9, 44 abas; VS004, ambiente HOMOLOGACAO. O ID fixo d
 - src/Auth.gs: autenticação, autorização, sessões, limites e administração.
 - src/Config.gs / Repository.gs / Services.gs: contrato, consultas e fronteira de autorização.
 - src/Index.html: login, área de pesquisa e administração responsivas.
-- src/appsscript.json: escopos de leitura e envio de código; acesso MYSELF por padrão.
+- src/appsscript.json: escopos de Sheets (fila isolada) e envio de código; acesso MYSELF por padrão.
 - tests/test.cjs e tests/auth.test.cjs: simulações Node, sem acesso à base real. Executar `node tests/test.cjs && node tests/auth.test.cjs && node tests/curation.test.cjs`.
 - docs/ROADMAP.md: plano e critérios de homologação; ponto de retomada.
 
@@ -39,7 +39,7 @@ Autenticação por e-mail prova acesso à caixa postal, não é MFA; sujeita a c
 
 Documentação: https://developers.google.com/apps-script/guides/web ; https://developers.google.com/apps-script/reference/base/session ; https://developers.google.com/apps-script/manifest/web-app-api-executable ; https://developers.google.com/apps-script/reference/mail/mail-app .
 
-Histórico do protótipo anterior disponível no Git. Próximo passo: piloto A.2–A.5 em ambiente isolado; preparar aplicação controlada em cópia de testes, cotas e demanda, sem escrita científica.
+Histórico do protótipo anterior disponível no Git. Próximo passo: piloto A.2–A.9 em ambiente isolado, conforme HOMOLOGACAO.md, com instalação/preflight conforme INSTALACAO_PILOTO.md.
 
 ## Fila de curadoria documental — piloto A.3
 
@@ -82,3 +82,7 @@ A fila valida a ordem de eventos, IDs, papéis, lotes e tamanho declarado (lotes
 Operações de manutenção somente no editor Apps Script (helpers privados, não acessíveis por google.script.run): após criar/configurar a fila, executar createCurationCheckpoint_ para criar planilha distinta de backup da fila, com modo específico e verificação de leitura/digest; executar rehearseCurationRecovery_ para verificar esse backup e copiar os eventos para outra planilha não ativa. Ambas mantêm o ponteiro da fila e a base científica inalterados. Em falha, não apontar para cópia parcial; investigar e preservar os arquivos. Nenhuma restauração em produção, nenhum backup integral da base documental, nenhuma publicação. Verificar compartilhamento dos novos arquivos e preservar acesso mínimo. Ver [HOMOLOGACAO](docs/HOMOLOGACAO.md) para os passos do piloto.
 
 Bloqueio da sequência: executar o piloto real A.2–A.9 no projeto Apps Script. Somente depois, em cópia científica distinta e autorizada, implementar aplicação controlada, IDs definitivos, derivação/reconciliação, log/versões e recuperação. Não promover automaticamente nem publicar a homologação.
+
+### Preparação do piloto real (0.8.0-dev)
+
+Consulte [instalação do piloto](docs/INSTALACAO_PILOTO.md). O script `node scripts/prepare-pilot.cjs` prepara pacote estritamente de código em dist/pilot com manifesto MYSELF e checksums. CI gera artefato sem credenciais e sem executar deploy. Funções editor-only pilotPreflight_ e pilotReadSmoke_ realizam verificações de leitura, sem criar fila ou enviar OTP. A chave primária de cada projeção também passa a ser parte explícita do contrato do aplicativo, para falhar caso o catálogo passe a apontar para outra coluna. Verificação externa da base 0.75 (19 cabeçalhos, 198 campos, 26.144 chaves preenchidas) registrada no roteiro. Não substitui H00 no Google nem testes reais.

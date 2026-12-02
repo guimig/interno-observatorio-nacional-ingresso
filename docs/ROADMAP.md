@@ -18,7 +18,7 @@
 
 ## Ponto de retomada
 
-2026-12-02: v0.7.0-dev, E10-A.8/A.9 (diagnóstico e recuperação da fila). PR #5 integrado com CI verde. PR #4 integrado com CI verde. PR #3 integrado com CI verde. PR #2 integrado com CI verde. PR #1 integrado após CI verde. Contrato real consultado: conteúdo v0.72, esquema rc9; Documentos, Evidencias e Qualidade_dados conferidos. Fila separada, propostas de inclusão/alteração e revisão independente para Documentos, Evidencias, Processos, Ofertas, Campi, Cursos, Cotas_modalidade e Demanda_modalidade preparadas. Nenhum acesso direto à planilha para pesquisadores, nenhum write científico, nenhuma implantação. PL007/PL008 e base de homologação não alterados.
+2026-12-02: v0.8.0-dev, preparação de homologação H00. PR #6 integrado após CI verde. PR #5 integrado com CI verde. PR #4 integrado com CI verde. PR #3 integrado com CI verde. PR #2 integrado com CI verde. PR #1 integrado após CI verde. Contrato real reconferido: conteúdo v0.75, esquema rc9; 19 cabeçalhos, 198 campos, 16 chaves primárias no catálogo/dicionário; 26.144 chaves preenchidas sem duplicidade observada. Fila separada, propostas de inclusão/alteração e revisão independente para Documentos, Evidencias, Processos, Ofertas, Campi, Cursos, Cotas_modalidade e Demanda_modalidade preparadas. Nenhum acesso direto à planilha para pesquisadores, nenhum write científico, nenhuma implantação. PL007/PL008 e base de homologação não alterados.
 
 ## A.3 — critérios de homologação e próxima entrega
 
@@ -53,3 +53,10 @@
 - Implementado digest, auditoria de eventos/lotes, checkpoint e ensaio de recuperação da fila em arquivos distintos; funções exclusivas do editor, sem troca de ponteiro.
 - Ponto impeditivo de implantação: projeto Apps Script ainda não criado/conectado neste fluxo; testes reais H01–H12 não executados. Veja docs/HOMOLOGACAO.md. Não declarar E11/E12 concluídas.
 - Próxima etapa: executar piloto real e corrigir achados; então implementar aplicação científica autorizada em cópia de testes, conciliando tabelas e versões. A.10/E10-C exportação pública só de recortes homologados; fonte atual é candidata, não publicada. Não alterar portões ou fonte por aprovação de CI.
+
+## H00 — preparação de homologação real
+
+- Diagnóstico de pré-instalação editor-only e smoke test de leitura de todas as oito entidades, sem gravação ou envio de e-mail.
+- Pacote de instalação com manifesto restrito, checksums e CI sem deploy. Identidade das chaves das projeções fixada no contrato.
+- Passos para vinculação local via clasp documentados em docs/INSTALACAO_PILOTO.md. Nenhum projeto criado, nenhuma credencial configurada, nenhuma fila real criada.
+- Retomada obrigatória: criação do projeto independente vazio pela conta autorizada, envio do pacote, H00 real, setupCuration_, H00/leituras e H01–H12. Só após homologação, aplicação científica em cópia isolada e recuperação integral.

@@ -78,18 +78,26 @@ function snapshot_(requested, expected, scope) {
   const version = currentVersion_(raw.Versoes);
   const token = versionKey_(version);
   if (expected && token !== expected) throw new Error('A versão da base mudou. Recarregue a página.');
-  const catalog = records_('Catalogo_tabelas',raw.Catalogo_tabelas,APP.tables.Catalogo_tabelas,'nome_aba');
-  const dictionary = records_('Dicionario',raw.Dicionario,APP.tables.Dicionario);
-  const declared = new Set(dictionary.map(r => r.tabela+'|'+r.cabecalho_atual));
+  const contract = readContract_(raw);
   const tables = Object.create(null);
   requested.forEach(name => {
-    const entry = catalog.find(r => r.nome_aba === name);
-    if (!entry || !entry.chave_primaria || entry.chave_primaria === '—') throw new Error('Tabela sem chave no catálogo: ' + name);
-    const fields = APP.tables[name];
-    if (fields.concat(entry.chave_primaria).some(f => !declared.has(name+'|'+f))) throw new Error('Campo não declarado no dicionário: ' + name);
-    tables[name] = records_(name,raw[name],fields,entry.chave_primaria);
+    const key = projectionKey_(contract,name);
+    tables[name] = records_(name,raw[name],APP.tables[name],key);
   });
   const after = currentVersion_(batchRead_(['Versoes']).Versoes);
   if (versionKey_(after) !== token) throw new Error('A base mudou durante a consulta. Tente novamente.');
   return {tables,version,token};
+}
+
+function readContract_(raw) {
+  const catalog=records_('Catalogo_tabelas',raw.Catalogo_tabelas,APP.tables.Catalogo_tabelas,'nome_aba');
+  const dictionary=records_('Dicionario',raw.Dicionario,APP.tables.Dicionario);
+  return {catalog:new Map(catalog.map(r=>[r.nome_aba,r.chave_primaria])),declared:new Set(dictionary.map(r=>r.tabela+'|'+r.cabecalho_atual))};
+}
+function projectionKey_(contract,name) {
+  if(!Object.prototype.hasOwnProperty.call(APP.primaryKeys,name))throw new Error('Tabela fora da projeção científica: '+name);
+  const key=APP.primaryKeys[name],fields=APP.tables[name];
+  if(contract.catalog.get(name)!==key)throw new Error('Chave do catálogo incompatível: '+name);
+  if(fields.concat(key).some(f=>!contract.declared.has(name+'|'+f)))throw new Error('Campo não declarado no dicionário: '+name);
+  return key;
 }

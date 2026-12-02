@@ -1,0 +1,58 @@
+# Instalação do piloto restrito — v0.8.0-dev
+
+## Objetivo e limites
+
+O repositório privado é a fonte do código. O projeto deve ser **novo, independente, exclusivo do piloto**, sem implantação pública e sem vínculo a uma planilha. A base de pesquisa atual continua somente leitura na lógica da aplicação; o escopo Sheets é amplo para permitir criar/gravar fila e checkpoints. Preferir conta de implantação que possua somente leitura da base científica e seja proprietária da fila de teste. Não usar token de outro projeto, não compartilhar credenciais ou conceder acesso adicional sem necessidade.
+
+O workflow de CI não implanta no Google. Ele prepara um pacote de código com manifesto restrito e checksums. Não inclui .clasp.json, .clasprc.json, segredos, cadastro real, dados científicos ou IDs de uma implantação Google.
+
+## 1. Criar o projeto
+
+- Na conta de implantação autorizada, abrir https://script.google.com/ e criar um projeto independente vazio, denominado "Observatório Nacional do Ingresso — piloto interno".
+- Conferir conta, título e ID do projeto em Configurações. Não usar um projeto existente.
+- Opção de instalação manual: copiar todos os arquivos de src para o novo projeto com os nomes e tipos corretos (GS, HTML e manifesto appsscript.json; mostrar manifesto nas configurações).
+- Opção recomendada para reduzir trabalho: usar clasp local, com Node 22 e API Apps Script habilitada em https://script.google.com/home/usersettings. Instalar versão atual de clasp seguindo https://developers.google.com/apps-script/guides/clasp e https://github.com/google/clasp. O projeto usa apenas JavaScript V8, sem compilação ou bibliotecas externas.
+
+## 2. Envio com clasp (somente projeto novo, vazio)
+
+Em terminal local, com acesso ao GitHub privado:
+
+```sh
+git clone https://github.com/guimig/interno-observatorio-nacional-ingresso.git
+cd interno-observatorio-nacional-ingresso
+node tests/test.cjs
+node tests/auth.test.cjs
+node tests/curation.test.cjs
+node scripts/prepare-pilot.cjs
+npm install -g @google/clasp
+clasp login
+clasp show-authorized-user
+```
+
+Criar localmente, na raiz clonada, o arquivo **.clasp.json** (ignorado pelo Git), substituindo apenas o ID pelo ID verificado do projeto novo:
+
+```json
+{"scriptId":"ID_DO_PROJETO_NOVO_E_VAZIO","rootDir":"./dist/pilot"}
+```
+
+```sh
+clasp show-file-status
+clasp push
+clasp open-script
+```
+
+O push substitui o conteúdo remoto: conferir antes se o alvo é o novo projeto vazio e se a lista de arquivos contém somente o pacote. Não usar --force nem apontar para outro projeto. Se a confirmação de conta/ID falhar, interromper. Nenhuma implantação automática por Actions.
+
+## 3. Pré-diagnóstico H00 e preparação
+
+No editor, conferir manifesto MYSELF / USER_DEPLOYING, serviço avançado Sheets v4 e escopos. Configurar Script Properties AUTH_SECRET (32 bytes aleatórios gerados localmente, 64 caracteres hex) e AUTH_USERS_JSON (primeiro administrador autorizado; ver README). Nunca enviar o segredo ou arquivo .clasprc.json pelo chat ou commit.
+
+Executar `pilotPreflight_` no editor. SOURCE_CONTRACT, AUTH_CONFIG, MAIL_QUOTA devem passar; antes de configurar a fila, STAGING_CONFIG ficará bloqueado. A função é somente leitura, não envia e-mail nem cria arquivo. Executar `setupCuration_` uma única vez, após confirmar a conta e permissões; conferir a planilha recém-criada, ID distinto da base e compartilhamento restrito. Reexecutar `pilotPreflight_` e `pilotReadSmoke_`. O primeiro verifica estrutura, chaves preenchidas, versões, quota e fila. O segundo percorre leituras reais de consulta e curadoria de todas as oito entidades, incluindo um recorte de cada tabela quantitativa, sem escrita.
+
+Registrar os resultados, sem incluir e-mails, tokens, segredo, planilha de fila ou conteúdo dos registros no Git. Se algum teste falhar, não habilitar acesso externo. Quando H00 passar, usar o roteiro H01–H12 em HOMOLOGACAO.md e testar /dev apenas como implantador. Não confundir passagem de H00 com homologação.
+
+## 4. Estado observado (2026-12-02)
+
+Base consultada via conector de planilhas, VS004, conteúdo 0.75, esquema 1.0-rc9, estado EM_HOMOLOGACAO/NAO_SUBMETIDA. 19 cabeçalhos com 198 campos esperados presentes e sem duplicidades; 16 projeções de conteúdo com chaves coerentes no catálogo/dicionário. Foram conferidas 26.144 chaves preenchidas nessas 16 tabelas, sem duplicidade observada. Versão 0.75 conferida novamente ao final. Não equivale a snapshot transacional nem validação global de FKs/linhas vazias. Nenhuma gravação na base.
+
+Não foi encontrado projeto Apps Script correspondente na busca por Observatório nas contas DAP e funcional; não há ação conectada para criação/configuração de projeto Apps Script no fluxo utilizado. H00 foi preparado para execução futura no editor; H01–H12 e acesso externo ainda não realizados.
