@@ -30,13 +30,12 @@ O ZIP tem retenção limitada no Actions. Preservar cópia privada; não publica
 
 ## Procedimento reproduzível
 
-Em checkout privado do commit aprovado, Node 22:
+Em checkout privado aprovado que inclua a ferramenta I13, Node 22 e Git. O SHA completo fixa a fonte funcional aprovada; se src já tiver outra versão, verificar o artefato histórico em vez de reconstruir a partir dela:
 
 ```sh
-git checkout 6c1085922e6f2ed69ec641ffa30790064bc81f1b
 node scripts/prepare-pilot.cjs
 node tests/package.test.cjs
-node scripts/verify-pilot.cjs dist 0.11.10-dev
+node scripts/verify-pilot.cjs dist 0.11.10-dev . 6c1085922e6f2ed69ec641ffa30790064bc81f1b
 ```
 
 Para artefato baixado, extrair em diretório vazio, usar o verificador com o diretório contendo pilot/ e pilot-checksums.json e comparar o relatório com a origem confiável. Conferir a lista integral de src e comparar cada arquivo com o commit aprovado. O modo de dois argumentos valida os checksums declarados e o manifesto, mas não confirma a origem. A ferramenta I13, obtida de um checkout privado confiável que contenha a implementação atualizada, permite conferir a composição e os bytes contra o commit aprovado, inclusive se o artefato e o relatório tiverem sido adulterados em conjunto.
