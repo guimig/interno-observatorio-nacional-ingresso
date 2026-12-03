@@ -2,10 +2,10 @@
 
 Aplicação de pesquisa em Google Apps Script, com código no GitHub privado. Consulta, acompanhamento e curadoria do ingresso no ensino médio integrado (EMI) da Rede Federal. A base científica é somente leitura para a aplicação; a curadoria registra propostas numa fila isolada.
 
-## Estado atual — 0.11.10-dev (02/12/2026)
+## Estado atual — 0.11.10-dev (03/12/2026)
 
-- Código integrado pelo PR #29, commit `6c1085922e6f2ed69ec641ffa30790064bc81f1b`. [CI da candidata](https://github.com/guimig/interno-observatorio-nacional-ingresso/actions/runs/46982650467) e [CI da main](https://github.com/guimig/interno-observatorio-nacional-ingresso/actions/runs/46991634068) aprovadas: 207 verificações internas, 16 do contrato demonstrativo e 8 cenários de navegador (6 internos, 2 públicos sintéticos).
-- Pacote de 23 arquivos, manifesto MYSELF / USER_DEPLOYING. Sem implantação no Google. H00–H12 ainda não realizados; desempenho real e acesso externo não homologados.
+- Código integrado pelo PR #29, commit `6c1085922e6f2ed69ec641ffa30790064bc81f1b`. [CI da candidata](https://github.com/guimig/interno-observatorio-nacional-ingresso/actions/runs/46982650467) e [CI da main](https://github.com/guimig/interno-observatorio-nacional-ingresso/actions/runs/46991634068) aprovadas: 207 verificações internas, 16 do contrato demonstrativo e 8 cenários de navegador (6 internos, 2 públicos sintéticos). A I13 (PR #31, commit `5b3fe46ef01b4330978d1a3ffebc00902b19db50`) ampliou os testes para 214 internos, incluindo 18 do pacote, com [CI aprovada](https://github.com/guimig/interno-observatorio-nacional-ingresso/actions/runs/47081711601) e [CI da main aprovada](https://github.com/guimig/interno-observatorio-nacional-ingresso/actions/runs/47100054706).
+- Pacote de 23 arquivos de código, manifesto MYSELF / USER_DEPLOYING. O fluxo I14 exige verificação Git antes do upload e gera `pilot-verification.json`; esse relatório auxilia a rastreabilidade, não substitui a conferência independente nem prova aprovação. Sem implantação no Google. H00–H12 ainda não realizados; desempenho real e acesso externo não homologados.
 - Referência científica dinâmica, esquema 1.0-rc9, ambiente HOMOLOGACAO. Conferir versão e checkpoint no momento do uso; as fotografias documentadas não representam necessariamente a base atual.
 - I11.A instrumentação integrada. I11.B depende de medições reais. I5.B/I5.C (aplicação científica e recuperação) permanecem bloqueadas. Face pública congelada: prévia fictícia, sem publicação.
 
