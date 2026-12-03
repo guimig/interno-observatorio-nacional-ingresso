@@ -44,15 +44,15 @@ Não copie segredos, dados pessoais, IDs privados de projeto/fila ou evidências
 
 ## Desenvolvimento e verificação offline
 
-Node 22, checkout privado do commit aprovado. Testes e workflow em `.github/workflows/ci.yml`; executar as suítes conforme a CI. Sem credenciais Google.
+Node 22 e Git, checkout privado aprovado que inclua a ferramenta I13. O SHA completo abaixo identifica a fonte funcional aprovada; obter a referência por canal confiável, não pelo pacote. Testes e workflow em `.github/workflows/ci.yml`; executar as suítes conforme a CI. Sem credenciais Google.
 
 ```sh
 node scripts/prepare-pilot.cjs
 node tests/package.test.cjs
-node scripts/verify-pilot.cjs dist 0.11.10-dev
+node scripts/verify-pilot.cjs dist 0.11.10-dev . 6c1085922e6f2ed69ec641ffa30790064bc81f1b
 ```
 
-Para pacote já extraído, usar o diretório que contém pilot/ e pilot-checksums.json. Conferir a origem confiável e os hashes; checksums não são assinatura. Ver [consolidação do pacote](docs/CONSOLIDACAO_CANDIDATA.md).
+Para pacote já extraído, usar o diretório que contém pilot/ e pilot-checksums.json. A comparação com o commit deve retornar GIT_COMMIT_BYTES_MATCH; SELF_REPORTED_CHECKSUMS_ONLY não confirma origem. Checksums não são assinatura. Ver [consolidação do pacote](docs/CONSOLIDACAO_CANDIDATA.md).
 
 ## Índice documental
 
