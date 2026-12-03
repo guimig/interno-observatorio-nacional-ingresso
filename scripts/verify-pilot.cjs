@@ -10,6 +10,7 @@ function regular(p){const s=fs.lstatSync(p);check(s.isFile()&&!s.isSymbolicLink(
 // Read the committed source tree, never the mutable worktree or a reference supplied by the package.
 function trustedSource_(repository,commit){
   check(typeof commit==='string'&&/^[a-f0-9]{40}$/.test(commit),'Informe o SHA completo do commit confiavel.');
+  check(typeof repository==='string'&&repository.trim().length>0,'Informe o repositorio local confiavel.');
   const cwd=path.resolve(repository);
   const env={...process.env,GIT_NO_REPLACE_OBJECTS:'1',GIT_TERMINAL_PROMPT:'0'};
   // Do not allow inherited Git overrides to redirect the selected repository/index/object store.
@@ -36,6 +37,7 @@ function verify(dir,expectedVersion,origin=null){
   check(fs.lstatSync(base).isDirectory()&&fs.lstatSync(pilot).isDirectory(),'Diretorio do pacote invalido.');
   regular(reportPath);const report=JSON.parse(fs.readFileSync(reportPath,'utf8'));
   check(report&&report.mode==='RESTRICTED_PILOT_SOURCE_ONLY'&&report.deployment==='NOT_PERFORMED'&&report.appVersion===expectedVersion&&Array.isArray(report.files)&&report.files.length>0&&report.files.length<=100,'Metadados do pacote invalidos ou versao divergente.');
+  check(report.files.every(r=>r&&typeof r==='object'&&!Array.isArray(r)),'Registro de integridade invalido.');
   const names=report.files.map(r=>r.file);
   check(names.every(n=>typeof n==='string'&&/^[A-Za-z][A-Za-z0-9_]*\.(?:gs|html)$|^appsscript\.json$/.test(n))&&new Set(names).size===names.length,'Nomes de arquivos invalidos ou duplicados.');
   check(names.includes('appsscript.json')&&names.includes('Config.gs')&&names.includes('Index.html'),'Arquivos essenciais ausentes.');
@@ -46,7 +48,7 @@ function verify(dir,expectedVersion,origin=null){
   for(const item of report.files){
     check(Number.isSafeInteger(item.bytes)&&item.bytes>0&&typeof item.sha256==='string'&&/^[a-f0-9]{64}$/.test(item.sha256),'Registro de integridade invalido.');
     const target=path.join(pilot,item.file),stat=regular(target),data=fs.readFileSync(target);
-    check(stat.size===item.bytes&&data.length===item.bytes&&sha(data)===item.sha256,'Integridade divergente: '+item.file);if(trusted){const expected=trusted.get(item.file);check(expected.bytes===data.length&&expected.sha256===sha(data),'Conteudo divergente do commit confiavel: '+item.file);}contents[item.file]=data.toString('utf8');
+    check(stat.size===item.bytes&&data.length===item.bytes&&sha(data)===item.sha256,'Integridade divergente: '+item.file);if(trusted){const expected=trusted.get(item.file);check(expected.bytes===data.length&&expected.sha256===item.sha256,'Conteudo divergente do commit confiavel: '+item.file);}contents[item.file]=data.toString('utf8');
   }
   const m=JSON.parse(contents['appsscript.json']);
   check(m.webapp?.access==='MYSELF'&&m.webapp?.executeAs==='USER_DEPLOYING'&&!Object.hasOwn(m,'executionApi')&&m.runtimeVersion==='V8'&&same(m.oauthScopes,restrictedScopes),'Manifesto fora do perfil restrito.');
