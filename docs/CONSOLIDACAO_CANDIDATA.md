@@ -39,7 +39,13 @@ node tests/package.test.cjs
 node scripts/verify-pilot.cjs dist 0.11.10-dev
 ```
 
-Para artefato baixado, extrair em diretório vazio, usar o verificador com o diretório contendo pilot/ e pilot-checksums.json e comparar o relatório com a origem confiável. Conferir a lista integral de src e comparar cada arquivo com o commit aprovado. O verificador atual valida a integridade do relatório e os controles do manifesto, mas não autentica automaticamente a origem Git nem certifica a composição integral contra uma referência externa. O fortalecimento dessa ferramenta permanece tarefa técnica separada. Checksums não são assinatura.
+Para artefato baixado, extrair em diretório vazio, usar o verificador com o diretório contendo pilot/ e pilot-checksums.json e comparar o relatório com a origem confiável. Conferir a lista integral de src e comparar cada arquivo com o commit aprovado. O modo de dois argumentos valida os checksums declarados e o manifesto, mas não confirma a origem. A ferramenta I13, obtida de um checkout privado confiável que contenha a implementação atualizada, permite conferir a composição e os bytes contra o commit aprovado, inclusive se o artefato e o relatório tiverem sido adulterados em conjunto.
+
+```sh
+node scripts/verify-pilot.cjs /caminho/extraido 0.11.10-dev . 6c1085922e6f2ed69ec641ffa30790064bc81f1b
+```
+
+O SHA completo deve ser obtido da referência aprovada por canal independente, nunca do próprio artefato. O Git local precisa conter esse commit; a comparação usa a árvore src commitada, não alterações na cópia de trabalho. Resultado GIT_COMMIT_BYTES_MATCH confirma igualdade de conteúdo e composição; SELF_REPORTED_CHECKSUMS_ONLY indica que a origem não foi conferida. Nenhum modo autentica autoria, aprovação, segurança semântica do código ou execução no Google. Não usar ferramentas ou repositórios não confiáveis. Checksums não são assinatura.
 
 ## Portões
 
