@@ -8,18 +8,17 @@ Criar projeto Apps Script novo, independente, vazio, exclusivo do piloto, em htt
 
 ## 2. Obter e verificar o código
 
-Usar [artefato da CI aprovada](https://github.com/guimig/interno-observatorio-nacional-ingresso/actions/runs/46982650467/artifacts/15661510068), ou reconstruir em checkout privado do commit exato abaixo (Node 22). Os artefatos têm retenção limitada. Preservar versões anteriores em local privado.
+Usar [artefato da CI aprovada](https://github.com/guimig/interno-observatorio-nacional-ingresso/actions/runs/46982650467/artifacts/15661510068), ou reconstruir em checkout privado aprovado que inclua I13 (Node 22 e Git). O SHA completo abaixo fixa a fonte funcional 0.11.10-dev. Se o checkout já tiver outra versão funcional, utilizar o pacote histórico e o verificador I13; não misturar versões. Os artefatos têm retenção limitada. Preservar versões anteriores em local privado.
 
 ```sh
 git clone https://github.com/guimig/interno-observatorio-nacional-ingresso.git
 cd interno-observatorio-nacional-ingresso
-git checkout 6c1085922e6f2ed69ec641ffa30790064bc81f1b
 node scripts/prepare-pilot.cjs
 node tests/package.test.cjs
-node scripts/verify-pilot.cjs dist 0.11.10-dev
+node scripts/verify-pilot.cjs dist 0.11.10-dev . 6c1085922e6f2ed69ec641ffa30790064bc81f1b
 ```
 
-Para artefato baixado, extrair em diretório vazio e executar o verificador com esse diretório, contendo pilot/ e pilot-checksums.json. Conferir hashes com origem privada confiável; relatório não é assinatura. Em divergência, parar. O empacotador recusa destino existente.
+Para artefato baixado, extrair em diretório vazio e executar o verificador com esse diretório, contendo pilot/ e pilot-checksums.json. Usar os dois argumentos adicionais de origem (repositório local confiável e SHA completo da fonte, como acima). Exigir GIT_COMMIT_BYTES_MATCH; SELF_REPORTED_CHECKSUMS_ONLY não verifica origem. Relatório não é assinatura. Em divergência, parar. O empacotador recusa destino existente.
 
 ## 3. Instalar somente no projeto novo
 
