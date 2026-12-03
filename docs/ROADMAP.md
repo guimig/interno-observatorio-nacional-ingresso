@@ -1,5 +1,25 @@
 # Roteiro de desenvolvimento interno — E10-A
 
+## Estado de referência e retomada — I12 (02/12/2026)
+
+**Versão funcional integrada:** 0.11.10-dev, PR #29, commit 6c1085922e6f2ed69ec641ffa30790064bc81f1b. CI da candidata 46982650467 e da main 46991634068 aprovadas. 207 verificações internas e 8 cenários de navegador; pacote restrito de 23 arquivos. Não houve execução no Google Apps Script.
+
+| Etapa | Estado |
+|---|---|
+| I1–I10, I11.A | Integradas |
+| I12.A | Verificação independente registrada no checkpoint I12 |
+| I12.B | Oito documentos prioritários consolidados na branch feat/i12-consolidacao-piloto |
+| I12.C | 39 links relativos dos oito documentos conferidos contra a árvore Git, sem destinos ausentes; diff exclusivamente Markdown |
+| I12.D | Integrar PR documental após CI |
+| I13 | Fortalecer verificador offline de composição e origem contra referência Git confiável, sem mudar src |
+| H00–H12 | Pendentes de ambiente Google restrito e evidências reais |
+| I11.B | Pendente de medições reais H11 |
+| I5.B/I5.C | Bloqueadas por homologação e ensaio em cópia distinta |
+| Face pública | Suspensa |
+
+**Próxima ação:** abrir e validar PR documental, integrar após CI; retomar I13 em branch separada. Para operação, seguir [README](../README.md), [instalação](INSTALACAO_PILOTO.md), [homologação](HOMOLOGACAO.md) e [evidências](EVIDENCIAS_HOMOLOGACAO.md). Não interpretar checkpoints antigos como status vigente. O restante deste documento é histórico cronológico preservado; sua indicação de próxima ação vale apenas para a data/versão descrita. Nenhuma autorização automática de deploy, aplicação ou publicação.
+
+
 - A.1: preservar o leitor rc9, versionar em Git, estabelecer testes de regressão. Protótipo v0.1.0 preservado; v0.2.0-dev integrada (PR #1).
 - A.2: autenticação por e-mail autorizado, sessão com expiração e revogação, autorização server-side, administração de acessos. Testes CI aprovados e PR #1 integrado; piloto real e revisão de segurança pendentes.
 - A.3: criar formulários por entidade, primeiro Documentos e Evidencias; gravação apenas em cópia isolada. Definir contrato de alteração, identificadores estáveis, revisão esperada, validação de FK e dicionário, registro auditável, idempotência e rollback. Não permitir edição arbitrária de células.
@@ -16,7 +36,7 @@
 5. Testar duas sessões concorrentes; a mais recente substitui a anterior. Verificar comportamento ao atualizar o navegador e logout.
 6. Testar UI móvel, latência e quotas, política de envio e acesso externo. Não ativar em produção sem aceite.
 
-## Ponto de retomada
+## Ponto de retomada histórico — 0.8.0-dev
 
 2026-12-02: v0.8.0-dev, preparação de homologação H00. PR #6 integrado após CI verde. PR #5 integrado com CI verde. PR #4 integrado com CI verde. PR #3 integrado com CI verde. PR #2 integrado com CI verde. PR #1 integrado após CI verde. Contrato real reconferido: conteúdo v0.75, esquema rc9; 19 cabeçalhos, 198 campos, 16 chaves primárias no catálogo/dicionário; 26.144 chaves preenchidas sem duplicidade observada. Fila separada, propostas de inclusão/alteração e revisão independente para Documentos, Evidencias, Processos, Ofertas, Campi, Cursos, Cotas_modalidade e Demanda_modalidade preparadas. Nenhum acesso direto à planilha para pesquisadores, nenhum write científico, nenhuma implantação. PL007/PL008 e base de homologação não alterados.
 
