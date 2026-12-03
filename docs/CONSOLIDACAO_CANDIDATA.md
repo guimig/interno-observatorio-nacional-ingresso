@@ -19,7 +19,11 @@ PR #29 integrado à main no commit 6c1085922e6f2ed69ec641ffa30790064bc81f1b. [CI
 
 Também passaram 16 verificações do contrato demonstrativo e 8 cenários Chromium (6 internos e 2 da prévia pública sintética). Não representam execução real no Google.
 
-## Identidade do artefato
+## Atualização I13 — 03/12/2026
+
+PR #31 integrado no commit 5b3fe46ef01b4330978d1a3ffebc00902b19db50. [CI da candidata](https://github.com/guimig/interno-observatorio-nacional-ingresso/actions/runs/47081711601) e [CI da main](https://github.com/guimig/interno-observatorio-nacional-ingresso/actions/runs/47100054706) aprovadas: 214 verificações internas (18 do pacote, demais suítes inalteradas) e 8 cenários Chromium. [Artefato da candidata I13](https://github.com/guimig/interno-observatorio-nacional-ingresso/actions/runs/47081711601/artifacts/15707300807), sem relatório I14. A versão funcional e src permanecem inalterados. As contagens acima são históricas da I11.A.
+
+## Identidade do artefato histórico I11.A
 
 - [Pacote restrito da CI](https://github.com/guimig/interno-observatorio-nacional-ingresso/actions/runs/46982650467/artifacts/15661510068), ID 15661510068, 113928 bytes.
 - SHA-256 ZIP informado pelo GitHub: f19343fda2562458cd2871b55a96901991a9ef2567e6acc72b487509c9db9e76.
@@ -45,6 +49,10 @@ node scripts/verify-pilot.cjs /caminho/extraido 0.11.10-dev . 6c1085922e6f2ed69e
 ```
 
 O SHA completo deve ser obtido da referência aprovada por canal independente, nunca do próprio artefato. O Git local precisa conter esse commit; a comparação usa a árvore src commitada, não alterações na cópia de trabalho. Resultado GIT_COMMIT_BYTES_MATCH confirma igualdade de conteúdo e composição; SELF_REPORTED_CHECKSUMS_ONLY indica que a origem não foi conferida. Nenhum modo autentica autoria, aprovação, segurança semântica do código ou execução no Google. Não usar ferramentas ou repositórios não confiáveis. Checksums não são assinatura.
+
+## Portão automático I14
+
+A CI executa o verificador com a referência Git efetivamente em checkout e exige GIT_COMMIT_BYTES_MATCH antes de disponibilizar o artefato de código. Além dos 23 arquivos em pilot/ e de pilot-checksums.json, o ZIP inclui pilot-verification.json com versão, contagem, SHA-256 do relatório, modo de origem e commit, manifesto e indicação de não implantação. O commit é o HEAD efetivamente testado; em pull_request pode ser um merge sintético, não necessariamente o HEAD da branch anunciado pela API. Preferir artefato de execução aprovada da main. Conferir a referência e a execução diretamente no GitHub, comparar o relatório com a origem confiável e repetir a verificação local. Não confiar no ZIP para indicar o próprio commit aprovado. O relatório não é uma assinatura ou atestação independente, nem autorização de instalação externa. Artefatos anteriores a I14 não o contêm. A disponibilidade do pacote depende da aprovação da etapa de servidor; verificar também a conclusão integral da CI antes de usar.
 
 ## Portões
 

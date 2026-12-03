@@ -1,8 +1,8 @@
 # Roteiro de desenvolvimento interno — E10-A
 
-## Estado de referência e retomada — I12 (02/12/2026)
+## Estado de referência e retomada — I14 (03/12/2026)
 
-**Versão funcional integrada:** 0.11.10-dev, PR #29, commit 6c1085922e6f2ed69ec641ffa30790064bc81f1b. CI da candidata 46982650467 e da main 46991634068 aprovadas. 207 verificações internas e 8 cenários de navegador; pacote restrito de 23 arquivos. Não houve execução no Google Apps Script.
+**Versão funcional integrada:** 0.11.10-dev, PR #29, commit 6c1085922e6f2ed69ec641ffa30790064bc81f1b. CI da candidata 46982650467 e da main 46991634068 aprovadas. 214 verificações internas após I13 e 8 cenários de navegador; pacote restrito de 23 arquivos. Não houve execução no Google Apps Script.
 
 | Etapa | Estado |
 |---|---|
@@ -11,13 +11,14 @@
 | I12.B | Oito documentos prioritários consolidados e integrados |
 | I12.C | 43 links relativos dos oito documentos conferidos contra a árvore Git, sem destinos ausentes; diff exclusivamente Markdown |
 | I12.D | PR #30 integrado após CI 47007488284, commit 86053b6022e51a2cae43148c4bcf5e3ce494d2a6 |
-| I13 | Implementação e sete testes adicionais gravados; CI e integração pendentes |
+| I13 | PR #31 integrado (5b3fe46ef01b4330978d1a3ffebc00902b19db50); CI 47081711601 e 47100054706 aprovadas |
+| I14 | Controle obrigatório de origem no workflow e documentação; CI e integração pendentes |
 | H00–H12 | Pendentes de ambiente Google restrito e evidências reais |
 | I11.B | Pendente de medições reais H11 |
 | I5.B/I5.C | Bloqueadas por homologação e ensaio em cópia distinta |
 | Face pública | Suspensa |
 
-**Próxima ação:** validar e integrar I13 após CI. Código funcional permanece 0.11.10-dev; H00–H12 dependem do ambiente Google restrito. Para operação, seguir [README](../README.md), [instalação](INSTALACAO_PILOTO.md), [homologação](HOMOLOGACAO.md) e [evidências](EVIDENCIAS_HOMOLOGACAO.md). Não interpretar checkpoints antigos como status vigente. O restante deste documento é histórico cronológico preservado; sua indicação de próxima ação vale apenas para a data/versão descrita. Nenhuma autorização automática de deploy, aplicação ou publicação.
+**Próxima ação:** validar e integrar I14 após CI, conferir relatório e artefato da main; então preparar a execução real H00–H12. Código funcional permanece 0.11.10-dev; H00–H12 dependem do ambiente Google restrito. Para operação, seguir [README](../README.md), [instalação](INSTALACAO_PILOTO.md), [homologação](HOMOLOGACAO.md) e [evidências](EVIDENCIAS_HOMOLOGACAO.md). Não interpretar checkpoints antigos como status vigente. O restante deste documento é histórico cronológico preservado; sua indicação de próxima ação vale apenas para a data/versão descrita. Nenhuma autorização automática de deploy, aplicação ou publicação.
 
 
 - A.1: preservar o leitor rc9, versionar em Git, estabelecer testes de regressão. Protótipo v0.1.0 preservado; v0.2.0-dev integrada (PR #1).
@@ -177,3 +178,7 @@ I11.A integrado no PR #29, main 0.11.10-dev, commit 6c1085922e6f2ed69ec641ffa307
 ## Checkpoint I13 — 02/12/2026
 
 I12 integrado no PR #30 (86053b6022e51a2cae43148c4bcf5e3ce494d2a6), CI 47007488284 aprovada; 43 links relativos conferidos sem destinos ausentes, oito arquivos Markdown, sem alteração funcional. I13 na branch feat/i13-verificador-origem: verificador opcional compara composição e SHA-256 dos bytes com árvore src de commit local explícito (SHA completo), sem confiar no relatório do artefato ou worktree. Preserva modo anterior, identificado como SELF_REPORTED_CHECKSUMS_ONLY. Sete testes adicionais preparados, inclusive omissão/extra/adulteração com hashes refeitos, referência inválida e alterações locais. Documentação de uso atualizada. CI integral pendente; não confundir correspondência de conteúdo com assinatura, aprovação ou execução Google. Sem alteração de src, versão funcional, dados, implantação ou publicação.
+
+## Checkpoint I14 — 03/12/2026
+
+I13 integrada no PR #31, 5b3fe46ef01b4330978d1a3ffebc00902b19db50; CI 47081711601 e main 47100054706 aprovadas (214 verificações internas, 18 de pacote, 16 do contrato demonstrativo e 8 cenários de navegador). I14 (feat/i14-portao-pacote-ci) exige verificação de composição/bytes contra HEAD antes do upload, gera pilot-verification.json e desabilita persistência de credenciais no checkout de servidor. Relatório não equivale a assinatura nem à aprovação integral da CI. Guias atualizados. CI e integração I14 pendentes. src, dados, manifesto e versão funcional 0.11.10-dev inalterados. Próximo: validar I14 e conferir pacote; homologação real permanece dependente do ambiente Google.

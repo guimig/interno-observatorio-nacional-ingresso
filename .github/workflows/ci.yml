@@ -10,6 +10,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -25,6 +27,15 @@ jobs:
       - run: node public-contract/build-preview.cjs --check
       - run: node scripts/prepare-pilot.cjs
       - run: node tests/package.test.cjs
+      - name: Verificar origem do pacote antes de disponibilizar artefato
+        shell: bash
+        run: |
+          set -euo pipefail
+          version="$(node -p "JSON.parse(require('node:fs').readFileSync('dist/pilot-checksums.json','utf8')).appVersion")"
+          commit="$(git rev-parse HEAD)"
+          node scripts/verify-pilot.cjs dist "$version" . "$commit" > dist/pilot-verification.json
+          node -e "const r=require('./dist/pilot-verification.json'); if(r.origin.mode!=='GIT_COMMIT_BYTES_MATCH'||r.origin.commit!==process.argv[1]||r.deployment!=='NOT_PERFORMED')process.exit(1)" "$commit"
+          cat dist/pilot-verification.json
       - name: Pacote de instalação restrita (sem credenciais)
         uses: actions/upload-artifact@v4
         with:
@@ -32,6 +43,7 @@ jobs:
           path: |
             dist/pilot/
             dist/pilot-checksums.json
+            dist/pilot-verification.json
           if-no-files-found: error
           retention-days: 14
   ui:
