@@ -8,7 +8,7 @@ Criar projeto Apps Script novo, independente, vazio, exclusivo do piloto, em htt
 
 ## 2. Obter e verificar o código
 
-Usar [artefato da CI aprovada](https://github.com/guimig/interno-observatorio-nacional-ingresso/actions/runs/46982650467/artifacts/15661510068), ou reconstruir em checkout privado aprovado que inclua I13 (Node 22 e Git). O SHA completo abaixo fixa a fonte funcional 0.11.10-dev. Se o checkout já tiver outra versão funcional, utilizar o pacote histórico e o verificador I13; não misturar versões. Os artefatos têm retenção limitada. Preservar versões anteriores em local privado.
+Preferir o artefato apps-script-piloto-restrito de uma [execução aprovada da main](https://github.com/guimig/interno-observatorio-nacional-ingresso/actions/workflows/ci.yml) para a referência funcional indicada. Artefatos anteriores à I14, como o [da I13](https://github.com/guimig/interno-observatorio-nacional-ingresso/actions/runs/47081711601/artifacts/15707300807), não incluem o novo relatório. Alternativamente, reconstruir em checkout privado aprovado que inclua I13 (Node 22 e Git). O SHA completo abaixo fixa a fonte funcional 0.11.10-dev. Se o checkout já tiver outra versão funcional, utilizar o pacote histórico e o verificador I13; não misturar versões. Os artefatos têm retenção limitada. Preservar versões anteriores em local privado.
 
 ```sh
 git clone https://github.com/guimig/interno-observatorio-nacional-ingresso.git
@@ -18,7 +18,7 @@ node tests/package.test.cjs
 node scripts/verify-pilot.cjs dist 0.11.10-dev . 6c1085922e6f2ed69ec641ffa30790064bc81f1b
 ```
 
-Para artefato baixado, extrair em diretório vazio e executar o verificador com esse diretório, contendo pilot/ e pilot-checksums.json. Usar os dois argumentos adicionais de origem (repositório local confiável e SHA completo da fonte, como acima). Exigir GIT_COMMIT_BYTES_MATCH; SELF_REPORTED_CHECKSUMS_ONLY não verifica origem. Relatório não é assinatura. Em divergência, parar. O empacotador recusa destino existente.
+Para artefato baixado, extrair em diretório vazio e executar o verificador com esse diretório, contendo pilot/ e pilot-checksums.json. Usar os dois argumentos adicionais de origem (repositório local confiável e SHA completo da fonte, como acima). Exigir GIT_COMMIT_BYTES_MATCH; SELF_REPORTED_CHECKSUMS_ONLY não verifica origem. Relatório não é assinatura. A partir de I14, o artefato inclui também pilot-verification.json: conferir o modo GIT_COMMIT_BYTES_MATCH, o commit efetivamente usado na execução (em PR pode ser um merge sintético; preferir artefatos da main), a versão e o hash do relatório de checksums. Obter a referência confiável do GitHub independentemente do ZIP e repetir a verificação local. Nenhum dos dois JSONs é arquivo a enviar ao Apps Script. Em divergência, parar. O empacotador recusa destino existente.
 
 ## 3. Instalar somente no projeto novo
 
