@@ -8,16 +8,16 @@
 |---|---|
 | I1–I10, I11.A | Integradas |
 | I12.A | Verificação independente registrada no checkpoint I12 |
-| I12.B | Oito documentos prioritários consolidados na branch feat/i12-consolidacao-piloto |
-| I12.C | 39 links relativos dos oito documentos conferidos contra a árvore Git, sem destinos ausentes; diff exclusivamente Markdown |
-| I12.D | Integrar PR documental após CI |
-| I13 | Fortalecer verificador offline de composição e origem contra referência Git confiável, sem mudar src |
+| I12.B | Oito documentos prioritários consolidados e integrados |
+| I12.C | 43 links relativos dos oito documentos conferidos contra a árvore Git, sem destinos ausentes; diff exclusivamente Markdown |
+| I12.D | PR #30 integrado após CI 47007488284, commit 86053b6022e51a2cae43148c4bcf5e3ce494d2a6 |
+| I13 | Implementação e sete testes adicionais gravados; CI e integração pendentes |
 | H00–H12 | Pendentes de ambiente Google restrito e evidências reais |
 | I11.B | Pendente de medições reais H11 |
 | I5.B/I5.C | Bloqueadas por homologação e ensaio em cópia distinta |
 | Face pública | Suspensa |
 
-**Próxima ação:** abrir e validar PR documental, integrar após CI; retomar I13 em branch separada. Para operação, seguir [README](../README.md), [instalação](INSTALACAO_PILOTO.md), [homologação](HOMOLOGACAO.md) e [evidências](EVIDENCIAS_HOMOLOGACAO.md). Não interpretar checkpoints antigos como status vigente. O restante deste documento é histórico cronológico preservado; sua indicação de próxima ação vale apenas para a data/versão descrita. Nenhuma autorização automática de deploy, aplicação ou publicação.
+**Próxima ação:** validar e integrar I13 após CI. Código funcional permanece 0.11.10-dev; H00–H12 dependem do ambiente Google restrito. Para operação, seguir [README](../README.md), [instalação](INSTALACAO_PILOTO.md), [homologação](HOMOLOGACAO.md) e [evidências](EVIDENCIAS_HOMOLOGACAO.md). Não interpretar checkpoints antigos como status vigente. O restante deste documento é histórico cronológico preservado; sua indicação de próxima ação vale apenas para a data/versão descrita. Nenhuma autorização automática de deploy, aplicação ou publicação.
 
 
 - A.1: preservar o leitor rc9, versionar em Git, estabelecer testes de regressão. Protótipo v0.1.0 preservado; v0.2.0-dev integrada (PR #1).
@@ -173,3 +173,7 @@ I10.C integrado pelo PR #28, main 0.11.9-dev, fffbaddf2988011f24829b03d3c23b8358
 ## Checkpoint I12 — 02/12/2026
 
 I11.A integrado no PR #29, main 0.11.10-dev, commit 6c1085922e6f2ed69ec641ffa30790064bc81f1b. CI 46982650467 e CI main 46991634068 aprovadas: 207 verificações internas, 16 do contrato demonstrativo e 8 cenários Chromium (6 internos, 2 públicos sintéticos). Artefato 15661510068 (113928 bytes) baixado e verificado independentemente: SHA-256 ZIP f19343fda2562458cd2871b55a96901991a9ef2567e6acc72b487509c9db9e76; relatório 14a494e409120d711c338901d72300470e8a5cbdfbdb1bf9bbc80b06ac70f944; 23/23 hashes SHA-256 e Git blob SHA-1 coincidentes com src no commit integrado; 14 GS e 8 scripts HTML com sintaxe Node 22.16.0 aprovada. Manifesto MYSELF/USER_DEPLOYING, Sheets v4, escopos restritos e sem executionApi. Nenhuma execução real no Google. I12 consolida documentação e fortalece verificação offline de origem do pacote; próximo H00–H12 em projeto independente autorizado. I11.B depende de tempos reais e I5.B do aceite do piloto. Sem escrita científica, deploy ou publicação.
+
+## Checkpoint I13 — 02/12/2026
+
+I12 integrado no PR #30 (86053b6022e51a2cae43148c4bcf5e3ce494d2a6), CI 47007488284 aprovada; 43 links relativos conferidos sem destinos ausentes, oito arquivos Markdown, sem alteração funcional. I13 na branch feat/i13-verificador-origem: verificador opcional compara composição e SHA-256 dos bytes com árvore src de commit local explícito (SHA completo), sem confiar no relatório do artefato ou worktree. Preserva modo anterior, identificado como SELF_REPORTED_CHECKSUMS_ONLY. Sete testes adicionais preparados, inclusive omissão/extra/adulteração com hashes refeitos, referência inválida e alterações locais. Documentação de uso atualizada. CI integral pendente; não confundir correspondência de conteúdo com assinatura, aprovação ou execução Google. Sem alteração de src, versão funcional, dados, implantação ou publicação.
