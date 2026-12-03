@@ -1,5 +1,25 @@
 # Roteiro de desenvolvimento interno — E10-A
 
+## Estado de referência e retomada — I12 (02/12/2026)
+
+**Versão funcional integrada:** 0.11.10-dev, PR #29, commit 6c1085922e6f2ed69ec641ffa30790064bc81f1b. CI da candidata 46982650467 e da main 46991634068 aprovadas. 207 verificações internas e 8 cenários de navegador; pacote restrito de 23 arquivos. Não houve execução no Google Apps Script.
+
+| Etapa | Estado |
+|---|---|
+| I1–I10, I11.A | Integradas |
+| I12.A | Verificação independente registrada no checkpoint I12 |
+| I12.B | Oito documentos prioritários consolidados na branch feat/i12-consolidacao-piloto |
+| I12.C | 39 links relativos dos oito documentos conferidos contra a árvore Git, sem destinos ausentes; diff exclusivamente Markdown |
+| I12.D | Integrar PR documental após CI |
+| I13 | Fortalecer verificador offline de composição e origem contra referência Git confiável, sem mudar src |
+| H00–H12 | Pendentes de ambiente Google restrito e evidências reais |
+| I11.B | Pendente de medições reais H11 |
+| I5.B/I5.C | Bloqueadas por homologação e ensaio em cópia distinta |
+| Face pública | Suspensa |
+
+**Próxima ação:** abrir e validar PR documental, integrar após CI; retomar I13 em branch separada. Para operação, seguir [README](../README.md), [instalação](INSTALACAO_PILOTO.md), [homologação](HOMOLOGACAO.md) e [evidências](EVIDENCIAS_HOMOLOGACAO.md). Não interpretar checkpoints antigos como status vigente. O restante deste documento é histórico cronológico preservado; sua indicação de próxima ação vale apenas para a data/versão descrita. Nenhuma autorização automática de deploy, aplicação ou publicação.
+
+
 - A.1: preservar o leitor rc9, versionar em Git, estabelecer testes de regressão. Protótipo v0.1.0 preservado; v0.2.0-dev integrada (PR #1).
 - A.2: autenticação por e-mail autorizado, sessão com expiração e revogação, autorização server-side, administração de acessos. Testes CI aprovados e PR #1 integrado; piloto real e revisão de segurança pendentes.
 - A.3: criar formulários por entidade, primeiro Documentos e Evidencias; gravação apenas em cópia isolada. Definir contrato de alteração, identificadores estáveis, revisão esperada, validação de FK e dicionário, registro auditável, idempotência e rollback. Não permitir edição arbitrária de células.
@@ -16,7 +36,7 @@
 5. Testar duas sessões concorrentes; a mais recente substitui a anterior. Verificar comportamento ao atualizar o navegador e logout.
 6. Testar UI móvel, latência e quotas, política de envio e acesso externo. Não ativar em produção sem aceite.
 
-## Ponto de retomada
+## Ponto de retomada histórico — 0.8.0-dev
 
 2026-12-02: v0.8.0-dev, preparação de homologação H00. PR #6 integrado após CI verde. PR #5 integrado com CI verde. PR #4 integrado com CI verde. PR #3 integrado com CI verde. PR #2 integrado com CI verde. PR #1 integrado após CI verde. Contrato real reconferido: conteúdo v0.75, esquema rc9; 19 cabeçalhos, 198 campos, 16 chaves primárias no catálogo/dicionário; 26.144 chaves preenchidas sem duplicidade observada. Fila separada, propostas de inclusão/alteração e revisão independente para Documentos, Evidencias, Processos, Ofertas, Campi, Cursos, Cotas_modalidade e Demanda_modalidade preparadas. Nenhum acesso direto à planilha para pesquisadores, nenhum write científico, nenhuma implantação. PL007/PL008 e base de homologação não alterados.
 
@@ -149,3 +169,7 @@ I10.B integrado no PR #27, main 0.11.8-dev a928c3a5be19483cf09063af8c247b6b78366
 ## Checkpoint I11.A — 02/12/2026
 
 I10.C integrado pelo PR #28, main 0.11.9-dev, fffbaddf2988011f24829b03d3c23b8358919062. CI 46981873018 aprovada: 203 verificações internas, 16 contrato demonstrativo, 6 cenários internos e 2 públicos preexistentes. Candidata 0.11.10-dev: função privada pilotQualityPerformance_ mede seis grupos, duas fontes de controles registrados, referência inicial e final (10 verificações), com orçamento preventivo de 120 s entre chamadas, sem interromper chamada em andamento. Nova fase QUALITY_PERFORMANCE na mesma rodada, referência e versão, requerida por H11 após H00; revisor formal e testes alinhados. Sem cache, sem deploy ou escrita. CI integral pendente. Próximo: integrar I11.A após testes; medir no Apps Script real antes de otimização I11.B; H00–H12 continuam pendentes. Nenhum avanço público.
+
+## Checkpoint I12 — 02/12/2026
+
+I11.A integrado no PR #29, main 0.11.10-dev, commit 6c1085922e6f2ed69ec641ffa30790064bc81f1b. CI 46982650467 e CI main 46991634068 aprovadas: 207 verificações internas, 16 do contrato demonstrativo e 8 cenários Chromium (6 internos, 2 públicos sintéticos). Artefato 15661510068 (113928 bytes) baixado e verificado independentemente: SHA-256 ZIP f19343fda2562458cd2871b55a96901991a9ef2567e6acc72b487509c9db9e76; relatório 14a494e409120d711c338901d72300470e8a5cbdfbdb1bf9bbc80b06ac70f944; 23/23 hashes SHA-256 e Git blob SHA-1 coincidentes com src no commit integrado; 14 GS e 8 scripts HTML com sintaxe Node 22.16.0 aprovada. Manifesto MYSELF/USER_DEPLOYING, Sheets v4, escopos restritos e sem executionApi. Nenhuma execução real no Google. I12 consolida documentação e fortalece verificação offline de origem do pacote; próximo H00–H12 em projeto independente autorizado. I11.B depende de tempos reais e I5.B do aceite do piloto. Sem escrita científica, deploy ou publicação.

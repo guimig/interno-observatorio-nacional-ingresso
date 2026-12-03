@@ -1,10 +1,6 @@
-# I8 — evidências de homologação (v0.11.5-dev)
+# Evidências de homologação — 0.11.10-dev
 
-## Escopo e situação
-
-A versão anterior 0.11.4-dev foi integrada pelo PR #24, merge d03f8bd1e9482b65524e4a8e9f04334e87fe0eed, CI da candidata e da main aprovadas (164 verificações internas e 6 cenários de navegador). Base conferida v0.92/VS056, esquema 1.0-rc9, 23 tabelas, 297 campos, 20 chaves e 31.212 chaves preenchidas sem duplicidade observada. É uma fotografia prévia, não H00 executado. Nova versão 0.11.5-dev adiciona somente evidências do piloto; não modifica regras de consulta, curadoria, manifesto ou permissões.
-
-As funções existentes de diagnóstico permanecem disponíveis. Os cinco invólucros privados pilotEvidence* verificam a versão antes/depois de cada fase, a identidade da rodada, os IDs e resultados esperados. Emitem um resumo PILOT_EVIDENCE_V1, sem copiar registros, e-mails, tokens, digests da fila ou mensagens de exceção. As funções originais também emitem seus diagnósticos habituais. Não há acesso via navegador, escrita em Sheets, envio de OTP, alteração de compartilhamento ou implantação. As rotinas são separadas para não concentrar tudo em uma execução longa.
+As seis rotinas privadas verificam versão e checkpoint antes/depois de cada fase, identidade da rodada e verificações esperadas. Os resumos PILOT_EVIDENCE_V1 não incluem registros científicos, e-mails, tokens, digests da fila ou mensagens originais de exceção. Não escrevem na base, enviam OTP, alteram permissões ou implantam código. A CI aprovou 16 testes de evidências simuladas; H00–H12 reais ainda pendentes.
 
 ## Instalação e execução
 
@@ -25,6 +21,7 @@ node scripts/review-pilot.cjs init ../piloto-evidencias-001
 | H00.3 | pilotEvidenceMetrics_ | metrics.json |
 | H00.4 | pilotEvidenceQuantitative_ | quantitative.json |
 | H11, depois de H00 | pilotEvidencePerformance_ | performance.json |
+| H11, depois de H00 | pilotEvidenceQualityPerformance_ | quality_performance.json |
 
 A conferência da versão antes/depois não é transação e pode não detectar edição manual sem atualização da referência. Coordenar a janela de teste com a pesquisa; não interromper a coleta ou modificar a base sem autorização.
 
@@ -34,7 +31,7 @@ A conferência da versão antes/depois não é transação e pode não detectar 
 node scripts/review-pilot.cjs review ../piloto-evidencias-001
 ```
 
-H00 PASS significa apenas que os quatro resumos são formalmente coerentes e declaram os controles esperados aprovados, não prova da origem. Saída PENDING ou BLOCKED mantém a etapa pendente. Depois de H00, executar H01–H12 do roteiro real. H11 requer também performance.json coerente na mesma referência e teste manual de desempenho, segurança e acessibilidade. No round.json, preencher cada teste somente após execução efetiva, com status PASS ou BLOCKED, checkedAt ISO UTC com milissegundos, e evidenceRef local opaca no formato EV-H01-001. Não inserir e-mails, tokens, URLs privadas ou conteúdo científico. Manter evidências originais em local protegido. Preservar versões anteriores do registro de aceite; não editar relatórios de máquina para forçar aprovação.
+H00 PASS significa apenas que os quatro resumos são formalmente coerentes e declaram os controles esperados aprovados, não prova da origem. Saída PENDING ou BLOCKED mantém a etapa pendente. Depois de H00, executar H01–H12 do roteiro real. H11 requer performance.json e quality_performance.json coerentes na mesma referência e teste manual de desempenho, segurança e acessibilidade. No round.json, preencher cada teste somente após execução efetiva, com status PASS ou BLOCKED, checkedAt ISO UTC com milissegundos, e evidenceRef local opaca no formato EV-H01-001. Não inserir e-mails, tokens, URLs privadas ou conteúdo científico. Manter evidências originais em local protegido. Preservar versões anteriores do registro de aceite; não editar relatórios de máquina para forçar aprovação.
 
 H04 pode ser marcado DEFERRED_EXTERNAL com justificativa/evidência privada se a autorização externa ainda não existir. Isso não conclui H04 nem H00–H12 integralmente. Não abrir acesso externo sem autorização específica e política Workspace confirmada.
 
@@ -42,14 +39,6 @@ H04 pode ser marcado DEFERRED_EXTERNAL com justificativa/evidência privada se a
 
 FORMAL_COMPLETE_REVIEW_REQUIRED: todos os registros formalmente completos, ainda exigem revisão humana e comprovação da origem. RESTRICTED_SCOPE_REVIEW_REQUIRED: H04 explicitamente adiado; não equivale ao aceite integral. PENDING/BLOCKED: não prosseguir como se homologado. Em todos os resultados canDeploy=false e canApply=false; nenhum comando envia código ou dados ao Google. O validador local não autentica quem produziu os JSONs, não prova identidade do projeto, execução real, evidências manuais, conformidade científica ou autorização. A regra atual exige a mesma referência em H00 e H11; se a pesquisa evoluir durante a rodada, repetir as verificações em nova rodada.
 
-## Testes e retomada
+## Medições H11 e continuidade
 
-14 cenários locais aprovados em Node 22: versões/rodadas divergentes, IDs de verificações, falha/ausência, mensagens privadas, registros manuais incompletos, desempenho, deferimento externo e arquivos adulterados. As rotinas Google são simuladas; não houve instalação. Também passaram 7 verificações locais de integração de curadoria e 11 de pacote, com geração dos 21 arquivos. A CI integral da nova candidata permanece necessária. Após aprovação, retornar ao piloto real H00–H12. I5.B/I5.C permanecem bloqueados; nenhuma nova implementação pública. Reversão por revert do PR, sem dados científicos alterados.
-
-## Complemento I9 (0.11.6-dev)
-
-Referência inclui checkpoint obrigatório. Rodadas anteriores não equivalem às novas; preservar JSON e usar a ferramenta da versão correspondente. O diagnóstico continua formal e não autentica projeto ou execução real.
-
-## Complemento I11.A (0.11.10-dev)
-
-H11 exige dois resumos independentes, posteriores ao H00, na mesma referência e rodada: performance.json (pilotEvidencePerformance_) e quality_performance.json (pilotEvidenceQualityPerformance_). A segunda rotina mede dez verificações: referência inicial, seis grupos atuais, duas fontes de controles registrados e referência final. Cada consulta solicita somente a primeira página, registra tempo do servidor e tamanho da resposta JSON em caracteres, sem linhas ou exceções originais. O orçamento preventivo de 120 s é verificado entre chamadas; não cancela uma chamada em curso. Se atingir o limite ou falhar uma leitura, o resumo não passa. A revisão formal não comprova desempenho adequado, validade científica, concorrência ou execução real. Não reutilizar rodadas de versões anteriores. Medir separadamente latência no navegador e acessibilidade. Sem cache persistente e sem autorização automática de aplicação ou implantação.
+A segunda rotina mede dez verificações: referência inicial, seis grupos de auditoria, duas fontes de controles registrados e referência final. Cada consulta solicita a primeira página; mede tempo do servidor e caracteres JSON, não bytes transmitidos. Orçamento preventivo de 120 segundos verificado entre chamadas, sem cancelamento de chamada em curso. Falha ou limite atingido bloqueia o resumo. Aferir separadamente navegador, concorrência prudente e acessibilidade, conforme HOMOLOGACAO.md. Nenhum cache persistente ou autorização automática. Rodadas anteriores não equivalem à versão atual; arquivar sem editar e iniciar nova rodada. Histórico I8–I11 preservado no commit 6c1085922e6f2ed69ec641ffa30790064bc81f1b e no ROADMAP.md.

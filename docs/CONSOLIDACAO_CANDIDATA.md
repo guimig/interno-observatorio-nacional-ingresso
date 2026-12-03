@@ -1,29 +1,46 @@
-# I7 — consolidação e verificação do pacote candidato
+# Consolidação e verificação do pacote — 0.11.10-dev
 
-## Referência e resultados de 02/12/2026
+## Referência aprovada em 02/12/2026
 
-Main: 0.11.1-dev, commit 1f0e49f02e585b8f135e662fc58521d314e135b7; CI de push 46934692064 aprovada. PRs #22 (I4), #23 (I5.A) e #24 (I6) não apresentavam check-runs. O PR #24 foi redirecionado para main, consolidando os ancestrais #22/#23; base comum f0aeb23aac5fecb7ccff94e9cd59b422c299debd. Não integrar versões intermediárias separadamente sem CI.
+PR #29 integrado à main no commit 6c1085922e6f2ed69ec641ffa30790064bc81f1b. [CI da candidata](https://github.com/guimig/interno-observatorio-nacional-ingresso/actions/runs/46982650467) e [CI posterior ao merge](https://github.com/guimig/interno-observatorio-nacional-ingresso/actions/runs/46991634068) aprovadas.
 
-A candidata 0.11.4-dev foi reconstruída a partir do pacote anterior e das alterações registradas no Git. Todos os 21 arquivos src e o empacotador coincidiram com os blobs do commit 5a86d736b608793aa2a437a95a89ec71dbd3290e. Não houve alteração em src nesta etapa I7. Testes locais:
-- 13 testes do ensaio científico do repositório, blob e68baee50cc9a2a8610f9c819be16770a1d60250.
-- 7 verificações integradas independentes: alvo além da primeira página, recorte incompatível, leitor/sessão/referência inválidos, demanda divergente, fila e plano real do código com serviços simulados, cópia adulterada e proposta pendente. As duas únicas escritas no ensaio integrado válido foram eventos na fila fictícia (submissão e aprovação), nunca na referência ou cópia. Teste local não substitui a suíte do repositório.
-- 4 cenários Chromium nas resoluções 1440x1000, 740x900, 390x844 e 320x740, agora com os 21 arquivos da candidata: layout, filtros, semântica, zero, fechamento, tema e logout.
-- 3 cenários Chromium (pesquisador, administrador, leitor): ação contextual, preservação de rascunho ao cancelar, alvo correto ao confirmar, ausência de submissão automática, restrição de edição e limpeza de sessão.
-- Empacotador original executado, manifesto MYSELF / USER_DEPLOYING, 21 arquivos. SHA-256 do relatório pilot-checksums.json: f4d758ba6c9ae21501b6cce394e54abcd06abb6e53a7944227b1b1e69cc4f6b3.
-- 11 testes do novo verificador offline de pacote aprovados localmente, incluindo arquivo adulterado/ausente/extra, symlink, manifesto público/API executable/escopo extra, versão e caminhos inválidos.
+| Suíte | Verificações |
+|---|---:|
+| Consulta e contrato interno | 25 |
+| Autenticação | 15 |
+| Curadoria | 84 |
+| Acompanhamento | 11 |
+| Indicadores | 9 |
+| Ensaio científico | 13 |
+| Evidências de homologação | 16 |
+| Qualidade | 23 |
+| Pacote | 11 |
+| Total interno | 207 |
 
-## Verificação de instalação
+Também passaram 16 verificações do contrato demonstrativo e 8 cenários Chromium (6 internos e 2 da prévia pública sintética). Não representam execução real no Google.
 
-Executar, em checkout privado da candidata (Node 22):
+## Identidade do artefato
+
+- [Pacote restrito da CI](https://github.com/guimig/interno-observatorio-nacional-ingresso/actions/runs/46982650467/artifacts/15661510068), ID 15661510068, 113928 bytes.
+- SHA-256 ZIP informado pelo GitHub: f19343fda2562458cd2871b55a96901991a9ef2567e6acc72b487509c9db9e76.
+- Relatório pilot-checksums.json, SHA-256 registrado no checkpoint I12: 14a494e409120d711c338901d72300470e8a5cbdfbdb1bf9bbc80b06ac70f944.
+- O checkpoint I12 registra conferência independente de 23/23 arquivos (SHA-256 e Git blob SHA-1 contra src), 14 arquivos GS e 8 scripts HTML com sintaxe verificada, manifesto MYSELF/USER_DEPLOYING, Sheets v4, escopos restritos e ausência de executionApi. Esses registros são históricos, não uma nova execução nesta consolidação documental.
+
+O ZIP tem retenção limitada no Actions. Preservar cópia privada; não publicar ou inserir credenciais. O hash do ZIP regenerado pode diferir conforme o empacotamento; conferir os arquivos, o relatório e a referência confiável.
+
+## Procedimento reproduzível
+
+Em checkout privado do commit aprovado, Node 22:
+
 ```sh
+git checkout 6c1085922e6f2ed69ec641ffa30790064bc81f1b
 node scripts/prepare-pilot.cjs
 node tests/package.test.cjs
-node scripts/verify-pilot.cjs dist 0.11.4-dev
+node scripts/verify-pilot.cjs dist 0.11.10-dev
 ```
-Para um artefato já baixado, extrair em diretório vazio e usar o último comando com o caminho extraído contendo pilot/ e pilot-checksums.json. Comparar SHA-256 do relatório com o artefato da origem privada confiável. Checksums não são assinatura, não comprovam autenticidade se o relatório também for substituído, e não homologam a aplicação. Não copiar verificador, testes ou documentação para o projeto Apps Script; somente pilot/.
 
-CI: incluir os testes independentes após empacotamento. Adotado também trigger push restrito à branch da candidata para possibilitar validação da pilha mesmo com ausência de resultados das execuções por PR. Pode haver execução redundante por PR/push; não é automação de deploy, não usa credenciais Google. Rever o trigger específico após consolidar a branch.
+Para artefato baixado, extrair em diretório vazio, usar o verificador com o diretório contendo pilot/ e pilot-checksums.json e comparar o relatório com a origem confiável. Conferir a lista integral de src e comparar cada arquivo com o commit aprovado. O verificador atual valida a integridade do relatório e os controles do manifesto, mas não autentica automaticamente a origem Git nem certifica a composição integral contra uma referência externa. O fortalecimento dessa ferramenta permanece tarefa técnica separada. Checksums não são assinatura.
 
 ## Portões
 
-A versão integrada permanece 0.11.1-dev até aprovação da CI integral. Se #24 passar, verificar main e head novamente, integrar o conjunto, conferir #22/#23 incorporados e registrar a versão efetiva. Se houver falha, corrigir na candidata e repetir. Não contornar os testes por aprovação local parcial. A CI não atesta Apps Script real. Para H00–H12: projeto novo, proprietário autorizado, base somente leitura pela conta, fila isolada, configuração privada, teste /dev, acessos externos somente com autorização específica e política Workspace confirmada. Nenhuma instalação, alteração científica, compartilhamento, habilitação de escrita ou publicação ocorreu.
+Somente código em pilot/ deve ser copiado para projeto Apps Script novo, independente e restrito. Seguir [instalação](INSTALACAO_PILOTO.md), [homologação](HOMOLOGACAO.md) e [evidências](EVIDENCIAS_HOMOLOGACAO.md). H00–H12 ainda pendentes, I11.B depende de tempos reais e I5.B/I5.C de aceite e ensaio em cópia distinta. Sem deploy, escrita científica ou publicação. Histórico I7 preservado no Git e no [roadmap](ROADMAP.md). Reversão da consolidação documental por revert do PR, sem modificar código ou dados.

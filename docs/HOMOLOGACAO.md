@@ -1,15 +1,21 @@
-# Roteiro de homologação do ambiente interno (v0.10.4-dev)
+# Roteiro de homologação do ambiente interno — 0.11.10-dev
 
-## Pré-condições
+## Estado e pré-condições
 
-- Criar projeto Apps Script independente, **sem implantação pública**, com conta que possua leitura autorizada da base documental rc9. Preferir conta/projeto de homologação com privilégio mínimo. Não compartilhar a planilha científica ou fila com pesquisadores.
-- Copiar todos os arquivos de src; habilitar manifesto e Sheets v4. O repositório é a fonte do código; não copiar tokens, .clasp.json ou segredos para Git.
-- Configurar Script Properties AUTH_SECRET (32 bytes aleatórios em hex) e AUTH_USERS_JSON (um administrador ativo, com e-mail real). Ver README. Executar setupCuration_ no editor. Conferir ID da fila distinto da base e proteção/compartilhamento. Não usar a base principal como staging.
-- Autorizar escopos Sheets e MailApp. Manter webapp MYSELF, USER_DEPLOYING, abrir teste /dev. A versão anterior não deve ser publicada externamente. Não implantar API executable.
+A versão está integrada pelo PR #29, CI aprovada com dados simulados. H00–H12 reais permanecem pendentes. Seguir [INSTALACAO_PILOTO.md](INSTALACAO_PILOTO.md): projeto independente novo, pacote de 23 arquivos verificado, conta autorizada com privilégio mínimo, base preferencialmente somente leitura, fila separada, manifesto MYSELF / USER_DEPLOYING e Sheets v4. Não compartilhar a base/fila nem colocar credenciais no Git.
 
-## H00 — pré-diagnóstico
+## H00 — pré-diagnóstico e evidências
 
-Seguir [INSTALACAO_PILOTO.md](INSTALACAO_PILOTO.md). Executar pilotPreflight_ antes e depois da criação isolada da fila; depois pilotReadSmoke_. Fonte, configuração de autenticação, quota, fila e consultas devem ser verificadas no Google. Não enviar OTP nem efetuar gravação por H00. Falha bloqueia piloto externo. H00 em simulação não equivale a execução real.
+Executar pilotPreflight_ antes de criar a fila: SOURCE_CONTRACT, AUTH_CONFIG e MAIL_QUOTA devem passar; STAGING_CONFIG inicialmente bloqueado é esperado. A criação isolada por setupCuration_ é uma operação preparatória separada, não uma verificação H00. Confirmar ID distinto, propriedade e permissões da fila. Depois, iniciar a rodada privada e executar os quatro resumos, conforme [EVIDENCIAS_HOMOLOGACAO.md](EVIDENCIAS_HOMOLOGACAO.md):
+
+| Fase | Função privada do editor |
+|---|---|
+| H00.1 | pilotEvidencePreflight_ |
+| H00.2 | pilotEvidenceSmoke_ |
+| H00.3 | pilotEvidenceMetrics_ |
+| H00.4 | pilotEvidenceQuantitative_ |
+
+Conferir fonte, contrato, referência e checkpoint, autenticação, quota, fila e consultas. H00 não envia OTP ou grava dados. Se falhar, corrigir causa e repetir; não editar evidências. A aprovação formal não autentica execução. H00 deve anteceder os testes manuais e os dois resumos H11. O teste /dev é restrito a editores; não é piloto externo.
 
 ## Execução e critérios
 
@@ -17,7 +23,7 @@ Seguir [INSTALACAO_PILOTO.md](INSTALACAO_PILOTO.md). Executar pilotPreflight_ an
 |---|---|---|
 | H01 | Login administrador, OTP válido/expirado/inválido/reutilizado, limites e saída | Sessão válida apenas no caso autorizado; nenhuma sessão/código em logs |
 | H02 | Acesso não cadastrado/inativo, revogação, alteração de perfil | Dados/admin bloqueados no servidor; nenhum envio para não cadastrado |
-| H03 | Leitura real de Instituições/Processos/Ofertas, documento/evidência | Contagens da versão efetiva, IDs, fontes, paginação e ausência sem inferência |
+| H03 | Consulta, acompanhamento, indicadores, quantitativos e auditoria; conferir documento/evidência | Contagens e fontes da referência efetiva, recortes, paginação, zero/vazio; controles registrados separados da auditoria atual |
 | H04 | Pesquisador e revisor de domínios distintos em implantação **versionada de teste**, se política permitir | Autenticação por e-mail, sem compartilhar a planilha; negar leitor na curadoria e autoaprovação |
 | H05 | Inclusão/alteração nas oito entidades | Fila isolada com antes/depois, autor/justificativa; nenhuma gravação na base científica |
 | H06 | Cotas/demanda por alvo, zero/vazio, QD e chaves compostas | Referências corretas, razão não editável, recortes e alertas |
@@ -25,7 +31,7 @@ Seguir [INSTALACAO_PILOTO.md](INSTALACAO_PILOTO.md). Executar pilotPreflight_ an
 | H08 | Aprovar/rejeitar, diagnóstico de lote, mudança posterior de referência | Revisão independente, revalidação, bloqueios explícitos, canApply=false |
 | H09 | createCurationCheckpoint_ no editor | Nova planilha de checkpoint, digest e contagens conferidos, ID distinto, nenhuma alteração de ponteiro |
 | H10 | rehearseCurationRecovery_ no editor | Nova planilha de ensaio, digest igual ao checkpoint, nenhum redirecionamento |
-| H11 | Segurança e desempenho real | Checar políticas do Workspace, acessos, envio, limites, latência e interface móvel/desktop; registrar falhas |
+| H11 | Segurança, desempenho real e acessibilidade | Dois resumos de desempenho após H00 na mesma rodada; evidências manuais de latência, limites, acesso, navegador e acessibilidade |
 | H12 | Conferência pós-teste | Base científica sem registros artificiais, versões/portões preservados, fila e arquivos de teste identificados |
 
 Não confundir o modo /dev (somente editores do projeto) com /exec. Para testar usuários externos, após H01–H03, criar uma implantação versionada de teste como implantador, com acesso ANYONE (contas Google externas) ou ANYONE_ANONYMOUS **apenas se política permitir e houver autorização explícita**. A tela de login pode ser acessível a terceiros; dados dependem de sessão interna. Não distribuir o link amplamente. Rever segurança e quotas antes da ampliação. Não usar e-mails reais de terceiros sem consentimento/coordenação do piloto.
@@ -41,18 +47,14 @@ Não confundir o modo /dev (somente editores do projeto) com /exec. Para testar 
 
 Registrar ID/versão do projeto e implantação de teste (em local privado), resultado H01–H12, data, conta implantadora, limitações e evidência de cada teste. Corrigir achados. Somente então elaborar fluxo de aplicação científica em **cópia distinta**: lote autorizado, chaves e grupos definitivos, atualização coerente das tabelas dependentes, versões, trilha, validação global e ensaio de recuperação integral. Separar publicação pública E10-C/E12. Nenhum teste H01–H12 foi declarado executado no Google nesta entrega; CI usa simulação.
 
-## Complemento H11 — experiência e desempenho
+## H11 — desempenho, segurança e experiência
 
-Após H00, executar pilotPerformance_ no editor, uma vez por rodada, e registrar somente tempos/contagens agregados. A função percorre bootstrap, página de ofertas, diagnóstico, perfil, comparação, opções de escopo e versão final. Se houver bloqueio, não interpretar o resultado como latência normal. Aferir separadamente a resposta no navegador e com usuários simultâneos, sem testes de carga que esgotem quotas. Conferir navegação por Tab/Enter/Escape, foco, leitor de tela, zoom 200%, contraste e telas móveis; validar duas instituições e ano exato, troca de filtros durante consulta, lista de escolhas paginada, referência obsoleta e limpeza de sessão. Não declarar conformidade WCAG somente por aprovação Chromium.
+Após H00, executar separadamente pilotEvidencePerformance_ e pilotEvidenceQualityPerformance_ na mesma rodada e referência. Guardar performance.json e quality_performance.json. A primeira rotina mede bootstrap, oferta, acompanhamento, perfil, comparação, seleção de recorte e referência final. A segunda mede referência inicial, seis grupos de auditoria e duas fontes de controles registrados e referência final. Resultados são tempos do servidor e caracteres JSON; não são bytes, SLA, validade científica ou latência do navegador. Orçamento preventivo de 120 s na segunda rotina entre chamadas; não interrompe chamada em andamento. Falha bloqueia o resumo.
 
-Complemento da revisão pré-implantação: executar os cenários de vínculo institucional e expiração descritos em [PRE_IMPLANTACAO.md](PRE_IMPLANTACAO.md), inclusive ao voltar de uma aba suspensa. O servidor continua sendo a autoridade do prazo da sessão. Não declarar os testes reais realizados por aprovação do CI.
+Aferir separadamente latência no navegador e concorrência prudente, sem esgotar quotas. Conferir política Workspace, OTP, expiração/revogação e retorno de aba suspensa, vínculo institucional, troca de filtros, seletores paginados, referência obsoleta e limpeza da sessão. Testar teclado Tab/Enter/Escape, foco, leitor de tela, zoom 200%, contraste, celular e desktop. Não declarar conformidade WCAG por aprovação Chromium. Ver [PRE_IMPLANTACAO.md](PRE_IMPLANTACAO.md).
 
-## Complemento I5.A
+## Registro e portões
 
-Após H00–H12, utilizar o roteiro ENSAIO_CIENTIFICO.md para pré-ensaio somente leitura em cópia científica distinta. O diagnóstico de aplicação continua sem gravador e canApply=false. A CI do módulo não equivale a execução real no Google ou validação integral da cópia.
+Usar [EVIDENCIAS_HOMOLOGACAO.md](EVIDENCIAS_HOMOLOGACAO.md) para registro privado e revisão formal. H04 pode ser explicitamente adiado (DEFERRED_EXTERNAL) quando faltar autorização/política, mas não conta como homologação integral. Todos os resultados do revisor mantêm canApply=false e canDeploy=false. Requer revisão humana, evidências de origem e aceite real.
 
-## Complemento I8 — registro de evidências
-
-Na versão 0.11.5-dev, usar o roteiro EVIDENCIAS_HOMOLOGACAO.md para associar os diagnósticos H00 e H11 à mesma rodada, versão e referência científica e registrar H01–H12 manualmente. O deferimento de H04 não completa o piloto integral. Todos os resultados do validador mantêm canApply e canDeploy falsos.
-
-Complemento I11.A (0.11.10-dev): H11 requer também pilotEvidenceQualityPerformance_ após H00 na mesma rodada e referência, com medição dos seis grupos de auditoria e duas fontes de controles registrados. Guardar quality_performance.json junto de performance.json. Aprovação formal não substitui medição real ou revisão humana. Ver EVIDENCIAS_HOMOLOGACAO.md.
+Somente após H00–H12 e aceite pertinente, seguir [ENSAIO_CIENTIFICO.md](ENSAIO_CIENTIFICO.md) para pré-ensaio de leitura em cópia distinta; a escrita I5.B/I5.C segue bloqueada. Otimização I11.B depende de tempos reais. A face pública permanece suspensa. Histórico anterior integral no Git (commit 6c1085922e6f2ed69ec641ffa30790064bc81f1b).
