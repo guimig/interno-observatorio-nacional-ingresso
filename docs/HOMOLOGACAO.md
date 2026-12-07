@@ -1,8 +1,8 @@
-# Roteiro de homologação do ambiente interno — 0.11.10-dev
+# Roteiro de homologação do ambiente interno — candidata 0.11.11-dev
 
 ## Estado e pré-condições
 
-A versão está integrada pelo PR #29, CI aprovada com dados simulados. H00–H12 reais permanecem pendentes. Seguir [INSTALACAO_PILOTO.md](INSTALACAO_PILOTO.md): projeto independente novo, pacote de 23 arquivos verificado, conta autorizada com privilégio mínimo, base preferencialmente somente leitura, fila separada, manifesto MYSELF / USER_DEPLOYING e Sheets v4. Não compartilhar a base/fila nem colocar credenciais no Git.
+A versão anterior (PR #29) teve CI aprovada com dados simulados. A candidata rc11 exige CI integral e pacote da main verificado antes de iniciar H00; resultados anteriores não homologam a nova referência. H00–H12 reais permanecem pendentes. Seguir [INSTALACAO_PILOTO.md](INSTALACAO_PILOTO.md): projeto independente novo, pacote de 23 arquivos verificado, conta autorizada com privilégio mínimo, base preferencialmente somente leitura, fila separada, manifesto MYSELF / USER_DEPLOYING e Sheets v4. Não compartilhar a base/fila nem colocar credenciais no Git.
 
 ## H00 — pré-diagnóstico e evidências
 

@@ -1,6 +1,12 @@
 # Roteiro de desenvolvimento interno — E10-A
 
-## Estado de referência e retomada — I14 (03/12/2026)
+## Estado de referência e retomada — I15 (07/12/2026)
+
+**Candidata 0.11.11-dev:** base ativa 0.213/1.0-rc11, VS004, checkpoint VS177. Conferência direta de cabeçalhos e dicionário: 23 tabelas/298 campos do leitor, 20 chaves do catálogo; 29 tabelas/343 campos incluindo controles e metadados. Nenhuma ausência detectada nesse recorte. Não é teste de execução real. Ajuste estrito da versão de esquema, revisão do verificador de evidências, fixtures e testes de referência. Mantém os tokens históricos, bloqueia esquemas diferentes e preserva a fila e a fonte científica. 
+
+**Retomada:** validar CI integral da I15; integrar somente após aprovação e conferir artefato da main (I14). Após isso, iniciar H00 no Google em projeto restrito autorizado. Se houver nova mudança de esquema, repetir conferência em vez de flexibilizar o portão. Sem alteração da planilha, aprovação PL007/PL008, escrita ou deploy. PL003 permanece bloqueado na fonte; seis controles IFPI superados exigem revisão separada da fórmula, sem apagar histórico. I11.B/I5.B/I5.C permanecem bloqueadas; face pública suspensa. A reconciliação formal de eventos legados sem checkpoint, anteriormente prevista como I15, permanece pendente e não integra esta adequação.
+
+## Estado histórico — I14 (03/12/2026)
 
 **Versão funcional integrada:** 0.11.10-dev, PR #29, commit 6c1085922e6f2ed69ec641ffa30790064bc81f1b. CI da candidata 46982650467 e da main 46991634068 aprovadas. 214 verificações internas após I13 e 8 cenários de navegador; pacote restrito de 23 arquivos. Não houve execução no Google Apps Script.
 
