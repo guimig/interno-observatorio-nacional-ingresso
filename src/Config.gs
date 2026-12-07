@@ -1,7 +1,7 @@
 const APP = Object.freeze({
-  version: '0.11.10-dev',
+  version: '0.11.11-dev',
   spreadsheetId: '1Y7r1Ctbwo3wAeLEakke6L4p-tT8Z0tM7SDTK2HUeOag',
-  schema: '1.0-rc9', environment: 'HOMOLOGACAO', maxPage: 100,
+  schema: '1.0-rc11', environment: 'HOMOLOGACAO', maxPage: 100,
   tables: {
     Instituicoes: ['id_instituicao','sigla','uf','regiao','denominacao','evidencia_regular','nivel_documental_maximo_regular','cobertura_integral_ofertas'],
     Processos: ['id_processo','id_instituicao','id_instituicao_participante','sigla_if_principal','sigla_if_participante','ano_ingresso','tipo_selecao','edital_original','mecanismo_original','id_mecanismo','id_processo_grupo','escopo','nivel_documental','grau_evidencia','quantidade_vagas_emi_escopo','natureza_vagas','pendencias_limites','fonte_principal_url','id_documento_principal','ano_edital_confirmado','semestre_ingresso','proxima_acao_documental','criterios_informados','tipo_recorte','taxa_inscricao_brl','tipo_fonte','fonte_complementar_url','data_consulta','revisao_versao','ids_documentos_original','localizador_verificado'],

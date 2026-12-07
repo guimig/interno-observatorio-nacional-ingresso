@@ -9,10 +9,10 @@ const c=vm.createContext({Sheets:{Spreadsheets:{Values:{batchGet(id,q){
 vm.runInContext(source,c);
 const config=JSON.parse(vm.runInContext('JSON.stringify(APP)',c)),keys={Metricas:'id_metrica',Indicadores:'id_indicador',Trajetoria:'id_trajetoria',Documentos:'id_documento'};
 const table=(n,rs)=>[config.tables[n].slice(),...rs.map(r=>config.tables[n].map(k=>r[k]??''))];
-const token='VS004|0.85|1.0-rc9|HOMOLOGACAO|EM_HOMOLOGACAO|NAO_SUBMETIDA|VS056';
+const token='VS004|0.85|1.0-rc11|HOMOLOGACAO|EM_HOMOLOGACAO|NAO_SUBMETIDA|VS056';
 function reset(){reads=0;mutate=false;
  fixture={
- Versoes:table('Versoes',[{id_versao:'VS004',ambiente:'HOMOLOGACAO',papel_registro:'ATUAL',versao_conteudo:'0.85',versao_esquema:'1.0-rc9',id_arquivo:config.spreadsheetId,situacao:'EM_HOMOLOGACAO',situacao_aprovacao:'NAO_SUBMETIDA',id_checkpoint_reversao:'VS056'}]),
+ Versoes:table('Versoes',[{id_versao:'VS004',ambiente:'HOMOLOGACAO',papel_registro:'ATUAL',versao_conteudo:'0.85',versao_esquema:'1.0-rc11',id_arquivo:config.spreadsheetId,situacao:'EM_HOMOLOGACAO',situacao_aprovacao:'NAO_SUBMETIDA',id_checkpoint_reversao:'VS056'}]),
  Catalogo_tabelas:table('Catalogo_tabelas',Object.entries(keys).map(([nome_aba,chave_primaria])=>({nome_aba,chave_primaria}))),
  Dicionario:table('Dicionario',Object.keys(keys).flatMap(t=>config.tables[t].map(f=>({tabela:t,cabecalho_atual:f,nome_tecnico:f,tipo_dado:'texto'})))),
  Metricas:table('Metricas',[{id_metrica:'MT003',nome:'Inscrições brutas',unidade:'inscrições',dimensao:'Demanda',operador_analitico:'SOMA_DISJUNTA',limite_inferencia:'Universos disjuntos.'},{id_metrica:'MT045',nome:'Evasão anual',unidade:'proporção',operador_analitico:'EXIBIR_LITERAL'},{id_metrica:'MT046',nome:'Evasão anual',unidade:'proporção',operador_analitico:'EXIBIR_LITERAL'},{id_metrica:'MT026',nome:'Eficiência acadêmica oficial PNP',operador_analitico:'BLOQUEIO_FICHA_OFICIAL'}]),

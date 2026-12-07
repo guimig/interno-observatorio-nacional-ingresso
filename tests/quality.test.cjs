@@ -5,7 +5,7 @@ let fixture,reads,ranges,change;
 function col(s){return [...s].reduce((n,c)=>n*26+c.charCodeAt(0)-64,0)-1}
 const c=vm.createContext({console:{info(){}},Sheets:{Spreadsheets:{Values:{batchGet(id,q){assert.equal(id,config.spreadsheetId);reads++;ranges.push(...q.ranges);return {valueRanges:q.ranges.map(a=>{const m=/^'([^']+)'(?:!(.+))?$/.exec(a);assert.ok(m,a);const data=fixture[m[1]];assert.ok(data,m[1]);if(!m[2]){if(change&&reads===2&&m[1]==='Versoes'){const copy=structuredClone(data);copy[1][copy[0].indexOf('id_checkpoint_reversao')]='VS057';return {values:copy}}return {values:structuredClone(data)}}if(m[2]==='1:1')return {values:[data[0].slice()]};const x=/^([A-Z]+)2:\1$/.exec(m[2]);assert.ok(x,a);const i=col(x[1]);return {values:data.slice(1).map(row=>[row[i]??''])}})}}}}}});
 vm.runInContext(source,c);
-const config=JSON.parse(vm.runInContext('JSON.stringify(APP)',c)),quality=JSON.parse(vm.runInContext('JSON.stringify(QUALITY)',c)),token='VS004|0.92|1.0-rc9|HOMOLOGACAO|EM_HOMOLOGACAO|NAO_SUBMETIDA|VS056';
+const config=JSON.parse(vm.runInContext('JSON.stringify(APP)',c)),quality=JSON.parse(vm.runInContext('JSON.stringify(QUALITY)',c)),token='VS004|0.92|1.0-rc11|HOMOLOGACAO|EM_HOMOLOGACAO|NAO_SUBMETIDA|VS056';
 const call=(f,...args)=>JSON.parse(vm.runInContext('JSON.stringify('+f+'('+args.map(x=>JSON.stringify(x)).join(',')+'))',c));
 const keys={...config.primaryKeys,...quality.extraKeys},allTables={...config.tables,...Object.fromEntries(Object.keys(quality.extraKeys).map(t=>[t,quality.compact[t]]))};
 function table(t,rows,fields=allTables[t]){return [fields.slice(),...rows.map(r=>fields.map(f=>r[f]??''))]}
@@ -18,7 +18,7 @@ function reset(){
   for(const x of dict){const rule=fks.get(x.id_campo);if(rule){x.chave='FK';x.tabela_relacionada=rule[2]+'.'+keys[rule[2]];x.obrigatoriedade=['id_instituicao_participante','id_documento_principal','id_oferta_fonte','id_documento_url_candidato','id_documento_pontuacao','id_processo_normalizado'].includes(rule[1])||x.id_campo==='Documentos|id_instituicao'||x.id_campo==='Cotas_modalidade|id_documento'?'Não; quando disponível':'Sim — estrutural';}const unit=quality.units.find(r=>r[0]===x.tabela&&r[1]===x.cabecalho_atual);if(unit)x.unidade_medida=unit[2];}
   for(const x of dict){if(x.id_campo==='Evidencia_alvo|id_alvo')Object.assign(x,{chave:'FK polimórfica',tabela_relacionada:'Processos; Ofertas; Regras',obrigatoriedade:'Sim'});if(x.id_campo==='Evidencia_alvo|campo_tecnico')Object.assign(x,{chave:'FK composta',tabela_relacionada:'Dicionario',obrigatoriedade:'Sim'});}
   Object.assign(fixture,{
-    Versoes:table('Versoes',[{id_versao:'VS004',ambiente:'HOMOLOGACAO',papel_registro:'ATUAL',versao_conteudo:'0.92',versao_esquema:'1.0-rc9',id_arquivo:config.spreadsheetId,situacao:'EM_HOMOLOGACAO',situacao_aprovacao:'NAO_SUBMETIDA',id_checkpoint_reversao:'VS056'}]),
+    Versoes:table('Versoes',[{id_versao:'VS004',ambiente:'HOMOLOGACAO',papel_registro:'ATUAL',versao_conteudo:'0.92',versao_esquema:'1.0-rc11',id_arquivo:config.spreadsheetId,situacao:'EM_HOMOLOGACAO',situacao_aprovacao:'NAO_SUBMETIDA',id_checkpoint_reversao:'VS056'}]),
     Catalogo_tabelas:table('Catalogo_tabelas',Object.entries(keys).map(([nome_aba,chave_primaria])=>({nome_aba,chave_primaria}))),
     Dicionario:table('Dicionario',dict,quality.dictionary),
     Instituicoes:table('Instituicoes',[{id_instituicao:'IF001'},{id_instituicao:'IF002'}]),

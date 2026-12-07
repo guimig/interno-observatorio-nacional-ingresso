@@ -1,4 +1,8 @@
-# Consolidação e verificação do pacote — 0.11.10-dev
+# Consolidação e verificação do pacote
+
+## Portão da candidata 0.11.11-dev / rc11 (07/12/2026)
+
+Os registros e comandos com 0.11.10-dev abaixo são históricos e não autorizam instalação contra rc11. Para a nova versão, aguardar CI integral e integração; obter o SHA completo da execução aprovada da main por canal independente, definir TRUSTED_COMMIT, conferir o checkout, preparar o pacote e executar `node scripts/verify-pilot.cjs dist 0.11.11-dev . "$TRUSTED_COMMIT"`. Exigir GIT_COMMIT_BYTES_MATCH e conferir relatório I14. Sem aprovação ou implantação real nesta etapa.
 
 ## Referência aprovada em 02/12/2026
 

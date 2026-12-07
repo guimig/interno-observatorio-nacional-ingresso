@@ -2,12 +2,11 @@
 
 Aplicação de pesquisa em Google Apps Script, com código no GitHub privado. Consulta, acompanhamento e curadoria do ingresso no ensino médio integrado (EMI) da Rede Federal. A base científica é somente leitura para a aplicação; a curadoria registra propostas numa fila isolada.
 
-## Estado atual — 0.11.10-dev (03/12/2026)
+## Estado atual — candidata 0.11.11-dev / I15 (07/12/2026)
 
-- Código integrado pelo PR #29, commit `6c1085922e6f2ed69ec641ffa30790064bc81f1b`. [CI da candidata](https://github.com/guimig/interno-observatorio-nacional-ingresso/actions/runs/46982650467) e [CI da main](https://github.com/guimig/interno-observatorio-nacional-ingresso/actions/runs/46991634068) aprovadas: 207 verificações internas, 16 do contrato demonstrativo e 8 cenários de navegador (6 internos, 2 públicos sintéticos). A I13 (PR #31, commit `5b3fe46ef01b4330978d1a3ffebc00902b19db50`) ampliou os testes para 214 internos, incluindo 18 do pacote, com [CI aprovada](https://github.com/guimig/interno-observatorio-nacional-ingresso/actions/runs/47081711601) e [CI da main aprovada](https://github.com/guimig/interno-observatorio-nacional-ingresso/actions/runs/47100054706).
-- Pacote de 23 arquivos de código, manifesto MYSELF / USER_DEPLOYING. O fluxo I14 exige verificação Git antes do upload e gera `pilot-verification.json`; esse relatório auxilia a rastreabilidade, não substitui a conferência independente nem prova aprovação. Sem implantação no Google. H00–H12 ainda não realizados; desempenho real e acesso externo não homologados.
-- Referência científica dinâmica, esquema 1.0-rc9, ambiente HOMOLOGACAO. Conferir versão e checkpoint no momento do uso; as fotografias documentadas não representam necessariamente a base atual.
-- I11.A instrumentação integrada. I11.B depende de medições reais. I5.B/I5.C (aplicação científica e recuperação) permanecem bloqueadas. Face pública congelada: prévia fictícia, sem publicação.
+- Compatibilidade de leitura com o esquema 1.0-rc11. Referência científica observada: conteúdo 0.213, VS004, checkpoint VS177, em HOMOLOGACAO. Conferência somente leitura: 23 tabelas e 298 campos operacionais, 20 chaves do catálogo; incluindo projeções de auditoria e metadados, 29 tabelas e 343 campos requeridos, sem ausência de cabeçalho/dicionário ou divergência nas 20 chaves. Não equivale a teste H00, homologação científica ou verificação integral de dados.
+- A candidata depende da CI integral e integração. O pacote rc9/0.11.10-dev anterior é histórico e não deve ser instalado contra a referência rc11. Exigir pacote de execução aprovada da main, origem Git conferida conforme I14 e versão coerente. H00–H12 reais ainda não realizados.
+- A mudança mantém projeções e autorização existentes; não habilita novas tabelas no leitor operacional, escrita científica, deploy ou publicação. Extremos históricos de Pontuacao_historica exigem revisão de supressão; não expor automaticamente. I11.B depende de medições reais e I5.B/I5.C de aceite e ensaio em cópia distinta.
 
 ## Funcionalidades
 
@@ -44,12 +43,12 @@ Não copie segredos, dados pessoais, IDs privados de projeto/fila ou evidências
 
 ## Desenvolvimento e verificação offline
 
-Node 22 e Git, checkout privado aprovado que inclua a ferramenta I13. O SHA completo abaixo identifica a fonte funcional aprovada; obter a referência por canal confiável, não pelo pacote. Testes e workflow em `.github/workflows/ci.yml`; executar as suítes conforme a CI. Sem credenciais Google.
+Node 22 e Git, checkout privado aprovado que inclua a ferramenta I13. Definir TRUSTED_COMMIT como SHA completo do commit da execução aprovada da main, obtido diretamente no GitHub por canal confiável, não pelo pacote; conferir que o checkout corresponde a essa referência. Testes e workflow em `.github/workflows/ci.yml`; executar as suítes conforme a CI. Sem credenciais Google.
 
 ```sh
 node scripts/prepare-pilot.cjs
 node tests/package.test.cjs
-node scripts/verify-pilot.cjs dist 0.11.10-dev . 6c1085922e6f2ed69ec641ffa30790064bc81f1b
+node scripts/verify-pilot.cjs dist 0.11.11-dev . "$TRUSTED_COMMIT"
 ```
 
 Para pacote já extraído, usar o diretório que contém pilot/ e pilot-checksums.json. A comparação com o commit deve retornar GIT_COMMIT_BYTES_MATCH; SELF_REPORTED_CHECKSUMS_ONLY não confirma origem. Checksums não são assinatura. Ver [consolidação do pacote](docs/CONSOLIDACAO_CANDIDATA.md).
