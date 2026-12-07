@@ -1,8 +1,12 @@
 # Consolidação e verificação do pacote
 
-## Portão da candidata 0.11.11-dev / rc11 (07/12/2026)
+## Referência funcional aprovada — 0.11.11-dev / rc11 (07/12/2026)
 
-Os registros e comandos com 0.11.10-dev abaixo são históricos e não autorizam instalação contra rc11. Para a nova versão, aguardar CI integral e integração; obter o SHA completo da execução aprovada da main por canal independente, definir TRUSTED_COMMIT, conferir o checkout, preparar o pacote e executar `node scripts/verify-pilot.cjs dist 0.11.11-dev . "$TRUSTED_COMMIT"`. Exigir GIT_COMMIT_BYTES_MATCH e conferir relatório I14. Sem aprovação ou implantação real nesta etapa.
+PR #34 integrado em `a09b0f150543cf0e9c75e11fd73f6b83ece6ac80`; [CI PR](https://github.com/guimig/interno-observatorio-nacional-ingresso/actions/runs/47866350097) e [CI main](https://github.com/guimig/interno-observatorio-nacional-ingresso/actions/runs/47867141799) aprovadas. 217 verificações internas (incluindo 18 de pacote), 16 do contrato demonstrativo, 8 cenários de navegador (6 internos e 2 públicos sintéticos). [Pacote I14 da main](https://github.com/guimig/interno-observatorio-nacional-ingresso/actions/runs/47867141799/artifacts/16080652358), 23 arquivos verificados; retenção até 21/12/2026. Sem implantação Google.
+
+A conferência independente local do ZIP original verificou 23/23 Git blob SHA-1 contra src no commit integrado e 23/23 SHA-256/bytes do relatório; 14 GS e 8 scripts HTML passaram node --check. Relatório de origem GIT_COMMIT_BYTES_MATCH, manifesto MYSELF/USER_DEPLOYING, escopos Sheets e envio de e-mail, sem executionApi. SHA-256 ZIP: `ec875a8146203ab5bff6b453f982e03a731bcec11fc7c670f3ef28a0a51883a9`. SHA-256 relatório: `86f037655292d7efaa0755fd4f32e1af7a2c24644607488da6d8334bc216a367`. Deploy NOT_PERFORMED. Não constitui homologação real.
+
+Para reconstrução: definir TRUSTED_COMMIT como SHA completo da execução aprovada obtido no GitHub por canal independente (referência funcional acima), conferir checkout, preparar pacote e executar `node scripts/verify-pilot.cjs dist 0.11.11-dev . "$TRUSTED_COMMIT"`. Exigir GIT_COMMIT_BYTES_MATCH e conferir relatório I14. Os registros e comandos com 0.11.10-dev abaixo são históricos e não autorizam instalação contra rc11.
 
 ## Referência aprovada em 02/12/2026
 

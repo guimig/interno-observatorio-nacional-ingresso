@@ -1,6 +1,6 @@
-# Evidências de homologação — candidata 0.11.11-dev
+# Evidências de homologação — 0.11.11-dev
 
-As seis rotinas privadas verificam versão e checkpoint antes/depois de cada fase, identidade da rodada e verificações esperadas. Os resumos PILOT_EVIDENCE_V1 não incluem registros científicos, e-mails, tokens, digests da fila ou mensagens originais de exceção. Não escrevem na base, enviam OTP, alteram permissões ou implantam código. A CI da versão anterior aprovou 16 testes de evidências simuladas; a nova candidata exige nova CI e rodada própria; H00–H12 reais ainda pendentes.
+As seis rotinas privadas verificam versão e checkpoint antes/depois de cada fase, identidade da rodada e verificações esperadas. Os resumos PILOT_EVIDENCE_V1 não incluem registros científicos, e-mails, tokens, digests da fila ou mensagens originais de exceção. Não escrevem na base, enviam OTP, alteram permissões ou implantam código. A CI da versão 0.11.11-dev aprovou 16 testes de evidências simuladas; a rodada real exige referência vigente (última observada 0.213/VS178) e evidências próprias; H00–H12 reais ainda pendentes.
 
 ## Instalação e execução
 

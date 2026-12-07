@@ -1,8 +1,8 @@
-# Instalação do piloto restrito — candidata 0.11.11-dev
+# Instalação do piloto restrito — 0.11.11-dev
 
 ## 1. Portão de instalação
 
-A CI e o pacote da versão anterior 0.11.10-dev são históricos; para a base rc11, aguardar CI integral e pacote de 0.11.11-dev integrado e verificado. Não instalar artefato rc9 contra rc11. Consulte [CONSOLIDACAO_CANDIDATA.md](CONSOLIDACAO_CANDIDATA.md). Isso não é homologação real nem autorização de acesso externo.
+PR #34 integrado em `a09b0f150543cf0e9c75e11fd73f6b83ece6ac80`; [CI PR](https://github.com/guimig/interno-observatorio-nacional-ingresso/actions/runs/47866350097) e [CI main](https://github.com/guimig/interno-observatorio-nacional-ingresso/actions/runs/47867141799) aprovadas. 217 verificações internas (incluindo 18 de pacote), 16 do contrato demonstrativo, 8 cenários de navegador (6 internos e 2 públicos sintéticos). [Pacote I14 da main](https://github.com/guimig/interno-observatorio-nacional-ingresso/actions/runs/47867141799/artifacts/16080652358), 23 arquivos verificados; retenção até 21/12/2026. Sem implantação Google. A CI e o pacote da versão anterior 0.11.10-dev são históricos. Não instalar artefato rc9 contra rc11. Consulte [CONSOLIDACAO_CANDIDATA.md](CONSOLIDACAO_CANDIDATA.md). Isso não é homologação real nem autorização de acesso externo.
 
 Criar projeto Apps Script novo, independente, vazio, exclusivo do piloto, em https://script.google.com/. A conta autorizada deve possuir preferencialmente apenas leitura da base científica e ser proprietária da fila isolada. Conferir identidade, projeto e permissões; não reutilizar projeto existente. Manifesto MYSELF / USER_DEPLOYING, V8, Sheets v4, escopos Sheets e envio de e-mail; sem executionApi. O escopo Sheets inclui escrita para fila/checkpoints, não autorização de modificar a base.
 
@@ -63,4 +63,4 @@ Seguir [HOMOLOGACAO.md](HOMOLOGACAO.md) e [EVIDENCIAS_HOMOLOGACAO.md](EVIDENCIAS
 
 O contrato operacional prevê 23 abas/298 campos; auditorias especializadas usam projeções adicionais. Conferir referência e checkpoint efetivos na execução. A última fotografia documental conhecida (0.103/VS067) não é prova de versão vigente nem H00 real. A leitura antes/depois não garante transação. Ver [PRE_IMPLANTACAO.md](PRE_IMPLANTACAO.md) para riscos residuais.
 
-Estado em 02/12/2026: pacote aprovado, instalação e H00–H12 não executados. Não foi encontrada capacidade conectada para criar/executar projeto Apps Script neste fluxo. Histórico anterior integral no commit 6c1085922e6f2ed69ec641ffa30790064bc81f1b.
+Estado em 07/12/2026: pacote 0.11.11-dev aprovado e conferido, instalação e H00–H12 não executados. Referência atual observada 0.213/VS178, rc11; reconferir antes de H00. Não foi encontrada capacidade conectada para criar/executar projeto Apps Script neste fluxo. Histórico anterior integral no commit 6c1085922e6f2ed69ec641ffa30790064bc81f1b.

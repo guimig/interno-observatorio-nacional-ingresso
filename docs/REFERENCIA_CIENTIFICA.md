@@ -1,6 +1,6 @@
 # I9 — referência científica com checkpoint (0.11.6-dev)
 
-> Atualização I15, 07/12/2026: a referência observada é 0.213/1.0-rc11, VS004/VS177. A candidata 0.11.11-dev exige rc11 e preserva tokens históricos; a reconciliação formal de eventos legados continua pendente. As referências rc9 abaixo são históricas. Consulte o roadmap; CI e H00 reais são portões distintos.
+> Atualização I15, 07/12/2026: a referência observada após RV323 é 0.213/1.0-rc11, VS004/VS178. O checkpoint foi atualizado por ajuste técnico PL003; o token anterior VS177 não equivale ao novo mesmo sem mudar conteúdo. A versão integrada 0.11.11-dev exige rc11 e preserva tokens históricos; a reconciliação formal de eventos legados continua pendente. As referências rc9 abaixo são históricas. Consulte o roadmap; CI e H00 reais são portões distintos.
 
 PR #25 integrado em aa5ec65e55e52eca5812b6c4c43d41cf68bbb8a9, com CI integral aprovada (178 verificações internas, 6 cenários de navegador simulados). I9 acrescenta id_checkpoint_reversao à projeção Versoes e à identidade de sete componentes. Checkpoint ausente ou inválido bloqueia consulta; mudança isolada invalida token. Não equivale a snapshot transacional nem confirma existência/recuperabilidade da cópia de reversão. Não alterar referência científica manualmente apenas para satisfazer o aplicativo.
 
