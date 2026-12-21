@@ -418,12 +418,19 @@ function parseQueueRowsCur_(rows) {
       proposals.set(e.proposalId,{submission:e,review:null,status:'PENDING'});
     }else if(e.kind==='REVIEW'){
       const q=proposals.get(e.proposalId);
-      if(!q||q.review||q.submission.actor===e.actor||!CURATION.reviewers.includes(e.role)||!['APPROVED','REJECTED'].includes(e.decision)||(e.reasonCode!==undefined&&(e.decision!=='REJECTED'||!Object.prototype.hasOwnProperty.call(CURATION.rejectionReasons,e.reasonCode))))throw new Error('Fila com decisão inválida.');
+      if(!q||q.review||!selfReviewOkCur_(q.submission,e)||!CURATION.reviewers.includes(e.role)||!['APPROVED','REJECTED'].includes(e.decision)||(e.reasonCode!==undefined&&(e.decision!=='REJECTED'||!Object.prototype.hasOwnProperty.call(CURATION.rejectionReasons,e.reasonCode))))throw new Error('Fila com decisão inválida.');
       q.review=e;q.status=e.decision;
     }else throw new Error('Tipo de evento desconhecido.');
   }
   const batches=validateBatchEventsCur_(events);
   return {events,proposals,batches};
+}
+// Independence: only ADMIN may decide own proposals, and the event must carry selfReview:true (audit mark).
+function selfReviewOkCur_(submission,e) {
+  return submission.actor===e.actor?e.role==='ADMIN'&&e.selfReview===true:e.selfReview===undefined;
+}
+function canDecideCur_(x,actor) {
+  return CURATION.reviewers.includes(actor.role)&&(x.submission.actor!==actor.email||actor.role==='ADMIN');
 }
 function appendCur_(queue,event) {
   if(queue.dest.id===APP.spreadsheetId||queue.events.size>=CURATION.maxEvents)throw new Error('Destino ou capacidade da fila inválido.');
@@ -558,10 +565,10 @@ function apiCurateList(session,query) {
   const canReview=CURATION.reviewers.includes(actor.role),seen=seenCur_(p,actor),summary=summaryCur_(q,actor,seen);
   const rows=[...q.proposals.values()].filter(x=>(canReview||x.submission.actor===actor.email)&&(!query.status||x.status===query.status)).reverse().map(x=>({
     proposalId:x.submission.proposalId,at:x.submission.at,actor:x.submission.actor,status:x.status,proposal:x.submission.proposal,
-    review:x.review?{...(canReview?{actor:x.review.actor}:{}),role:x.review.role==='ADMIN'?'ADMIN':'REVIEWER',at:x.review.at,reason:x.review.reason,decision:x.review.decision,reasonCode:x.review.reasonCode||null,reasonLabel:x.review.reasonCode?CURATION.rejectionReasons[x.review.reasonCode]:null,baseToken:x.review.baseToken,warnings:x.review.warnings}:null,
+    review:x.review?{...(canReview?{actor:x.review.actor}:{}),role:x.review.role==='ADMIN'?'ADMIN':'REVIEWER',at:x.review.at,reason:x.review.reason,decision:x.review.decision,reasonCode:x.review.reasonCode||null,reasonLabel:x.review.reasonCode?CURATION.rejectionReasons[x.review.reasonCode]:null,baseToken:x.review.baseToken,warnings:x.review.warnings,selfReview:x.review.selfReview===true}:null,
     isNew:newDecisionCur_(x,actor,seen),
     submissionReference:referenceIdentity_(x.submission.proposal.baseToken),approvalReference:x.review?.decision==='APPROVED'?referenceIdentity_(x.review.baseToken):null,
-    canReview:canReview&&x.status==='PENDING'&&x.submission.actor!==actor.email
+    canReview:x.status==='PENDING'&&canDecideCur_(x,actor)
   }));
   // Keep response bounded, with per-record detail included for comparison.
   if(!Number.isInteger(query.limit)||query.limit>20)throw new Error('Limite de curadoria inválido.');
@@ -583,7 +590,7 @@ function summaryCur_(q,actor,seen) {
     const own=x.submission.actor===actor.email;
     if(!canReview&&!own)continue;
     counts[x.status]++;
-    if(canReview&&x.status==='PENDING'&&!own)pendingReview++;
+    if(x.status==='PENDING'&&canDecideCur_(x,actor))pendingReview++;
     if(own&&x.review){if(!latestDecisionAt||x.review.at>latestDecisionAt)latestDecisionAt=x.review.at;if(x.review.at>seen)newDecisions++;}
   }
   return {counts,pendingReview,newDecisions,latestDecisionAt};
@@ -611,13 +618,14 @@ function apiCurateReview(session,input) {
     if(prior)return {proposalId:prior.proposalId,status:prior.decision,replayed:true};
     const item=q.proposals.get(req.proposalId);
     if(!item||item.status!=='PENDING')throw new Error('Proposta não encontrada ou já decidida.');
-    if(item.submission.actor===actor.email)throw new Error('A revisão deve ser realizada por outra pessoa.');
+    const selfReview=item.submission.actor===actor.email;
+    if(selfReview&&actor.role!=='ADMIN')throw new Error('A revisão deve ser realizada por outra pessoa.');
     const x=item.submission.proposal;let checked=null;
     if(req.decision==='APPROVED'){
       assertNoConflictCur_(q,x,req.proposalId,true);
       checked=validateProposalCur_(sourceCur_(null,x.entity,x.scope),{entity:x.entity,operation:x.operation,target:x.target,beforeHash:x.beforeHash,scope:x.scope,data:x.patch});
     }
-    const event={eventId:id,proposalId:req.proposalId,kind:'REVIEW',requestHash:hash,actor:actor.email,role:actor.role,at:new Date().toISOString(),decision:req.decision,reason:req.reason,...(rejecting?{reasonCode:req.reasonCode}:{}),baseToken:checked?checked.baseToken:null,warnings:checked?checked.warnings:[]};
+    const event={eventId:id,proposalId:req.proposalId,kind:'REVIEW',requestHash:hash,actor:actor.email,role:actor.role,at:new Date().toISOString(),decision:req.decision,reason:req.reason,...(selfReview?{selfReview:true}:{}),...(rejecting?{reasonCode:req.reasonCode}:{}),baseToken:checked?checked.baseToken:null,warnings:checked?checked.warnings:[]};
     appendCur_(q,event);
     return {proposalId:req.proposalId,status:req.decision,replayed:false};
   });
