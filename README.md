@@ -28,7 +28,7 @@ Contagens cadastrais não são indicadores científicos homologados. Não somar 
 
 - `src/Auth.gs`: OTP por e-mail e controle de sessão; `Config.gs`, `Repository.gs`, `Services.gs`: contrato de dados, projeções e fronteira de autorização.
 - Módulos GS/HTML de Pesquisa, Indicadores, Quantitativos, Qualidade e Curadoria; `Piloto.gs`: diagnósticos privados do editor; `EnsaioCientifico.gs`: leitura e simulação.
-- Perfis ADMIN (administração, pesquisa e revisão independente), REVIEWER (pesquisa e revisão independente), RESEARCHER (consulta e propostas), READER (leitura). O servidor verifica autorização a cada operação. Sem cadastro aberto; máximo inicial de 50 usuários. Autor não decide a própria proposta.
+- Perfis ADMIN (administração, pesquisa, propostas e revisão; pode decidir as próprias propostas, com marca de autorrevisão na trilha), REVIEWER (pesquisa, propostas e revisão independente), RESEARCHER (consulta e propostas), READER (leitura). O servidor verifica autorização a cada operação. Sem cadastro aberto; máximo inicial de 50 usuários. REVIEWER não decide a própria proposta.
 - OTP de 8 dígitos, 10 minutos, até cinco tentativas, limites de envio (1/min e 4/h por e-mail, 60/dia global, sujeitos à quota). Sessão em memória por até 8 horas; recarregar exige login. Novo login substitui sessão anterior; alterações de acesso revogam sessão/desafio. OTP comprova acesso à caixa postal, não MFA. Não elimina abuso de quota ou comprometimento de e-mail.
 - Escopos Sheets e MailApp; a conta implantadora deve ter privilégio mínimo. Nunca compartilhar a base ou fila para contornar autenticação. Referência antes/depois não é transação. Fila aditiva com limite de 2.000 eventos; digest não é assinatura inviolável.
 - Aprovação de proposta e diagnóstico não aplicam dados. `canApply=false`. Sem deploy automático, escrita científica ou publicação. A prévia pública usa exclusivamente dados fictícios.
@@ -36,9 +36,10 @@ Contagens cadastrais não são indicadores científicos homologados. Não somar 
 ## Começar pelo piloto restrito
 
 1. [Instalação e configuração](docs/INSTALACAO_PILOTO.md): pacote aprovado, projeto novo e independente, conta autorizada, manifesto restrito, propriedades privadas e fila isolada.
-2. [Homologação H00–H12](docs/HOMOLOGACAO.md): critérios e bloqueios; testes /dev antes de qualquer acesso externo.
+2. [Homologação H00–H12](docs/HOMOLOGACAO.md): critérios e bloqueios; testes /dev antes de qualquer acesso externo. [Checklist do H00](docs/CHECKLIST_H00.md): passo a passo do operador no editor.
 3. [Evidências](docs/EVIDENCIAS_HOMOLOGACAO.md): uma rodada por versão/referência, seis resumos editor-only e avaliação formal.
 4. [Curadoria](docs/CURADORIA_INTERNA.md): operação, revisão, limites e recuperação. [Ensaio em cópia](docs/ENSAIO_CIENTIFICO.md) somente após os portões de homologação.
+5. [Ensaio de desempenho sintético](docs/ENSAIO_DESEMPENHO_SINTETICO.md): medição em Node com dados fictícios; não substitui o H11.
 
 Não copie segredos, dados pessoais, IDs privados de projeto/fila ou evidências ao Git. Não abra acesso externo sem autorização específica, política Workspace e verificação dos riscos. Não confundir /dev com /exec.
 

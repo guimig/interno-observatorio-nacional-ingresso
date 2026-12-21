@@ -26,11 +26,11 @@ function offerInstitution_(offer,process,campuses,institutions){
   const candidate=campuses.get(offer.id_campus)?.id_instituicao;
   return process&&candidate&&institutions.has(candidate)&&[process.id_instituicao,process.id_instituicao_participante].includes(candidate)?candidate:null;
 }
-function explore_(q) {
+function explore_(q, full) {
   if (!q || !APP.explore.includes(q.table) || typeof q.token !== 'string' || !q.token) throw new Error('Consulta inválida.');
   const fields = ['institution','year','type','mechanism','search','attribution','level'];
   fields.forEach(k=> { if (q[k] != null && (typeof q[k] !== 'string' || q[k].length > 160)) throw new Error('Filtro inválido.'); });
-  if(q.table==='Demanda_historica')return historyExplore_(q);
+  if(q.table==='Demanda_historica')return historyExplore_(q,full);
   if(q.level)throw Error('Filtro de nível exclusivo da demanda histórica.');
   if(q.attribution&& (q.table!=='Ofertas'||!['assigned','unassigned'].includes(q.attribution)))throw new Error('Filtro de atribuição inválido.');
   const s = snapshot_(q.table==='Instituicoes'?['Instituicoes']:q.table==='Processos'?['Processos']:['Ofertas','Processos','Campi','Instituicoes'],q.token);
@@ -54,7 +54,7 @@ function explore_(q) {
   });
   const key = {Instituicoes:'id_instituicao',Processos:'id_processo',Ofertas:'id_oferta'}[q.table];
   rows.sort((a,b)=>a[key].localeCompare(b[key],'pt-BR',{numeric:true}));
-  return page_(rows,q.page,q.limit);
+  return full?{total:rows.length,rows}:page_(rows,q.page,q.limit);
 }
 function processDetail_(id, token) {
   if (typeof id!=='string'||!/^PS\d+$/.test(id)||typeof token!=='string'||!token) throw new Error('Processo inválido.');
@@ -76,6 +76,54 @@ function doGet() { return HtmlService.createTemplateFromFile('Index').evaluate()
 function apiBootstrap(session) { authenticated_(session); return bootstrap_(); }
 function apiExplore(session,q) { authenticated_(session); return explore_(q); }
 function apiProcessDetail(session,id,token) { authenticated_(session); return processDetail_(id,token); }
+
+const EXPORT_ = {maxRows:2000,maxChars:400000,columns:{
+  Instituicoes:['id_instituicao','sigla','denominacao','uf','regiao','evidencia_regular'],
+  Processos:['id_processo','sigla_if_principal','sigla_if_participante','ano_ingresso','edital_original','tipo_selecao','mecanismo_original','nivel_documental','escopo'],
+  Ofertas:['id_oferta','id_processo','sigla_if_original','sigla_instituicao_atribuida','campus_original','curso_original','ano_ingresso','turno_original','quantidade_vagas','situacao'],
+  Demanda_historica:['id_demanda_historica','sigla_if_original','sigla_instituicao_atribuida','ano_ingresso_exato','coorte_original','ano_relatorio','nivel','campus_original','curso_original','turno_original','inscritos']}};
+// Zero is kept as "0"; null, undefined and empty text become an empty cell. Text that a
+// spreadsheet could read as a formula gets a leading apostrophe.
+function csvCell_(v) {
+  if (v === null || v === undefined) return '';
+  let s = typeof v === 'number' || typeof v === 'boolean' ? String(v) : String(v);
+  if (typeof v !== 'number' && /^[\s]*[=+\-@\t\r]/.test(s)) s = "'" + s;
+  return /[";\r\n]/.test(s) || /^'/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+}
+function exportResults_(session, q) {
+  const rows = explore_(q, true), cols = EXPORT_.columns[q.table];
+  if (rows.total > EXPORT_.maxRows) throw new Error('A seleção tem ' + rows.total + ' registros e excede o limite de ' + EXPORT_.maxRows + ' por exportação. Refine os filtros.');
+  const parts = String(q.token).split('|');
+  const filters = ['institution','year','type','mechanism','attribution','level','search'].filter(k => q[k]).map(k => k + '=' + q[k]);
+  const meta = [
+    ['Observatório Nacional do Ingresso — exportação interna'],
+    ['Aviso', 'Uso interno em homologação; não publicar nem citar como resultado científico.'],
+    ['Tabela', q.table],
+    ['Recorte (filtros)', filters.length ? filters.join(' | ') : 'Sem filtros (todos os registros da tabela)'],
+    ['Registros exportados', String(rows.total)],
+    ['Versão do aplicativo', APP.version],
+    ['Esquema', APP.schema],
+    ['Referência da base', parts.length > 2 ? parts[0] + ' / conteúdo ' + parts[1] + ' / esquema ' + parts[2] : String(q.token)],
+    ['Identidade da referência', referenceIdentity_(q.token)],
+    ['Situação', 'EM_HOMOLOGACAO'],
+    ['Papel', session.role],
+    ['Gerado em', new Date().toISOString()],
+    ['Proveniência', 'Cópia literal de registros consultados; nenhum valor foi calculado ou somado.'],
+    ['Limitação', 'Registros de níveis e universos distintos podem se sobrepor; não somar nem interpretar como pessoas únicas.'],
+    []
+  ];
+  const lines = meta.map(r => r.map(csvCell_).join(';'));
+  lines.push(cols.join(';'));
+  for (const r of rows.rows) lines.push(cols.map(c => csvCell_(r[c])).join(';'));
+  const csv = '\uFEFF' + lines.join('\r\n') + '\r\n';
+  if (csv.length > EXPORT_.maxChars) throw new Error('A exportação excede o tamanho permitido. Refine os filtros.');
+  return {filename: 'observatorio_' + q.table.toLowerCase() + '_' + new Date().toISOString().slice(0, 10) + '.csv', mimeType: 'text/csv;charset=utf-8', csv, total: rows.total};
+}
+function apiExportResults(session, q) {
+  const auth = authenticated_(session);
+  if (!q || typeof q !== 'object') throw new Error('Consulta inválida.');
+  return exportResults_(auth, {...q, page: 1, limit: 1});
+}
 
 function includeCuradoria_() { return HtmlService.createHtmlOutputFromFile('Curadoria').getContent(); }
 

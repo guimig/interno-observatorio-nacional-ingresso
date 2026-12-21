@@ -6,6 +6,8 @@ PR #34 integrado em `a09b0f150543cf0e9c75e11fd73f6b83ece6ac80`; [CI PR](https://
 
 ## H00 — pré-diagnóstico e evidências
 
+Passo a passo do operador no editor: [CHECKLIST_H00.md](CHECKLIST_H00.md).
+
 Executar pilotPreflight_ antes de criar a fila: SOURCE_CONTRACT, AUTH_CONFIG e MAIL_QUOTA devem passar; STAGING_CONFIG inicialmente bloqueado é esperado. A criação isolada por setupCuration_ é uma operação preparatória separada, não uma verificação H00. Confirmar ID distinto, propriedade e permissões da fila. Depois, iniciar a rodada privada e executar os quatro resumos, conforme [EVIDENCIAS_HOMOLOGACAO.md](EVIDENCIAS_HOMOLOGACAO.md):
 
 | Fase | Função privada do editor |
@@ -49,7 +51,7 @@ Registrar ID/versão do projeto e implantação de teste (em local privado), res
 
 ## H11 — desempenho, segurança e experiência
 
-Após H00, executar separadamente pilotEvidencePerformance_ e pilotEvidenceQualityPerformance_ na mesma rodada e referência. Guardar performance.json e quality_performance.json. A primeira rotina mede bootstrap, oferta, acompanhamento, perfil, comparação, seleção de recorte e referência final. A segunda mede referência inicial, seis grupos de auditoria e duas fontes de controles registrados e referência final. Resultados são tempos do servidor e caracteres JSON; não são bytes, SLA, validade científica ou latência do navegador. Orçamento preventivo de 120 s na segunda rotina entre chamadas; não interrompe chamada em andamento. Falha bloqueia o resumo.
+Após H00, executar separadamente pilotEvidencePerformance_ e pilotEvidenceQualityPerformance_ na mesma rodada e referência. Guardar performance.json e quality_performance.json. A primeira rotina mede bootstrap, oferta, acompanhamento, perfil, comparação, seleção de recorte e referência final. A segunda mede referência inicial, seis grupos de auditoria e duas fontes de controles registrados e referência final. Resultados são tempos do servidor e caracteres JSON; não são bytes, SLA, validade científica ou latência do navegador. Orçamento preventivo de 120 s na segunda rotina entre chamadas; não interrompe chamada em andamento. Falha bloqueia o resumo. O [ensaio sintético em Node](ENSAIO_DESEMPENHO_SINTETICO.md) apenas orienta pontos quentes e não substitui estas medições reais.
 
 Aferir separadamente latência no navegador e concorrência prudente, sem esgotar quotas. Conferir política Workspace, OTP, expiração/revogação e retorno de aba suspensa, vínculo institucional, troca de filtros, seletores paginados, referência obsoleta e limpeza da sessão. Testar teclado Tab/Enter/Escape, foco, leitor de tela, zoom 200%, contraste, celular e desktop. Não declarar conformidade WCAG por aprovação Chromium. Ver [PRE_IMPLANTACAO.md](PRE_IMPLANTACAO.md).
 

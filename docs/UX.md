@@ -35,3 +35,7 @@ Na área Acompanhamento, compare duas instituições distintas em um ano de ingr
 ## UX10 — acessibilidade e desempenho
 
 Navegação principal com foco no título da área, atalho para conteúdo, marcação aria-current e cabeçalhos de tabela com scope. Diálogos possuem nome acessível e fechamento por Escape; estado de consulta aria-busy e paginação anunciada. Limpeza dos resultados obsoletos ao trocar coorte, atualizar ou encerrar a sessão. Não guardar dados científicos em cache persistente nesta fase. pilotPerformance_ mede sete leituras representativas sequenciais, duração de servidor e tamanho em caracteres do JSON; nenhum dado de linha é registrado. Medições reais, concorrência, leitor de tela e auditoria WCAG ainda pendentes. Testar H11 conforme roteiro.
+
+## UX11 — propostas, revisão e exportação
+
+Selo interno (texto oculto para leitores de tela) em "Curadoria" e "Fila e revisão"; resumo em região aria-live; botão "Marcar decisões como vistas" explícito. Revisão com comparação lado a lado (rótulo textual "alterado", não só cor; empilhada em telas estreitas), motivo padronizado obrigatório na rejeição, foco devolvido ao botão de origem e mensagem anunciada ao registrar. Atalhos J/K/R (fila) e A/R (diálogo) só atuam fora de campos de texto e nunca enviam a decisão; a ajuda está visível. Exportação CSV na Consulta com status em aria-live. Detalhes e limites em [CURADORIA_INTERNA.md](CURADORIA_INTERNA.md).
