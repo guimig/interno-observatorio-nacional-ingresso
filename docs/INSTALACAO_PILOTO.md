@@ -59,7 +59,7 @@ Nunca registrar segredo, cadastro real, .clasprc.json, ID de projeto/fila ou tok
 
 ## 5. H00 e continuidade
 
-Seguir [HOMOLOGACAO.md](HOMOLOGACAO.md) e [EVIDENCIAS_HOMOLOGACAO.md](EVIDENCIAS_HOMOLOGACAO.md). Após criar fila, executar quatro resumos H00 (preflight, smoke, metrics, quantitative); depois os testes manuais H01–H12 e os dois resumos H11 (performance e quality_performance). Guardar somente evidências permitidas, fora do Git. Testar /dev como implantador. Não abrir acesso externo por sucesso da CI ou H00.
+Seguir [HOMOLOGACAO.md](HOMOLOGACAO.md) e [EVIDENCIAS_HOMOLOGACAO.md](EVIDENCIAS_HOMOLOGACAO.md); passo a passo do operador em [CHECKLIST_H00.md](CHECKLIST_H00.md). Após criar fila, executar quatro resumos H00 (preflight, smoke, metrics, quantitative); depois os testes manuais H01–H12 e os dois resumos H11 (performance e quality_performance). Guardar somente evidências permitidas, fora do Git. Testar /dev como implantador. Não abrir acesso externo por sucesso da CI ou H00.
 
 O contrato operacional prevê 23 abas/298 campos; auditorias especializadas usam projeções adicionais. Conferir referência e checkpoint efetivos na execução. A última fotografia documental conhecida (0.103/VS067) não é prova de versão vigente nem H00 real. A leitura antes/depois não garante transação. Ver [PRE_IMPLANTACAO.md](PRE_IMPLANTACAO.md) para riscos residuais.
 

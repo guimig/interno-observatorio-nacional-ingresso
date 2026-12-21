@@ -36,9 +36,10 @@ Contagens cadastrais não são indicadores científicos homologados. Não somar 
 ## Começar pelo piloto restrito
 
 1. [Instalação e configuração](docs/INSTALACAO_PILOTO.md): pacote aprovado, projeto novo e independente, conta autorizada, manifesto restrito, propriedades privadas e fila isolada.
-2. [Homologação H00–H12](docs/HOMOLOGACAO.md): critérios e bloqueios; testes /dev antes de qualquer acesso externo.
+2. [Homologação H00–H12](docs/HOMOLOGACAO.md): critérios e bloqueios; testes /dev antes de qualquer acesso externo. [Checklist do H00](docs/CHECKLIST_H00.md): passo a passo do operador no editor.
 3. [Evidências](docs/EVIDENCIAS_HOMOLOGACAO.md): uma rodada por versão/referência, seis resumos editor-only e avaliação formal.
 4. [Curadoria](docs/CURADORIA_INTERNA.md): operação, revisão, limites e recuperação. [Ensaio em cópia](docs/ENSAIO_CIENTIFICO.md) somente após os portões de homologação.
+5. [Ensaio de desempenho sintético](docs/ENSAIO_DESEMPENHO_SINTETICO.md): medição em Node com dados fictícios; não substitui o H11.
 
 Não copie segredos, dados pessoais, IDs privados de projeto/fila ou evidências ao Git. Não abra acesso externo sem autorização específica, política Workspace e verificação dos riscos. Não confundir /dev com /exec.
 
