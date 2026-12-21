@@ -3,6 +3,15 @@ const CURATION = Object.freeze({
   mode:'CURADORIA_STAGING_V1', maxEvents:2000, maxJson:40000,
   headers:['id_evento','evento_json'], configTab:'Curadoria_config', eventsTab:'Curadoria_eventos',
   roles:['ADMIN','REVIEWER','RESEARCHER'], reviewers:['ADMIN','REVIEWER'],
+  rejectionReasons:{
+    FONTE_INSUFICIENTE:'Fonte insuficiente ou não verificável',
+    LOCALIZADOR_AUSENTE:'Localizador documental ausente ou impreciso',
+    DIVERGENTE_DA_FONTE:'Valor divergente da fonte consultada',
+    DUPLICIDADE_OU_CONFLITO:'Duplicidade ou conflito com outro registro',
+    RECORTE_INCORRETO:'Escopo, recorte ou universo incorreto',
+    JUSTIFICATIVA_INSUFICIENTE:'Justificativa insuficiente',
+    OUTRO:'Outro motivo (detalhar na fundamentação)'
+  },
   dependencies:{
     Documentos:['Documentos','Instituicoes'],
     Evidencias:['Evidencias','Documentos','Processos','Processo_documento','Qualidade_dados'],
@@ -409,7 +418,7 @@ function parseQueueRowsCur_(rows) {
       proposals.set(e.proposalId,{submission:e,review:null,status:'PENDING'});
     }else if(e.kind==='REVIEW'){
       const q=proposals.get(e.proposalId);
-      if(!q||q.review||q.submission.actor===e.actor||!CURATION.reviewers.includes(e.role)||!['APPROVED','REJECTED'].includes(e.decision))throw new Error('Fila com decisão inválida.');
+      if(!q||q.review||q.submission.actor===e.actor||!CURATION.reviewers.includes(e.role)||!['APPROVED','REJECTED'].includes(e.decision)||(e.reasonCode!==undefined&&(e.decision!=='REJECTED'||!Object.prototype.hasOwnProperty.call(CURATION.rejectionReasons,e.reasonCode))))throw new Error('Fila com decisão inválida.');
       q.review=e;q.status=e.decision;
     }else throw new Error('Tipo de evento desconhecido.');
   }
@@ -546,22 +555,58 @@ function apiCurateSubmit(session,input) {
 function apiCurateList(session,query) {
   const p=authProps_(),actor=roleCur_(session,false,p),q=readQueueCur_(p);
   if(!plainCur_(query)||!['','PENDING','APPROVED','REJECTED'].includes(query.status))throw new Error('Filtro inválido.');
-  const canReview=CURATION.reviewers.includes(actor.role);
+  const canReview=CURATION.reviewers.includes(actor.role),seen=seenCur_(p,actor),summary=summaryCur_(q,actor,seen);
   const rows=[...q.proposals.values()].filter(x=>(canReview||x.submission.actor===actor.email)&&(!query.status||x.status===query.status)).reverse().map(x=>({
     proposalId:x.submission.proposalId,at:x.submission.at,actor:x.submission.actor,status:x.status,proposal:x.submission.proposal,
-    review:x.review?{actor:x.review.actor,at:x.review.at,reason:x.review.reason,decision:x.review.decision,baseToken:x.review.baseToken,warnings:x.review.warnings}:null,
+    review:x.review?{...(canReview?{actor:x.review.actor}:{}),role:x.review.role==='ADMIN'?'ADMIN':'REVIEWER',at:x.review.at,reason:x.review.reason,decision:x.review.decision,reasonCode:x.review.reasonCode||null,reasonLabel:x.review.reasonCode?CURATION.rejectionReasons[x.review.reasonCode]:null,baseToken:x.review.baseToken,warnings:x.review.warnings}:null,
+    isNew:newDecisionCur_(x,actor,seen),
     submissionReference:referenceIdentity_(x.submission.proposal.baseToken),approvalReference:x.review?.decision==='APPROVED'?referenceIdentity_(x.review.baseToken):null,
     canReview:canReview&&x.status==='PENDING'&&x.submission.actor!==actor.email
   }));
   // Keep response bounded, with per-record detail included for comparison.
   if(!Number.isInteger(query.limit)||query.limit>20)throw new Error('Limite de curadoria inválido.');
-  return page_(rows,query.page,query.limit);
+  return {...page_(rows,query.page,query.limit),summary};
+}
+// UX: in-app indicators only. "Seen" is a per-user high-water mark in Script
+// Properties (HMAC key, no e-mail); it never touches the queue or the research base.
+function seenCur_(p,actor) {
+  const v=p.getProperty('CUR_SEEN_'+actor.key);
+  return typeof v==='string'&&/^\d{4}-\d{2}-\d{2}T[\d:.]+Z$/.test(v)?v:'';
+}
+function newDecisionCur_(x,actor,seen) {
+  return !!x.review&&x.submission.actor===actor.email&&x.review.at>seen;
+}
+function summaryCur_(q,actor,seen) {
+  const canReview=CURATION.reviewers.includes(actor.role);
+  const counts={PENDING:0,APPROVED:0,REJECTED:0};let newDecisions=0,pendingReview=0,latestDecisionAt=null;
+  for(const x of q.proposals.values()){
+    const own=x.submission.actor===actor.email;
+    if(!canReview&&!own)continue;
+    counts[x.status]++;
+    if(canReview&&x.status==='PENDING'&&!own)pendingReview++;
+    if(own&&x.review){if(!latestDecisionAt||x.review.at>latestDecisionAt)latestDecisionAt=x.review.at;if(x.review.at>seen)newDecisions++;}
+  }
+  return {counts,pendingReview,newDecisions,latestDecisionAt};
+}
+function apiCurateBadge(session) {
+  const p=authProps_(),actor=roleCur_(session,false,p),q=readQueueCur_(p);
+  return summaryCur_(q,actor,seenCur_(p,actor));
+}
+function apiCurateMarkSeen(session,upTo) {
+  return lockedAuth_(()=>{
+    const p=authProps_(),actor=roleCur_(session,false,p),seen=seenCur_(p,actor);
+    if(typeof upTo!=='string'||!/^\d{4}-\d{2}-\d{2}T[\d:.]+Z$/.test(upTo)||upTo>new Date().toISOString())throw new Error('Marcador inválido.');
+    if(upTo>seen)p.setProperty('CUR_SEEN_'+actor.key,upTo);
+    return {seen:upTo>seen?upTo:seen};
+  });
 }
 function apiCurateReview(session,input) {
   if(!plainCur_(input)||!['APPROVED','REJECTED'].includes(input.decision)||typeof input.proposalId!=='string'||!/^CP[a-f0-9]{64}$/.test(input.proposalId))throw new Error('Decisão inválida.');
   return lockedAuth_(()=>{
     const p=authProps_(),actor=roleCur_(session,true,p),q=readQueueCur_(p);
-    const req={proposalId:input.proposalId,decision:input.decision,reason:reasonCur_(input.reason)};
+    const rejecting=input.decision==='REJECTED';
+    if(rejecting?!Object.prototype.hasOwnProperty.call(CURATION.rejectionReasons,input.reasonCode):input.reasonCode!==undefined&&input.reasonCode!==null)throw new Error(rejecting?'Selecione o motivo padronizado da rejeição.':'Motivo de rejeição só se aplica a rejeições.');
+    const req={proposalId:input.proposalId,decision:input.decision,reason:reasonCur_(input.reason),...(rejecting?{reasonCode:input.reasonCode}:{})};
     const id=eventIdCur_(actor,input.requestId),hash=digestCur_(stableCur_(req)),prior=replayCur_(q,id,hash);
     if(prior)return {proposalId:prior.proposalId,status:prior.decision,replayed:true};
     const item=q.proposals.get(req.proposalId);
@@ -572,7 +617,7 @@ function apiCurateReview(session,input) {
       assertNoConflictCur_(q,x,req.proposalId,true);
       checked=validateProposalCur_(sourceCur_(null,x.entity,x.scope),{entity:x.entity,operation:x.operation,target:x.target,beforeHash:x.beforeHash,scope:x.scope,data:x.patch});
     }
-    const event={eventId:id,proposalId:req.proposalId,kind:'REVIEW',requestHash:hash,actor:actor.email,role:actor.role,at:new Date().toISOString(),decision:req.decision,reason:req.reason,baseToken:checked?checked.baseToken:null,warnings:checked?checked.warnings:[]};
+    const event={eventId:id,proposalId:req.proposalId,kind:'REVIEW',requestHash:hash,actor:actor.email,role:actor.role,at:new Date().toISOString(),decision:req.decision,reason:req.reason,...(rejecting?{reasonCode:req.reasonCode}:{}),baseToken:checked?checked.baseToken:null,warnings:checked?checked.warnings:[]};
     appendCur_(q,event);
     return {proposalId:req.proposalId,status:req.decision,replayed:false};
   });

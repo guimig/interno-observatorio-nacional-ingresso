@@ -1,10 +1,10 @@
 // Quantitative consultation is literal and scoped; no statistical aggregation.
-function historyExplore_(q){
+function historyExplore_(q,full){
   if(q.type||q.mechanism||q.attribution||(q.year&&!/^\d{4}$/.test(q.year)))throw Error('Filtro incompatível com demanda histórica.');
   const s=snapshot_(['Demanda_historica','Instituicoes'],q.token),t=s.tables,ifs=new Map(t.Instituicoes.map(i=>[i.id_instituicao,i]));
   const term=normalized_(q.search),all=t.Demanda_historica;
   const rows=all.filter(r=>(!q.institution||r.id_instituicao===q.institution)&&(!q.year||r.ano_ingresso_exato===q.year)&&(!q.level||r.nivel===q.level)&&matches_(r,['id_demanda_historica','sigla_if_original','coorte_original','ano_relatorio','nivel','campus_unidade','campus_original','curso_original','turno_original'],term)).sort((a,b)=>a.id_demanda_historica.localeCompare(b.id_demanda_historica,'pt-BR',{numeric:true}));
-  const p=page_(rows,q.page,q.limit);
+  const p=full?{total:rows.length,rows}:page_(rows,q.page,q.limit);
   return {...p,levels:distinct_(all,'nivel'),rows:p.rows.map(r=>({...r,sigla_instituicao_atribuida:ifs.get(r.id_instituicao)?.sigla||null})),limitation:'Registros históricos em níveis distintos; não somar instituição, campus e oferta. Ano de relatório e coorte original não substituem o ingresso exato.'};
 }
 function quantitativeDoc_(docs,id,relation){
